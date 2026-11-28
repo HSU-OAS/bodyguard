@@ -11,11 +11,8 @@ import {
   readRecord,
   validDay,
 } from '../api/records'
-import analysisIcon from '../assets/figma-home/7cba9.svg'
 import recordsIcon from '../assets/figma-home/38cc0.svg'
 import changesIcon from '../assets/figma-home/b943c.svg'
-import favoritesIcon from '../assets/figma-home/ec753.svg'
-import routineIcon from '../assets/figma-home/f2c6a.svg'
 import { type ReadyAccount, useAuth } from '../auth'
 import { RecordDeletion } from './RecordDeletion'
 import './RecordsPage.css'
@@ -216,14 +213,6 @@ export function RecordsPage() {
   return (
     <div className="figma-records-layout">
       <aside className="figma-records-menu" aria-label="서비스 메뉴">
-        <button type="button" disabled>
-          <img src={analysisIcon} alt="" />
-          AI 신체 분석 <small>준비 중</small>
-        </button>
-        <button type="button" disabled>
-          <img src={routineIcon} alt="" />
-          맞춤 루틴 <small>준비 중</small>
-        </button>
         <Link to="/records" aria-current="page">
           <img src={recordsIcon} alt="" />
           스트레칭 기록
@@ -231,10 +220,6 @@ export function RecordsPage() {
         <button type="button" disabled>
           <img src={changesIcon} alt="" />
           변화 보기 <small>준비 중</small>
-        </button>
-        <button type="button" disabled>
-          <img src={favoritesIcon} alt="" />
-          즐겨찾기 <small>준비 중</small>
         </button>
         <Link className="figma-records-home" to="/start">
           홈으로
