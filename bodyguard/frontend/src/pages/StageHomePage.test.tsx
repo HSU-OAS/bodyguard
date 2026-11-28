@@ -178,3 +178,40 @@ it('falls back to the email name and hides the summary when records fail', async
   await act(async () => {})
   expect(screen.queryByText(/최근 7일/)).toBeNull()
 })
+
+it('이어서 하기는 가장 최근 기록의 동작을 마지막으로 고른 세트 수로 다시 연다', async () => {
+  window.localStorage.setItem('bodyguard:sets:neck', '3')
+  await open()
+  const resume = await screen.findByRole('button', { name: '다시 하기' })
+  expect(screen.getByText('목 옆으로 기울이기', { selector: '.sh-resume b' })).toBeTruthy()
+  expect(screen.getByText(/3세트/, { selector: '.sh-resume small' })).toBeTruthy()
+  await act(async () => fireEvent.click(resume))
+  expect(screen.getByText('코칭 화면')).toBeTruthy()
+  window.localStorage.removeItem('bodyguard:sets:neck')
+})
+
+it('기록이 없으면 이어서 하기 대신 첫 스트레칭을 안내한다', async () => {
+  records = {
+    status: 200,
+    body: { items: [], has_more: false, total_count: 0, total_observed_ms: 0 },
+  }
+  await open()
+  await waitFor(() => expect(screen.getByText(/첫 스트레칭을 골라 보세요/)).toBeTruthy())
+  expect(screen.queryByRole('button', { name: '다시 하기' })).toBeNull()
+})
+
+it('메뉴에 내 계정과 도움말이 있고 자세 기록은 없다', async () => {
+  await open()
+  const menu = screen.getByRole('navigation', { name: '메뉴' })
+  expect(
+    within(menu)
+      .getByRole('link', { name: /내 계정/ })
+      .getAttribute('href'),
+  ).toBe('/account')
+  expect(
+    within(menu)
+      .getByRole('link', { name: /도움말/ })
+      .getAttribute('href'),
+  ).toBe('/help')
+  expect(within(menu).queryByText('자세 기록')).toBeNull()
+})
