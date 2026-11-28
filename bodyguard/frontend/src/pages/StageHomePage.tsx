@@ -7,8 +7,30 @@ import { dateRange, defaultPeriod, listRecords } from '../api/records'
 import { useAuth } from '../auth'
 import { createMannequinStage, renderPoseThumbnails } from '../avatar/mannequinStage'
 import { demoAmount } from '../coach/formPlayback'
-import { FORM_MOTIONS } from '../stretch/form/motions'
-import { defaultSets, MAX_SETS, withSets } from '../stretch/form/sets'
+import { FORM_MOTIONS, FORM_RECORD_IDS } from '../stretch/form/motions'
+import { clampSets, defaultSets, MAX_SETS, withSets } from '../stretch/form/sets'
+
+// 사용자 요청(2026-11-29) '이어서 하기': 기록에는 세트 수가 없어서 마지막으로 고른 세트 수를
+// 이 브라우저에만 기억한다(민감 정보 아님).
+const SETS_KEY = (id: FormMotionId) => `bodyguard:sets:${id}`
+function rememberedSets(id: FormMotionId): number {
+  try {
+    return clampSets(window.localStorage.getItem(SETS_KEY(id)), FORM_MOTIONS[id])
+  } catch {
+    return defaultSets(FORM_MOTIONS[id])
+  }
+}
+function rememberSets(id: FormMotionId, sets: number) {
+  try {
+    window.localStorage.setItem(SETS_KEY(id), String(sets))
+  } catch {
+    /* 저장소를 못 쓰면 기본 세트 수를 쓴다 */
+  }
+}
+const MOTION_OF_RECORD = Object.fromEntries(
+  Object.entries(FORM_RECORD_IDS).map(([id, record]) => [record, id as FormMotionId]),
+) as Record<string, FormMotionId>
+
 import type { FormMotionId } from '../stretch/form/types'
 import './StageHomePage.css'
 
@@ -98,6 +120,10 @@ export function StageHomePage() {
   const [folded, setFolded] = useState({ left: false, right: false })
   const [nickname, setNickname] = useState<string | null>(null)
   const [summary, setSummary] = useState<{ count: number; minutes: number } | null>(null)
+  // undefined: 아직 모름(불러오는 중·실패), null: 최근 기록 없음
+  const [last, setLast] = useState<{ id: FormMotionId; endedAt: string } | null | undefined>(
+    undefined,
+  )
   selectedRef.current = selected
   const heading = useRef<HTMLHeadingElement>(null)
 
@@ -196,6 +222,11 @@ export function StageHomePage() {
             count: list.total_count,
             minutes: Math.round((list.total_observed_ms ?? 0) / 60000),
           })
+          // 목록은 최신순이다. 코칭 동작 기록만 이어서 할 수 있다.
+          const latest = list.items.find((item) => MOTION_OF_RECORD[item.motion_id])
+          setLast(
+            latest ? { id: MOTION_OF_RECORD[latest.motion_id], endedAt: latest.ended_at } : null,
+          )
         })
         .catch(() => {})
     } catch {
@@ -207,7 +238,7 @@ export function StageHomePage() {
   function choose(id: FormMotionId) {
     cycleFrom.current = performance.now()
     setSelected(id)
-    setSets(defaultSets(FORM_MOTIONS[id]))
+    setSets(rememberedSets(id))
   }
   const motion = selected ? FORM_MOTIONS[selected] : null
   const card = selected ? CARDS[selected] : null
@@ -247,6 +278,31 @@ export function StageHomePage() {
             </p>
           )}
         </div>
+        {last !== undefined && (
+          <div className="sh-resume">
+            <span>이어서 하기</span>
+            {last ? (
+              <>
+                <b>{FORM_MOTIONS[last.id].title}</b>
+                <small>
+                  {new Date(last.endedAt).toLocaleDateString('ko-KR', {
+                    month: 'long',
+                    day: 'numeric',
+                  })}{' '}
+                  · {rememberedSets(last.id)}세트
+                </small>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/coach/${last.id}?sets=${rememberedSets(last.id)}`)}
+                >
+                  다시 하기
+                </button>
+              </>
+            ) : (
+              <small>최근 기록이 없어요. 오른쪽에서 첫 스트레칭을 골라 보세요.</small>
+            )}
+          </div>
+        )}
         <ul className="sh-menu">
           <li>
             <Link to="/records">
@@ -269,16 +325,6 @@ export function StageHomePage() {
               </div>
             </Link>
           </li>
-          <li>
-            <Link to="/posture-records">
-              <span className="ic">
-                <Icon d="M4 20h16M7 16V9M12 16V5M17 16v-4" />
-              </span>
-              <div>
-                자세 기록<small>앉은 자세 1분 요약</small>
-              </div>
-            </Link>
-          </li>
           <li className="soon ai">
             <span className="ic">
               <Icon d="M12 3v3M4 9h16v11H4zM9 14.5h.01M15 14.5h.01" />
@@ -287,6 +333,27 @@ export function StageHomePage() {
               AI 코치<small>내 기록을 보고 조언</small>
             </div>
             <em>준비 중</em>
+          </li>
+          {/* 사용자 요청(2026-11-29): 자세 기록 대신 이미 있는 계정·도움말 화면을 메뉴에 둔다 */}
+          <li>
+            <Link to="/account">
+              <span className="ic">
+                <Icon d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" />
+              </span>
+              <div>
+                내 계정<small>프로필·알림 설정</small>
+              </div>
+            </Link>
+          </li>
+          <li>
+            <Link to="/help">
+              <span className="ic">
+                <Icon d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01" />
+              </span>
+              <div>
+                도움말<small>사용법·카메라 안내</small>
+              </div>
+            </Link>
           </li>
         </ul>
       </nav>
@@ -376,7 +443,11 @@ export function StageHomePage() {
           type="button"
           className="sh-cta"
           disabled={!motion}
-          onClick={() => selected && navigate(`/coach/${selected}?sets=${sets}`)}
+          onClick={() => {
+            if (!selected) return
+            rememberSets(selected, sets)
+            navigate(`/coach/${selected}?sets=${sets}`)
+          }}
         >
           {motion ? `${motion.title} 시작하기` : '동작을 선택해 주세요'}
         </button>

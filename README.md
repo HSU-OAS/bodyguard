@@ -1,139 +1,124 @@
-# BODYGUARD — Project Charter
+# BODYGUARD
 
-노트북 웹캠과 3D 아바타를 이용해 스트레칭 동작을 선택하고, 자신의 움직임을 시범과 비교하며, 수행 기록을 확인하는 웹 서비스입니다.
+웹캠 하나로 스트레칭 자세를 코칭하는 웹 서비스입니다. 화면의 목각 인형 두 개 중 하나는 내 움직임을 따라 하고, 다른 하나는 시범 동작을 보여 줍니다. 단계마다 자세를 5초 유지하면 다음으로 넘어가고, 끝난 뒤 저장하면 수행 기록이 계정에 남습니다.
 
-> **개발 중인 프로젝트입니다.** 실제 웹캠 추종, 코칭 판정의 정확도, 최종 아바타, 전체 사용자 흐름과 운영 서비스 배포는 아직 완성·검증되지 않았습니다. 시제품과 테스트 결과를 출시 가능한 기능으로 해석하지 마세요.
-
-## 프로젝트 개요
+카메라 영상과 관절 좌표는 브라우저 안에서만 처리합니다. 서버에는 계정 정보와 기록 요약(동작, 시작·종료 시각, 완료 여부, 관찰 시간, 반복 수)만 저장합니다.
 
 | 항목 | 내용 |
 | --- | --- |
-| 팀 | UHI · 한성대학교 오픈소스 AI·SW 융합 프로젝트 |
-| 대상 | 성별이나 직업에 관계없이 스트레칭이 필요한 사용자 |
-| 해결할 문제 | 혼자 스트레칭할 때 자신의 움직임을 시범과 비교하고 수행 이력을 확인하기 어렵습니다. |
-| 목표 | 신체 확인과 동작 선택부터 3D 시범·사용자 아바타 비교, 안내, 기록까지 웹에서 연결합니다. |
-| 이용 환경 | 노트북 웹캠 한 대와 브라우저를 우선합니다. |
-| 범위 | 웰니스 목적의 스트레칭 안내이며 질환을 진단하거나 치료하지 않습니다. |
+| 서비스 주소 | https://bodyguard-black.vercel.app |
+| 이용 환경 | 데스크톱 Chrome + 웹캠 (모바일 브라우저는 지원하지 않음) |
+| 계정 | 이메일 가입 후 이용. 가입 때 메일로 받은 6자리 코드를 입력합니다. 공용 테스트 계정은 두지 않습니다 |
+| 팀 | UHI · 한성대학교 오픈소스 AI·SW 융합 프로젝트 26-2 |
+| AI 접근 / 서비스 유형 | 딥러닝(사전 학습된 MediaPipe 포즈 모델) / Web |
+| 범위 | 웰니스 목적의 스트레칭 안내. 질환을 진단하거나 치료하지 않습니다 |
 
-## 사용자 경험과 첫 출시 범위
+## 주요 기능
 
-1. 계정으로 로그인한 후 신체 확인을 통해 동작을 추천받거나, 스트레칭을 직접 고릅니다.
-2. 동작에 맞는 촬영 범위를 확인하고 코칭을 시작합니다.
-3. 사용자의 움직임을 반영하는 아바타와 현재 단계의 시범 아바타를 나란히 비교합니다. 관찰 가능한 범위에서 필요한 부위와 수정 안내를 제공합니다.
-4. 수행 결과를 확인하고 자신의 기록을 날짜별로 조회·관리합니다.
+- **계정**: 이메일 가입(6자리 인증 코드), 로그인·로그아웃, 비밀번호 재설정 메일, 기본 정보(닉네임·나이·키·몸무게·성별, 모두 선택), 알림 설정 저장, 회원 탈퇴(메일 코드로 본인 확인)
+- **홈 `/start`**: 남색 무대 가운데 목각 인형이 고른 동작을 미리 보여 줍니다. 왼쪽에는 이어서 하기(최근 동작 다시 시작)와 메뉴(스트레칭 기록·변화 보기·AI 코치·내 계정·도움말), 오른쪽에서 동작 6개 중 하나와 세트 수(1~5)를 고릅니다
+- **동작 6개**: 목 옆으로 기울이기, 어깨 으쓱하기, 팔 위로 뻗기, 옆구리 늘이기, 팔 교차 어깨 늘이기, 깍지 끼고 위로 뻗기
+- **코칭 `/coach/:motion`**: 정면 기준 맞추기 → 단계별 5초 유지(링 표시) → 처음 자세로 복귀 → 다음 단계. 왼쪽 아래 카메라 창, 일시정지·끝내기 버튼. 끝나면 단계별 결과를 보고 기록을 저장합니다
+- **스트레칭 기록 `/records`**: 일간·주간·직접 고른 기간의 기록 목록과 상세, 기간 단위 삭제
+- **변화 보기 `/changes`**: 최근 14일 날짜별 스트레칭 시간 막대와 최근 7일 대 그 전 7일 비교
+- **자세 기록 `/posture-records`**: 앉은 자세 1분 요약을 조회·삭제하는 화면. 이 요약을 만드는 측정 흐름이 서비스에 없어 메뉴에서는 뺐습니다(내 계정에서만 진입)
 
-첫 출시 범위는 **신체 확인·추천, 직접 선택, 남녀 3D 아바타 기반 코칭, 계정과 수행 기록**입니다. 실제 동작별 안전성·카메라 관찰 가능성·정확도 검증이 선행되어야 합니다. 확인할 수 없는 관절을 임의로 추정해 수행 성공으로 처리하지 않습니다.
+아직 없는 것: AI 코치(홈 메뉴에 "준비 중"으로 표시, 로컬 LLM 설명 기능은 설계만 됨), 실제 알림 발송(설정 저장만 됨), PDF 리포트, Google 로그인(화면에서 제거, 서버 경로는 설정하지 않아 꺼져 있음).
 
-뷰티·미용, 자세 알림, PDF 리포트, LLM 리포트 요약, 변화 탐지는 출시 후로 이월했습니다. 발표 자료의 설명 AI 및 그 밖의 후속 기능은 설계·검토 항목이며 첫 출시 완료 기능으로 간주하지 않습니다. [첫 출시 계약과 단계별 기준](bodyguard/docs/release-plan.md)
+동작 판정 기준은 팀이 정한 후보 값이며 화면에도 "검증 중 후보 판정"으로 표시합니다. 실제 사용자·기기 조건별 정확도는 측정하지 않았습니다.
 
-## 현재 개발 상태
-
-아래는 저장소의 개발 및 검증 범위를 요약한 것입니다. 합성 입력이나 시험 계정을 사용한 결과는 실제 사용자 검증이 아닙니다.
-
-| 영역 | 현재 상태 | 남은 주요 작업 |
-| --- | --- | --- |
-| 회원·계정 | 이메일 계정, 세션, 복구·탈퇴와 기록 관리의 로컬 구현 및 시험 | 실제 메일·Google 공급자 연결과 운영 검증 |
-| 동작 선택·추천 | 동작 카탈로그와 추천 후보 흐름 개발 | 동작 근거·촬영 조건·추천 기준 실측 및 사용자 흐름 통합 |
-| 3D 아바타·코칭 | Blender 모델과 시범·사용자 아바타 제어, 부위 피드백 시제품 | 남녀 모델의 외형·변형·움직임과 실제 웹캠 추종 품질 검증 |
-| 기록 | 본인 기록 저장·조회·삭제와 집계 개발·시험 | 실제 코칭 결과 생산·저장과 화면 전체 연결 |
-| 출시·검증 | 격리 환경의 단위·브라우저·API·DB 시험 수행 | 실제 사람·노트북 조건별 정확도·성능, HTTPS·보안·라이선스·전문가 검토 |
-
-## 테스트 접속
-
-| 항목 | 내용 |
-| --- | --- |
-| Test URL | [https://hsu-oas.github.io/bodyguard/](https://hsu-oas.github.io/bodyguard/) |
-| ID / Password | 둘 다 불필요합니다. 회원가입 없이 접속하는 별도 검수 페이지입니다. |
-| 이용 방법 | 홈에서 동작 선택 → `웹캠 체험` → 아바타·보기 설정 → `웹캠 시작` → 카메라 권한 허용 순서로 이용합니다. |
-| 제공 범위 | Figma 홈·후보 영상 미리보기·웹캠 입력과 남녀 후보 아바타 추종 검수 |
-| AI 접근 / 서비스 유형 | 딥러닝 / Web |
-
-홈의 인체는 정지 시안, 동작 영상은 검수 후보이며 웹캠 체험의 오른쪽 아바타는 중립 자세입니다. 동작별 교정 판정·로그인·기록 저장은 제공하지 않으며, 실제 사용자별 추종 정확도와 최종 아바타 품질도 검증 중입니다. [검수 페이지 설명](bodyguard/pages-preview/README.md) · [수업 제출 입력값과 접속 확인](docs/07_repository_submission.md)
-
-[2026-11-12 공개 교체·외부 검증 결과](bodyguard/docs/review/pages-deployment-20261112/README.md)를 확인할 수 있습니다.
-
-개발 중인 전체 웹과 테스트 방법은 [프런트엔드 안내](bodyguard/frontend/README.md)와 [기능별 진행 현황](docs/05_10w_review.md)을 확인하세요.
-
-발표 자료에서 제시한 목표는 포즈 인식 15fps 이상, 피드백 지연 1초 이내, 육안 판정 대비 일치율 80% 이상입니다. 이는 목표치이며 실제 서비스의 달성 수치를 뜻하지 않습니다. 동작·기기·촬영 조건별 실측과 사용자 검증이 필요합니다.
-
-## 처리 방식과 개인정보
+## 구성
 
 ```text
-노트북 웹캠
-  → 브라우저에서 포즈 추정
-  → 관찰 가능 여부와 동작별 기준 확인
-  → 사용자·시범 아바타와 피드백
-  → 필요한 수행 요약을 계정별로 저장
+브라우저 (데스크톱 Chrome)
+  웹캠 → MediaPipe Pose Landmarker(Web Worker) → 동작별 판정(순수 TS)
+       → 목각 인형 2개(Three.js + mannequin.js) · 안내 문구 · 유지 링
+       (영상·관절 좌표는 여기서 끝)
+        │  기록 요약만 (HTTPS, 같은 주소의 /api)
+        ▼
+Vercel ─ /api/*  → FastAPI (Python)  ─→  Neon PostgreSQL
+       └ 그 밖    → React 정적 파일
 ```
 
-카메라 영상과 원시 관절 좌표는 브라우저에서 처리하며 저장하거나 서버로 전송하지 않는 것이 프로젝트 원칙입니다. 계정·수행 기록 등 서버 저장 항목은 목적과 처리 범위를 별도로 안내합니다. 이 서비스의 결과는 의료 진단이 아니며, 통증이나 어지러움이 발생하면 동작을 멈추고 전문가와 상담해야 합니다.
-
-## 기술 및 오픈소스
-
-| 영역 | 기술 | 용도 |
-| --- | --- | --- |
-| 웹 | React, TypeScript, Vite | 웹 화면·상태·개발 환경 |
-| 신체 추정 | MediaPipe Tasks Vision | 사전 학습 모델을 이용한 브라우저 포즈 추정 |
-| 3D | Three.js, React Three Fiber, Blender | 아바타 렌더링·제어와 모델 제작 |
-| 서버·데이터 | FastAPI, Python, PostgreSQL | 계정·수행 기록 API와 저장 |
-| 테스트 | Vitest, Playwright, pytest | 단위·브라우저·API 검증 |
-
-제품의 AI 접근은 **딥러닝**입니다. MediaPipe의 사전 학습 모델로 신체 특징을 추정하고, 별도의 동작별 규칙으로 코칭을 구성합니다. 자체 모델을 학습한 것은 아닙니다. 개발 보조 도구를 사용한다는 이유로 제품을 에이전트형 AI로 분류하지 않습니다.
-
-오픈소스 코드·모델·3D 에셋의 라이선스는 각각 확인해야 합니다. 프로젝트의 MIT 라이선스가 모든 외부 의존성에 적용된다는 뜻은 아닙니다. 최종 배포물의 고지와 라이선스 검토는 진행 중입니다. [라이선스 검토](bodyguard/docs/stage5-license-inventory-runbook.md)
+| 영역 | 기술 |
+| --- | --- |
+| 웹 | React 19, TypeScript, Vite, React Router, Tailwind CSS |
+| 3D | Three.js, mannequin.js 5.2.3 (GPL-3.0) |
+| 포즈 추정 | MediaPipe Tasks Vision (브라우저, Web Worker) |
+| 서버 | FastAPI, Python 3.14, uv |
+| DB | PostgreSQL (로컬 18, 운영 Neon), SQLAlchemy, Alembic, psycopg 3 |
+| 메일 | Gmail SMTP (가입·비밀번호 재설정·탈퇴 코드) |
+| 테스트 | Vitest, Playwright, pytest |
+| 배포 | Vercel (화면 + API 한 프로젝트), Neon (Vercel Marketplace) |
 
 ## 저장소 구성
 
 ```text
 .
-├── README.md                 프로젝트 헌장
-├── LICENSE                   프로젝트 라이선스
-├── docs/                     과목 제출 문서와 제출 안내
-│   └── images/               공개 검수 페이지의 접속 화면
-└── bodyguard/
-    ├── frontend/             React 웹과 브라우저 테스트
-    ├── backend/              FastAPI 계정·기록 API와 테스트
-    ├── assets/               Blender 원본과 제작 검수 이미지
-    ├── docs/                 요구사항·설계·Story·검증 기록
-    └── design-prototypes/    디자인 시안
+├── README.md            이 문서
+├── LICENSE              MIT (BODYGUARD 코드)
+├── vercel.json          Vercel 배포 설정 (화면·API 두 서비스)
+├── docs/                과목 제출 문서
+└── bodyguard/           개발 폴더
+    ├── frontend/        React 웹, Vitest·Playwright 테스트
+    ├── backend/         FastAPI API, Alembic 마이그레이션, pytest
+    ├── docs/            개발 문서 (요구사항·설계·API·설치·사용자 안내)
+    ├── compose.yaml     로컬 PostgreSQL 18
+    ├── design-prototypes/  화면 시안
+    └── pages-preview/   이전 아바타 검수 페이지 빌드
 ```
 
-| 제출 자료 | 저장 위치 |
-| --- | --- |
-| 문서 | [과목 제출 문서](docs/) · [요구사항·설계·검증 기록](bodyguard/docs/) |
-| 소스 | [웹 소스](bodyguard/frontend/src/) · [API 소스](bodyguard/backend/app/) · [공개 검수 페이지 빌드](bodyguard/pages-preview/) |
-| 이미지 | [접속 화면](docs/images/) · [Blender 제작 검수 이미지](bodyguard/assets/blender/review/) · [브라우저 검증 기록](bodyguard/docs/review/) |
-| 기타 | [라이선스](LICENSE) · [Blender 원본](bodyguard/assets/blender/) · [E2E 안내](docs/06_e2e_test_guide.md) |
+## 로컬 실행
 
-소스는 `bodyguard/frontend`와 `bodyguard/backend`에서 관리합니다. 제출용 폴더명을 맞추기 위한 소스 복제본은 두지 않습니다. 검수 이미지에는 과거 후보와 실패 결과도 포함되며 최종 제품 외형을 뜻하지 않습니다.
-
-## 로컬 개발
-
-Node.js와 pnpm을 준비한 뒤 프런트엔드를 실행합니다.
+필요한 것: Node 24 이상, pnpm 12, uv, Docker(또는 PostgreSQL 18), 데스크톱 Chrome. 처음부터 따라 하는 절차는 [로컬 환경 구축](bodyguard/docs/reproduce.md)에 있습니다.
 
 ```bash
-cd bodyguard/frontend
+cd bodyguard
+docker compose up -d db                     # PostgreSQL 18 (127.0.0.1:55439)
+
+cd backend
+uv sync --locked
+# 환경 변수 설정은 bodyguard/docs/reproduce.md 참고
+uv run alembic upgrade head
+uv run uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000 --no-proxy-headers --no-access-log
+
+cd ../frontend                              # 다른 터미널
 pnpm install
-pnpm dev
+pnpm dev                                    # http://localhost:5173, /api는 127.0.0.1:8000으로 전달
 ```
 
-브라우저에서 안내된 로컬 주소를 엽니다. 계정·기록 기능에는 별도의 백엔드·PostgreSQL 설정이 필요하고, 실제 이메일 인증에는 메일 공급자 설정이 필요합니다. 첫 실행 시 모델 자산 다운로드가 필요할 수 있습니다. 자세한 조건은 [프런트엔드](bodyguard/frontend/README.md)와 [백엔드](bodyguard/backend/README.md) 안내를 따릅니다. 로컬 개발 화면은 외부에서 접속할 수 있는 공개 테스트 URL이 아닙니다.
+## 테스트
 
-## 팀과 운영
+```bash
+cd bodyguard/frontend && pnpm test          # Vitest (143개 파일, 2,308개 시험)
+cd bodyguard/frontend && pnpm test:e2e      # Playwright, 설치된 Chrome + 가짜 카메라
+cd bodyguard/backend && BODYGUARD_TEST_DATABASE_URL=... uv run pytest   # 격리 시험 DB 필요
+```
+
+## 문서
+
+| 문서 | 내용 |
+| --- | --- |
+| [bodyguard/README.md](bodyguard/README.md) | 개발 폴더 안내 |
+| [로컬 환경 구축](bodyguard/docs/reproduce.md) | 새 개발자가 30분 안에 같은 환경을 만드는 절차 |
+| [API 명세](bodyguard/docs/api.md) · [openapi.json](bodyguard/docs/openapi.json) | 엔드포인트 표와 OpenAPI 원본 |
+| [사용자 안내서](bodyguard/docs/user-manual.md) | 서비스 사용법 |
+| [배포](bodyguard/docs/deploy-vercel.md) | Vercel + Neon 배포 절차 |
+| [요구사항](bodyguard/docs/prd.md) · [설계](bodyguard/docs/design.md) · [ADR](bodyguard/docs/adr/) | 무엇을, 어떻게, 왜 |
+| [AGENTS.md](bodyguard/AGENTS.md) | 작업 규칙 |
+| [과목 제출 문서](docs/) | 차터·PRD·라이선스 점검 등 |
+
+## 팀
 
 | 팀원 | 역할 |
 | --- | --- |
-| 허윤 | 팀장·OSS·Backend·3D Rendering |
-| 이성수 | PM·Frontend·AI·Data |
+| 허윤 | 팀장 · OSS · Backend · 3D Rendering |
+| 이성수 | PM · Frontend · AI · Data |
 
-작업은 `codex/*` 브랜치와 Pull Request로 관리하며 `main`에 직접 푸시하지 않습니다. 명세·수용 기준과 검증 결과를 함께 남기고, 원본 및 실패 증거를 보존합니다. 운영 환경·개인정보·배포 관련 변경은 별도 승인과 검증을 거칩니다. [개발 운영 규칙](bodyguard/docs/operating-rules.md)
+작업은 `codex/*` 브랜치와 Pull Request로 관리하며 `main`에 직접 푸시하지 않습니다.
 
-## 문서와 라이선스
+## 라이선스
 
-- [요구사항](bodyguard/docs/prd.md) · [시스템 설계](bodyguard/docs/design.md) · [출시 계획](bodyguard/docs/release-plan.md)
-- [Figma 화면 설계](https://www.figma.com/design/8f6TiE81S5Cu2bjgTuHFeZ/BODYGUARD-%C2%B7-UI-%EC%84%A4%EA%B3%84?node-id=0-1) — UI 시안이며 기능 구현 완료를 의미하지 않습니다.
-- [동작 근거](bodyguard/docs/motion-evidence.md) · [3D 아바타 제작](bodyguard/docs/avatar-production.md)
-- [10주차 리뷰·기능별 진행 현황](docs/05_10w_review.md) · [E2E 테스트 시연 안내](docs/06_e2e_test_guide.md)
-- [형상관리·Test URL·AI 접근 제출 안내](docs/07_repository_submission.md)
-- [검증 기록](bodyguard/docs/review/) · [진행 작업](bodyguard/docs/tasks.md)
-- 프로젝트 코드는 [MIT 라이선스](LICENSE)를 따릅니다. 외부 자산과 라이브러리의 조건은 각각 확인합니다.
+- BODYGUARD 코드는 [MIT 라이선스](LICENSE)를 따릅니다.
+- 목각 인형은 [mannequin.js](https://github.com/boytchev/mannequin.js) 5.2.3(Pavel Boytchev, GPL-3.0)입니다. 빌드된 앱은 GPL-3.0 구성요소를 포함하므로 앱 전체는 GPL-3.0 조건으로 배포되며, 이 공개 저장소가 대응 소스입니다. 배포된 사이트에는 `/licenses/mannequin-js.txt`로 고지를 함께 싣습니다.
+- 제3자 구성요소 목록: [bodyguard/THIRD_PARTY_NOTICES.md](bodyguard/THIRD_PARTY_NOTICES.md)
