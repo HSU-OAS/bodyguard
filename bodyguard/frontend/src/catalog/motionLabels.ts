@@ -7,6 +7,7 @@ export const motionLabels: Readonly<Record<string, string>> = Object.freeze({
   'arm-overhead': '팔 위로 뻗기',
   'lateral-trunk': '옆구리 늘이기',
   'seated-trunk-rotation': '상체 비틀기',
+  'overhead-clasp': '양손 깍지 끼고 위로 뻗기',
 })
 
 export function motionLabel(id: string): string {

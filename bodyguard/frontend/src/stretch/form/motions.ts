@@ -584,5 +584,15 @@ export const FORM_MOTIONS: Record<FormMotionId, FormMotion> = {
   clasp,
 }
 
+/** 기록에 남길 동작 ID. 기존 동작 이름 목록(catalog/motionLabels)과 같은 ID를 쓴다 */
+export const FORM_RECORD_IDS: Record<FormMotionId, string> = {
+  neck: 'neck-side',
+  shrug: 'shoulder-shrug',
+  overhead: 'arm-overhead',
+  side: 'lateral-trunk',
+  cross: 'cross-body-shoulder',
+  clasp: 'overhead-clasp',
+}
+
 export const isFormMotionId = (id: string | undefined): id is FormMotionId =>
   !!id && Object.hasOwn(FORM_MOTIONS, id)

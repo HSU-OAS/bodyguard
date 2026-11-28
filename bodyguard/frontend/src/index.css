@@ -546,3 +546,17 @@
     transition: none;
   }
 }
+
+/* FR-S-02/03: 아바타 무대 화면은 창 전체를 쓴다. 이동은 화면 안 메뉴로 한다. */
+.website.stage-layout {
+  background: #05070f;
+}
+.website.stage-layout .site-header,
+.website.stage-layout .site-footer {
+  display: none;
+}
+.website.stage-layout main {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}

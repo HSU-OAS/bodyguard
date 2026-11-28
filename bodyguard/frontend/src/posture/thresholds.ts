@@ -266,6 +266,9 @@ export const FORM_THRESHOLDS = {
   minimumVisibility: 0.55,
   armVisibility: 0.5,
   holdMs: 5000,
+  /** 세션 엔진: 이보다 오래된 프레임이나 이보다 긴 공백은 유지 시간에 넣지 않는다 */
+  maxFrameAgeMs: 600,
+  maxFrameGapMs: 600,
   baselineFrames: 30,
   /** 기준 측정·복귀 판단: 이 안이면 고개가 바로 선 것으로 본다 */
   neutralDeg: 8,
