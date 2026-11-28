@@ -156,7 +156,7 @@ it('email signup opens the optional profile and skipping keeps the original dest
     '/start',
   )
   fireEvent.click(screen.getByRole('link', { name: '나중에 하기' }))
-  await screen.findByRole('heading', { name: '내 몸을 위한 시작' })
+  await screen.findByRole('heading', { name: /님$/ })
 })
 
 it('onboarding saves explicitly and continues to the safe destination', async () => {
@@ -167,7 +167,7 @@ it('onboarding saves explicitly and continues to the safe destination', async ()
   await screen.findByRole('button', { name: '다음' })
   fireEvent.change(screen.getByLabelText('이름 또는 닉네임'), { target: { value: '가상 사용자' } })
   fireEvent.click(screen.getByRole('button', { name: '다음' }))
-  await screen.findByRole('heading', { name: '내 몸을 위한 시작' })
+  await screen.findByRole('heading', { name: /님$/ })
   const post = calls.mock.calls.filter(
     ([url, init]) => url === '/api/v1/profile' && init?.method === 'POST',
   )

@@ -45,6 +45,10 @@ const FigmaHome = import.meta.env.DEV
 const FormCoach = lazy(() =>
   import('./pages/FormCoachPage').then((module) => ({ default: module.FormCoachPage })),
 )
+// FR-S-06: 로그인 뒤 첫 화면. 목각 인형 무대 홈도 같은 이유로 나눠 불러온다.
+const StageHome = lazy(() =>
+  import('./pages/StageHomePage').then((module) => ({ default: module.StageHomePage })),
+)
 
 function SessionGate({ children }: { children?: ReactNode }) {
   const { state, refresh, signOut } = useAuth()
@@ -270,7 +274,7 @@ function Shell() {
   }, [location.pathname, pagePath, focusState])
   return (
     <div
-      className={`website${Coaching && pagePath === '/dev/coaching' ? ' coaching-layout' : ''}${/^\/coach\/[^/]+$/.test(pagePath) ? ' stage-layout' : ''}${['/login', '/signup', '/password/forgot', '/password/reset'].includes(pagePath) || (pagePath === '/account/profile' && new URLSearchParams(location.search).has('next')) ? ' figma-login-shell' : ''}`}
+      className={`website${Coaching && pagePath === '/dev/coaching' ? ' coaching-layout' : ''}${pagePath === '/start' || /^\/coach\/[^/]+$/.test(pagePath) ? ' stage-layout' : ''}${['/login', '/signup', '/password/forgot', '/password/reset'].includes(pagePath) || (pagePath === '/account/profile' && new URLSearchParams(location.search).has('next')) ? ' figma-login-shell' : ''}`}
     >
       <button
         className="skip-link"
@@ -344,7 +348,16 @@ function Shell() {
           <Route path="/signup" element={<AccountPage key="signup" mode="signup" />} />
           <Route path="/password/forgot" element={<PasswordPage key="forgot" mode="forgot" />} />
           <Route path="/password/reset" element={<PasswordPage key="reset" mode="reset" />} />
-          <Route path="/start" element={<SessionGate />} />
+          <Route
+            path="/start"
+            element={
+              <SessionGate>
+                <Suspense fallback={<p role="status">홈 화면을 여는 중입니다</p>}>
+                  <StageHome />
+                </Suspense>
+              </SessionGate>
+            }
+          />
           <Route
             path="/account"
             element={
