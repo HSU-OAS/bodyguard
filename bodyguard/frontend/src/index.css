@@ -560,3 +560,12 @@
   margin: 0;
   padding: 0;
 }
+/* NFR-07: 계정 확인·오류 안내도 어두운 무대 위에서 읽혀야 한다. */
+.website.stage-layout .status-screen {
+  margin: 0 auto;
+  padding: 120px 24px 96px;
+  color: #f1f5f9;
+}
+.website.stage-layout .status-screen p {
+  color: #cbd5e1;
+}
