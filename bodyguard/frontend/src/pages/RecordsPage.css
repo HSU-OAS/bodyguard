@@ -11,7 +11,7 @@
   flex-direction: column;
   margin-top: 64px;
   padding: 16px;
-  border: 1px solid #e5e8ec;
+  border: 1px solid var(--line);
   border-radius: 20px;
 }
 .figma-records-menu > :is(a, button) {
@@ -21,9 +21,9 @@
   min-height: 88px;
   padding: 0 16px;
   border: 0;
-  border-bottom: 1px solid #edeff2;
-  background: #fff;
-  color: #263b50;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
   font: inherit;
   text-align: left;
   text-decoration: none;
@@ -39,8 +39,8 @@
   white-space: nowrap;
 }
 .figma-records-menu [aria-current="page"] {
-  background: #eff5ff;
-  color: #245fc5;
+  background: rgba(96, 165, 250, 0.12);
+  color: var(--accent);
   border-radius: 10px;
   font-weight: 600;
 }
@@ -49,7 +49,7 @@
   justify-content: center;
   border: 0;
   border-radius: 10px;
-  background: #f5f7fa;
+  background: var(--surface-soft);
   margin-top: 16px;
 }
 .figma-records-period {
@@ -77,14 +77,14 @@
   border-radius: 10px;
   min-height: 48px;
   padding: 8px 16px;
-  background: #f5f7fa;
-  color: #263b50;
+  background: var(--surface-soft);
+  color: var(--ink);
   font: inherit;
   cursor: pointer;
 }
 .figma-records-period button[aria-pressed="true"],
 .figma-records-days button[aria-pressed="true"] {
-  background: #245fc5;
+  background: var(--accent-fill);
   color: #fff;
 }
 .figma-records-days {
@@ -102,8 +102,8 @@
   border-radius: 16px;
   padding: 20px 24px;
   margin-bottom: 24px;
-  background: #eff5ff;
-  color: #1e4273;
+  background: rgba(96, 165, 250, 0.12);
+  color: var(--ink);
   font-size: 20px;
   font-weight: 600;
 }
@@ -123,7 +123,7 @@
   cursor: pointer;
 }
 .records-table-scroll {
-  border: 1px solid #e5e8ec;
+  border: 1px solid var(--line);
   border-radius: 20px;
   padding: 16px;
 }
@@ -145,8 +145,8 @@
   margin-top: 20px;
 }
 .website .button.destructive {
-  background: var(--danger);
-  border-color: var(--danger);
+  background: var(--danger-fill);
+  border-color: var(--danger-fill);
   color: var(--on-accent);
 }
 .records-screen {
