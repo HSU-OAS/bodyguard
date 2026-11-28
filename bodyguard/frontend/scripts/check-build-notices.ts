@@ -83,6 +83,26 @@ export function cssNotice(frontend: string): string {
   return `tailwindcss ${version}\nCSS pipeline notice\n\n${text}\n`
 }
 
+// GPL-3.0 4·5·6조: 저장소에 사본으로 넣은 mannequin.js는 node_modules 고지 목록에 잡히지 않는다.
+// 번들에 들어가면 저작권·수정 내역·라이선스 전문·대응 소스 위치를 배포물에 함께 넣는다.
+const VENDOR = 'src/vendor/mannequin-js'
+export function vendorNotice(frontend: string): string {
+  const root = realpathSync(frontend)
+  const modifications = readEvidence(root, `${VENDOR}/MODIFICATIONS.md`)
+  const license = readEvidence(root, `${VENDOR}/LICENSE`)
+  return [
+    'mannequin.js 5.2.3 — Copyright Pavel Boytchev — GPL-3.0',
+    'https://github.com/boytchev/mannequin.js',
+    '',
+    '이 앱 번들에는 위 프로그램의 수정본이 들어 있습니다. 앱 전체는 GPL-3.0 조건으로 배포됩니다.',
+    '대응 소스: https://github.com/HSU-OAS/bodyguard (bodyguard/frontend/src/vendor/mannequin-js/)',
+    '',
+    modifications.trim(),
+    '',
+    license,
+  ].join('\n')
+}
+
 export function buildNoticePlugin(frontend: string): Plugin {
   return {
     name: 'bodyguard-build-notices',
@@ -101,9 +121,17 @@ export function buildNoticePlugin(frontend: string): Plugin {
       // 절대 module 경로·사용자·환경 변수는 출력하지 않는다.
       const modules = realpathSync(join(frontend, 'node_modules'))
       const packages = new Map<string, { name: string; version: string }>()
+      const vendored = `${realpathSync(frontend)}${sep}${VENDOR.split('/').join(sep)}${sep}`
+      let vendorBundled = false
       for (const chunk of Object.values(bundle)) {
         if (chunk.type !== 'chunk') continue
         for (const id of chunk.moduleIds) {
+          if (
+            !id.startsWith('\0') &&
+            id.includes('/vendor/mannequin-js/') &&
+            realpathSync(id.split('?')[0]).startsWith(vendored)
+          )
+            vendorBundled = true
           if (id.startsWith('\0') || !id.includes('/node_modules/')) continue
           let directory = dirname(realpathSync(id))
           let found = false
@@ -127,6 +155,12 @@ export function buildNoticePlugin(frontend: string): Plugin {
         }
       }
       assert(packages.size > 0 && packages.size <= MAX_ENTRIES, 'Bundled package inventory missing')
+      if (vendorBundled)
+        this.emitFile({
+          type: 'asset',
+          fileName: 'licenses/mannequin-js.txt',
+          source: vendorNotice(frontend),
+        })
       this.emitFile({
         type: 'asset',
         fileName: 'licenses/bundled-packages.json',
@@ -209,6 +243,11 @@ export function checkBuildNotices(frontend: string, dist: string) {
   const css = assets.map((path) => readEvidence(dist, join('assets', path)))
   const expectedCSS = cssNotice(frontend)
   assert(readEvidence(dist, 'licenses/tailwindcss.txt') === expectedCSS, 'CSS notice mismatch')
+  if (existsSync(join(dist, 'licenses/mannequin-js.txt')))
+    assert(
+      readEvidence(dist, 'licenses/mannequin-js.txt') === vendorNotice(frontend),
+      'Vendored GPL notice mismatch',
+    )
   return {
     jsNotices: verified,
     css: {
