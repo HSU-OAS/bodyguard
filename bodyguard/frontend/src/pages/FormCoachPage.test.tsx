@@ -228,6 +228,31 @@ it('saves a completed run as a real record and links to it', async () => {
   expect(link.getAttribute('href')).toBe(`/records/${body.id}`)
 })
 
+it('keeps a finished, unsaved result when the tab is hidden and shown again', async () => {
+  await open('/coach/neck')
+  await start()
+  await doStep('left')
+  await doStep('right')
+  await screen.findByRole('heading', { name: '스트레칭을 마쳤어요' })
+  const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+  visibility.mockReturnValue('visible')
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: '기록 저장' })))
+  await screen.findByText('기록을 저장했습니다.')
+  expect(posted).toHaveLength(1)
+})
+
+it('runs the chosen number of sets from the address', async () => {
+  await open('/coach/neck?sets=2')
+  const steps = screen.getByRole('list', { name: '단계' })
+  expect(steps.textContent).toContain('2세트 오른쪽')
+  await start()
+  for (const id of ['left-1', 'right-1', 'left-2', 'right-2']) await doStep(id)
+  await screen.findByRole('heading', { name: '스트레칭을 마쳤어요' })
+  expect(screen.getByText(/2세트 오른쪽 · 완료/)).toBeTruthy()
+})
+
 it('does not count frames with nobody in view toward the hold', async () => {
   await open('/coach/neck')
   await start()

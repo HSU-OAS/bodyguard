@@ -130,6 +130,9 @@ function FormCoachRun({ motionId, sets }: { motionId: FormMotionId; sets: number
   const preparing = state?.status === 'preparing' || busy
   const active = running || paused || state?.status === 'preparing'
   const showSession = active || busy
+  // 리뷰 반영: 끝난 결과는 다른 탭에 다녀와도 저장할 수 있게 남긴다. 진행 중일 때만 지운다.
+  const finished = useRef(false)
+  finished.current = Boolean(result)
 
   useLayoutEffect(() => {
     mounted.current = true
@@ -141,7 +144,7 @@ function FormCoachRun({ motionId, sets }: { motionId: FormMotionId; sets: number
       setView(null)
     }
     const hidden = () => {
-      if (document.visibilityState === 'hidden') clearRun()
+      if (document.visibilityState === 'hidden' && !finished.current) clearRun()
     }
     document.addEventListener('visibilitychange', hidden)
     window.addEventListener('pagehide', clearRun)
