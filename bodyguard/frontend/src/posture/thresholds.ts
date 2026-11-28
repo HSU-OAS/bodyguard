@@ -257,3 +257,24 @@ export function copyOverheadReviewCriteria(value: OverheadReviewCriteria): Overh
     throw invalid()
   }
 }
+
+// FR-S-02 목각 인형 코칭 6동작의 화면 평면 후보 판정 범위(form-candidate-v1).
+// 정면 웹캠 2D 좌표로 자세를 안내하기 위한 값이며 임상 기준이나 처방량이 아니다.
+// 각도 단위는 도, 길이는 어깨 폭 비율. 실제 웹캠 점검 후 조정한다.
+export const FORM_THRESHOLDS = {
+  version: 'form-candidate-v1',
+  minimumVisibility: 0.55,
+  armVisibility: 0.5,
+  holdMs: 5000,
+  baselineFrames: 30,
+  /** 기준 측정·복귀 판단: 이 안이면 고개가 바로 선 것으로 본다 */
+  neutralDeg: 8,
+  /** 기준 측정·복귀 판단: 팔이 이만큼 내려가 있으면 내린 것으로 본다(upDeg) */
+  armDownDeg: 120,
+  neck: { targetDeg: 30, minDeg: 18, maxDeg: 45, shoulderDeg: 6 },
+  shrug: { target: 0.07, symmetry: 0.045, headDeg: 10, startShare: 0.35, returned: 0.03 },
+  overhead: { upDeg: 30, elbowDeg: 150, trunkDeg: 10, otherDownDeg: 110 },
+  side: { minDeg: 12, maxDeg: 35, targetDeg: 22, armUpDeg: 45, otherDownDeg: 100, returnedDeg: 6 },
+  cross: { across: 0.25, elbowHigh: -0.25, elbowLow: 0.45, shoulderRise: 0.05, returned: 0.05 },
+  clasp: { upDeg: 30, handGap: 0.7, aboveHead: 0.2, elbowDeg: 145, levelDeg: 8 },
+} as const
