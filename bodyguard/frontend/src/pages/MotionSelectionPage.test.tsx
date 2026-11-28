@@ -106,7 +106,7 @@ it('C-07 cached navigation keeps the selection page title', async () => {
   open()
   await screen.findByRole('heading', { name: '원하는 동작을 골라보세요' })
   fireEvent.click(screen.getByRole('link', { name: '내 시작' }))
-  await screen.findByRole('heading', { name: '내 몸을 위한 시작' })
+  await screen.findByRole('heading', { name: /님$/ })
   fireEvent.click(screen.getByRole('link', { name: '동작 선택 개발 검수' }))
   await screen.findByRole('heading', { name: '원하는 동작을 골라보세요' })
   expect(document.title).toBe('동작 선택 · BODYGUARD')
