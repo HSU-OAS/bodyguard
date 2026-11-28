@@ -25,13 +25,15 @@ afterEach(() => {
   window.history.replaceState(null, '', '/')
 })
 
+// FR-S-06: /start는 목각 인형 무대 홈이다. 제목은 인사와 이메일 앞부분이다.
+const HOME = /fixture님$/
 for (const [path, title] of [
-  ['/start', '내 몸을 위한 시작'],
+  ['/start', HOME],
   ['/explore', '스트레칭 시작 경로'],
   ['/account', '내 계정'],
-  ['/start/', '내 몸을 위한 시작'],
+  ['/start/', HOME],
   ['/EXPLORE', '스트레칭 시작 경로'],
-])
+] as const)
   it(`F01 ${path}: 계정 확인 제목에서 실제 화면 제목으로 이어진다`, async () => {
     const pending = response()
     window.history.replaceState(null, '', path)
@@ -39,7 +41,7 @@ for (const [path, title] of [
     render(<App />)
     expect(focused(screen.getByRole('heading', { name: '계정을 확인하고 있습니다' }))).toBe(true)
     await act(async () => pending.resolve(ready()))
-    const heading = screen.getByRole('heading', { name: title })
+    const heading = await screen.findByRole('heading', { name: title })
     await waitFor(() => expect(focused(heading)).toBe(true))
   })
 
@@ -61,12 +63,14 @@ it('F02 실패 확인·명시 재시도·현재 시작 제목', async () => {
   fireEvent.click(button)
   expect(focused(screen.getByRole('heading', { name: '계정을 확인하고 있습니다' }))).toBe(true)
   await act(async () => retry.resolve(ready()))
-  expect(focused(screen.getByRole('heading', { name: '내 몸을 위한 시작' }))).toBe(true)
+  const home = await screen.findByRole('heading', { name: HOME })
+  await waitFor(() => expect(focused(home)).toBe(true))
 })
 
 it('F02 로그아웃 실패 제목·명시 재시도·게스트 로그인', async () => {
   const logout = response()
-  window.history.replaceState(null, '', '/start')
+  // 로그아웃 버튼은 내 계정 화면에 있다(무대 홈에는 계정 링크만 둔다).
+  window.history.replaceState(null, '', '/account')
   const fetcher = vi.fn().mockImplementation((input: RequestInfo | URL) => {
     const path = String(input)
     if (path.endsWith('/me')) return Promise.resolve(ready())
@@ -78,7 +82,7 @@ it('F02 로그아웃 실패 제목·명시 재시도·게스트 로그인', asyn
   })
   vi.stubGlobal('fetch', fetcher)
   render(<App />)
-  await screen.findByRole('heading', { name: '내 몸을 위한 시작' })
+  await screen.findByRole('heading', { name: '내 계정' })
   const button = screen.getByRole('button', { name: '로그아웃' })
   button.focus()
   fireEvent.click(button)

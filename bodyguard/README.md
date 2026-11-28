@@ -105,3 +105,10 @@ pnpm dev          # 처음에는 모델 다섯 개(모두 약 56MB)를 받습니
 - 다른 창으로 가 있는 동안에도 측정이 이어지는지는 브라우저 정책에 달려 있어 확인하고 있습니다
 - 배포 주소가 HTTPS여야 카메라가 켜집니다
 - 한국어만 지원합니다
+
+## 라이선스
+
+- 이 저장소의 BODYGUARD 코드는 저장소 루트의 MIT 라이선스를 따릅니다.
+- 화면의 목각 인형 아바타는 [mannequin.js](https://github.com/boytchev/mannequin.js) 5.2.3(Pavel Boytchev, GPL-3.0)을 씁니다. 원본 사본과 GPL 전문, 우리가 고친 내역은 [`frontend/src/vendor/mannequin-js/`](frontend/src/vendor/mannequin-js/)에 있습니다.
+- 빌드된 앱(브라우저로 내려받는 번들)은 GPL-3.0 구성요소를 포함하므로, **앱 전체는 GPL-3.0 조건으로 배포**됩니다. MIT는 GPL-3.0과 호환되며, 이 공개 저장소가 그 대응 소스입니다.
+- 제3자 구성요소 목록은 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)를 참고하세요.

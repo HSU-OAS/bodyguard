@@ -6,7 +6,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { buildNoticePlugin, checkBuildNotices, cssNotice } from './check-build-notices.ts'
+import {
+  buildNoticePlugin,
+  checkBuildNotices,
+  cssNotice,
+  vendorNotice,
+} from './check-build-notices.ts'
 
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'bodyguard-notice-fixture-'))
@@ -180,6 +185,37 @@ test('CSS plugin is build-only and requires actual CSS output', () => {
   assert.throws(() => plugin.writeBundle({}))
   writeFileSync(join(dist, 'licenses/bundled-js.json'), '[]')
   assert.throws(() => plugin.writeBundle({ dir: dist }))
+})
+
+test('bundled vendored GPL source ships its notice, modifications and license text', () => {
+  const { frontend, packagePath, dist } = fixture()
+  const vendor = join(frontend, 'src', 'vendor', 'mannequin-js')
+  mkdirSync(vendor, { recursive: true })
+  writeFileSync(join(vendor, 'LICENSE'), 'GNU GENERAL PUBLIC LICENSE fixture text')
+  writeFileSync(join(vendor, 'MODIFICATIONS.md'), '# modification fixture')
+  writeFileSync(join(vendor, 'mannequin.js'), '// vendored fixture')
+  const pkg = join(packagePath, 'index.js')
+  writeFileSync(pkg, '// Fixture bundled module')
+  const run = (moduleIds) => {
+    const emitted = []
+    buildNoticePlugin(frontend).generateBundle.call(
+      { emitFile: (entry) => emitted.push(entry) },
+      {},
+      { 'site.css': {}, 'site.js': { type: 'chunk', moduleIds } },
+    )
+    return emitted.find((entry) => entry.fileName === 'licenses/mannequin-js.txt')
+  }
+  const notice = run([pkg, join(vendor, 'mannequin.js')])
+  assert.equal(notice?.source, vendorNotice(frontend))
+  assert.match(notice.source, /mannequin\.js 5\.2\.3/)
+  assert.match(notice.source, /GPL-3\.0/)
+  assert.match(notice.source, /# modification fixture/)
+  assert.match(notice.source, /GNU GENERAL PUBLIC LICENSE fixture text/)
+  assert.equal(run([pkg]), undefined)
+  writeFileSync(join(dist, 'licenses/mannequin-js.txt'), vendorNotice(frontend))
+  checkBuildNotices(frontend, dist)
+  writeFileSync(join(dist, 'licenses/mannequin-js.txt'), 'tampered')
+  assert.throws(() => checkBuildNotices(frontend, dist))
 })
 
 test('CLI missing-file error does not expose metadata or paths', () => {
