@@ -217,7 +217,7 @@
   font-weight: 700;
 }
 
-/* 아래: 안내 바와 자세 체크 3개 */
+/* 아래: 안내 바 */
 .fc-bottom {
   position: absolute;
   left: 20px;
@@ -286,52 +286,19 @@
   color: var(--fc-muted);
   white-space: nowrap;
 }
-.fc-checks {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.fc-checks li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: var(--fc-panel);
-  border: 1px solid var(--fc-line);
-  font-size: 14px;
-}
-.fc-checks em {
-  font-style: normal;
-  color: var(--fc-muted);
-  font-size: 12px;
-}
-.fc-checks .dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.25);
-}
-.fc-checks li[data-state="ok"] .dot {
-  background: var(--fc-ok);
-  box-shadow: 0 0 8px var(--fc-ok);
-}
-.fc-checks li[data-state="warn"] .dot {
-  background: var(--fc-warn);
-}
-.fc-checks li[data-state="bad"] .dot {
-  background: var(--fc-bad);
-  box-shadow: 0 0 8px var(--fc-bad);
-}
 .fc-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
+}
+/* 진행 중 조작: 내 카메라(또는 맞바꾼 작은 무대) 창 바로 위, 왼쪽 정렬 */
+.fc-dock {
+  position: absolute;
+  left: 20px;
+  bottom: calc(148px + clamp(220px, var(--cam-share), 440px) * 0.75 + 12px);
+  justify-content: flex-start;
+  z-index: 3;
 }
 .fc-btn {
   display: inline-flex;
