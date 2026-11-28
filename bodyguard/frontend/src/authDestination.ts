@@ -1,5 +1,6 @@
 // FR-U-04: existing personal routes only; a destination never grants authentication.
 import { recordId, validDay } from './api/records'
+import { isFormMotionId } from './stretch/form/motions'
 
 const pages = new Set([
   '/start',
@@ -28,7 +29,9 @@ export function personalDestination(value: unknown): string | null {
   const detail = path.startsWith('/records/') && recordId(path.slice('/records/'.length))
   // FR-S-06: preserve the selected candidate only in the protected development review.
   const devCoaching = import.meta.env.DEV && path === '/dev/coaching'
-  if (!pages.has(path) && !detail && !devCoaching) return null
+  // FR-U-04: a guest who opened a coaching link returns to that motion after logging in.
+  const coach = path.startsWith('/coach/') && isFormMotionId(path.slice('/coach/'.length))
+  if (!pages.has(path) && !detail && !devCoaching && !coach) return null
   const query = new URLSearchParams(search)
   const safe = new URLSearchParams()
   if (devCoaching) {

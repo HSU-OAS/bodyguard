@@ -14,6 +14,12 @@ it.each([
   expect(personalDestination(path)).toBe(path)
   expect(personalDestination(`${path.toUpperCase()}/`)).toBe(path)
 })
+it('아는 동작의 코칭 화면으로만 복귀한다', () => {
+  expect(personalDestination('/coach/neck')).toBe('/coach/neck')
+  expect(personalDestination('/coach/side?x=1')).toBe('/coach/side')
+  expect(personalDestination('/coach/xyz')).toBeNull()
+  expect(personalDestination('/coach/neck/extra')).toBeNull()
+})
 it('기록 UUID·기간과 자세 기록의 기존 페이지를 보존하며 모르는 query는 버린다', () => {
   const id = '00000000-0000-4000-8000-000000000001'
   expect(
