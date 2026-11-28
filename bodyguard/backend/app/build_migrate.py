@@ -35,7 +35,16 @@ def main() -> int:
     from alembic.config import Config
 
     command.upgrade(Config(str(Path(__file__).resolve().parent.parent / "alembic.ini")), "head")
-    print("build_migrate: database is at head")
+    from sqlalchemy import create_engine, text
+
+    engine = create_engine(env["BODYGUARD_DATABASE_URL"], hide_parameters=True)
+    try:
+        with engine.connect() as connection:
+            version: str = connection.execute(text("SHOW server_version_num")).scalar_one()
+    finally:
+        engine.dispose()
+    # Version only (no host/user): readiness accepts PostgreSQL 18 (TRD 5장).
+    print(f"build_migrate: database is at head, server_version_num={version}")
     return 0
 
 
