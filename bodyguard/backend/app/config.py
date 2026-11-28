@@ -12,6 +12,8 @@ class Settings(BaseSettings):
 
     environment: Literal["development", "production", "test"] = "production"
     database_url: SecretStr
+    # Serverless deploy behind a transaction pooler (e.g. Supabase :6543).
+    database_pooled: bool = False
     security_key: SecretStr
     origin: str
     smtp_username: SecretStr | None = None
