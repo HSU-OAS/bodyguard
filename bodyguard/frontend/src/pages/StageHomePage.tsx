@@ -8,6 +8,7 @@ import { useAuth } from '../auth'
 import { createMannequinStage, renderPoseThumbnails } from '../avatar/mannequinStage'
 import { demoAmount } from '../coach/formPlayback'
 import { FORM_MOTIONS } from '../stretch/form/motions'
+import { defaultSets, MAX_SETS, withSets } from '../stretch/form/sets'
 import type { FormMotionId } from '../stretch/form/types'
 import './StageHomePage.css'
 
@@ -93,6 +94,7 @@ export function StageHomePage() {
   const selectedRef = useRef<FormMotionId | null>(null)
   const cycleFrom = useRef(0)
   const [selected, setSelected] = useState<FormMotionId | null>(null)
+  const [sets, setSets] = useState(1)
   const [folded, setFolded] = useState({ left: false, right: false })
   const [nickname, setNickname] = useState<string | null>(null)
   const [summary, setSummary] = useState<{ count: number; minutes: number } | null>(null)
@@ -205,9 +207,13 @@ export function StageHomePage() {
   function choose(id: FormMotionId) {
     cycleFrom.current = performance.now()
     setSelected(id)
+    setSets(defaultSets(FORM_MOTIONS[id]))
   }
   const motion = selected ? FORM_MOTIONS[selected] : null
   const card = selected ? CARDS[selected] : null
+  // FR-S-02: 단계 수로 대략 걸리는 시간을 보여 준다 (단계당 준비·유지·복귀 약 20초)
+  const steps = motion ? withSets(motion, sets).steps.length : 0
+  const minutes = Math.max(1, Math.round((steps * 20) / 60))
 
   return (
     <section className="sh" aria-labelledby="sh-hello">
@@ -332,9 +338,32 @@ export function StageHomePage() {
               <p>{card.desc}</p>
               <div className="tags">
                 <i>{card.part}</i>
-                <i>약 1분</i>
-                <i>{card.how}</i>
+                <i>약 {minutes}분</i>
+                <i>
+                  {card.how.startsWith('좌우') ? `좌우 각 5초 × ${sets}세트` : `${sets}세트 · 5초`}
+                </i>
               </div>
+              <fieldset className="sh-sets">
+                <legend className="sr-only">세트 수</legend>
+                <span>세트</span>
+                <button
+                  type="button"
+                  aria-label="세트 줄이기"
+                  disabled={sets <= 1}
+                  onClick={() => setSets((n) => Math.max(1, n - 1))}
+                >
+                  −
+                </button>
+                <output aria-live="polite">{sets}</output>
+                <button
+                  type="button"
+                  aria-label="세트 늘리기"
+                  disabled={sets >= MAX_SETS}
+                  onClick={() => setSets((n) => Math.min(MAX_SETS, n + 1))}
+                >
+                  +
+                </button>
+              </fieldset>
             </>
           ) : (
             <>
@@ -347,7 +376,7 @@ export function StageHomePage() {
           type="button"
           className="sh-cta"
           disabled={!motion}
-          onClick={() => selected && navigate(`/coach/${selected}`)}
+          onClick={() => selected && navigate(`/coach/${selected}?sets=${sets}`)}
         >
           {motion ? `${motion.title} 시작하기` : '동작을 선택해 주세요'}
         </button>

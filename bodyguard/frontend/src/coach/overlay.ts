@@ -259,7 +259,7 @@ export function drawOverlay(ctx: CanvasRenderingContext2D, o: OverlayInput) {
 
   const m = o.m
   const r = o.result
-  const left = o.step.id !== 'right'
+  const left = !(o.step.id === 'right' || o.step.id.startsWith('right-'))
   const sgn = left ? 1 : -1
   switch (o.motion.id) {
     case 'neck': {

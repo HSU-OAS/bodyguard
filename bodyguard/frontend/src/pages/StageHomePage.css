@@ -332,6 +332,41 @@
   padding: 3px 9px;
   border-radius: 999px;
 }
+/* FR-S-02 세트 수 고르기 */
+.sh-sets {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--sh-ink-2);
+}
+.sh-sets button {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid var(--sh-line);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.sh-sets button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.sh-sets output {
+  min-width: 20px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+}
 .sh-cta {
   margin-top: 12px;
   width: 100%;

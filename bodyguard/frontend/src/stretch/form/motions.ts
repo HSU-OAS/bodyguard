@@ -49,7 +49,9 @@ const SIDE_STEPS: FormStep[] = [
   { id: 'left', label: '왼쪽', demo: '왼쪽으로 기울이기' },
   { id: 'right', label: '오른쪽', demo: '오른쪽으로 기울이기' },
 ]
-const sideOf = (step: FormStep): 'left' | 'right' => (step.id === 'right' ? 'right' : 'left')
+// 세트를 반복하면 id가 right-2처럼 붙는다 (sets.ts)
+const sideOf = (step: FormStep): 'left' | 'right' =>
+  step.id === 'right' || step.id.startsWith('right-') ? 'right' : 'left'
 const otherSide = (side: 'left' | 'right'): 'left' | 'right' => (side === 'left' ? 'right' : 'left')
 const armName = (side: 'left' | 'right') => (side === 'left' ? '왼팔' : '오른팔')
 const armDown = (a: Arm | null) => !a || a.upDeg >= T.armDownDeg

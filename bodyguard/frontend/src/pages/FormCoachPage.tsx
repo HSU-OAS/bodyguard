@@ -1,8 +1,8 @@
 // FR-S-02/03/04·FR-A-01/03·FR-R-03·FR-U-04: 아바타 중심 스트레칭 코칭 화면.
 // 무대 전체에 '나'와 '시범' 목각 인형, 왼쪽 아래 카메라 창, 위 단계 칩과 유지 링, 아래 안내 바.
 // 영상·관절 좌표는 브라우저 밖으로 나가지 않고, 기록에는 결과 요약값만 저장한다(ADR-0003).
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { useAuth } from '../auth'
 import { createMannequinStage } from '../avatar/mannequinStage'
 import { createFormPlayback, demoAmount, type FormView } from '../coach/formPlayback'
@@ -11,6 +11,7 @@ import type { SessionSnapshot } from '../coaching/session'
 import { useRecordedPlayback } from '../coaching/useRecordedPlayback'
 import { FORM_THRESHOLDS } from '../posture/thresholds'
 import { FORM_MOTIONS, FORM_RECORD_IDS, isFormMotionId } from '../stretch/form/motions'
+import { clampSets, withSets } from '../stretch/form/sets'
 import type { FormMotion, FormMotionId } from '../stretch/form/types'
 import type { CoachingPlan } from '../stretch/progression'
 import './FormCoachPage.css'
@@ -44,8 +45,11 @@ function planOf(id: FormMotionId, motion: FormMotion): CoachingPlan {
 
 export function FormCoachPage() {
   const { motion } = useParams()
+  const [params] = useSearchParams()
   if (!isFormMotionId(motion)) return <Navigate to="/start" replace />
-  return <FormCoachRun key={motion} motionId={motion} />
+  // FR-S-02: 홈에서 고른 세트 수(?sets=)만큼 반복한다. 잘못된 값은 동작 기본값.
+  const sets = clampSets(params.get('sets'), FORM_MOTIONS[motion])
+  return <FormCoachRun key={`${motion}:${sets}`} motionId={motion} sets={sets} />
 }
 
 /** 시도마다 새 캔버스를 쓰고, 그 캔버스가 화면에 붙을 때까지 기다린다 */
@@ -84,8 +88,8 @@ function useOwnedCanvas() {
   return { attach, request }
 }
 
-function FormCoachRun({ motionId }: { motionId: FormMotionId }) {
-  const motion = FORM_MOTIONS[motionId]
+function FormCoachRun({ motionId, sets }: { motionId: FormMotionId; sets: number }) {
+  const motion = useMemo(() => withSets(FORM_MOTIONS[motionId], sets), [motionId, sets])
   const authentication = useAuth()
   const auth = authentication.state
   const playback = useRecordedPlayback()
