@@ -1,0 +1,454 @@
+/* FR-A-01·FR-S-02 아바타 중심 코칭 화면. 남색 무대 위에 패널이 떠 있다. */
+.fc {
+  --fc-ink: #eaf2ff;
+  --fc-muted: #9fb3d9;
+  --fc-panel: rgba(10, 17, 38, 0.72);
+  --fc-line: rgba(125, 211, 252, 0.22);
+  --fc-ok: #22e39a;
+  --fc-warn: #ffb020;
+  --fc-bad: #ff5a5f;
+  --fc-accent: #38bdf8;
+  --cam-share: 26vw;
+  position: relative;
+  height: 100dvh;
+  min-height: 560px;
+  overflow: hidden;
+  color: var(--fc-ink);
+  background: linear-gradient(180deg, #0a1024 0%, #16234a 55%, #05070f 100%);
+  font-family:
+    "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
+    sans-serif;
+}
+.fc * {
+  box-sizing: border-box;
+}
+.fc-stage,
+.fc-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.fc-tags {
+  position: absolute;
+  left: calc(var(--cam-share) + 32px);
+  right: 24px;
+  top: 112px;
+  display: flex;
+  justify-content: space-around;
+  pointer-events: none;
+}
+.fc-tags span {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(10, 17, 38, 0.55);
+  border: 1px solid var(--fc-line);
+  font-size: 13px;
+  color: var(--fc-muted);
+}
+
+/* 카메라 창: 왼쪽 아래. 누르면 무대와 맞바꾼다 */
+.fc-cam {
+  position: absolute;
+  left: 20px;
+  bottom: 148px;
+  width: var(--cam-share);
+  max-width: 440px;
+  min-width: 220px;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 1px solid var(--fc-line);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #04060d;
+  cursor: zoom-in;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  z-index: 2;
+  transition:
+    inset 0.35s ease,
+    width 0.35s ease,
+    border-radius 0.35s ease;
+}
+.fc-cam canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.fc-cam-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--fc-muted);
+  font-size: 14px;
+}
+.fc[data-swap] .fc-cam {
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  border-radius: 0;
+  aspect-ratio: auto;
+  cursor: zoom-out;
+  z-index: 1;
+}
+.fc[data-swap] .fc-stage {
+  inset: auto auto 148px 20px;
+  width: var(--cam-share);
+  min-width: 220px;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
+  overflow: hidden;
+  z-index: 2;
+  border: 1px solid var(--fc-line);
+}
+.fc[data-swap] .fc-tags {
+  display: none;
+}
+
+/* 위: 제목, 단계 칩, 유지 링 */
+.fc-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 24px;
+  z-index: 3;
+  pointer-events: none;
+}
+.fc-top > * {
+  pointer-events: auto;
+}
+.fc-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.fc-title h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  color: var(--fc-ink);
+}
+.fc-back {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--fc-panel);
+  border: 1px solid var(--fc-line);
+  color: var(--fc-ink);
+  text-decoration: none;
+  font-size: 18px;
+}
+.fc-candidate {
+  margin: 0;
+  font-size: 12px;
+  color: var(--fc-accent);
+  letter-spacing: 0.2px;
+}
+.fc-steps {
+  display: flex;
+  gap: 8px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.fc-steps li {
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--fc-line);
+  background: var(--fc-panel);
+  color: var(--fc-muted);
+  font-size: 14px;
+}
+.fc-steps li.on {
+  color: #04121f;
+  background: var(--fc-accent);
+  border-color: var(--fc-accent);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.6);
+}
+.fc-steps li.done {
+  color: var(--fc-ok);
+  border-color: rgba(34, 227, 154, 0.5);
+}
+.fc-steps li.done::before {
+  content: "✓ ";
+}
+.fc-ring {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  flex: none;
+}
+.fc-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.fc-ring circle {
+  fill: none;
+  stroke-width: 8;
+}
+.fc-ring .track {
+  stroke: rgba(255, 255, 255, 0.12);
+}
+.fc-ring .fill {
+  stroke: var(--fc-ok);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.15s linear;
+  filter: drop-shadow(0 0 6px rgba(34, 227, 154, 0.7));
+}
+.fc-ring > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* 아래: 안내 바와 자세 체크 3개 */
+.fc-bottom {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  z-index: 3;
+}
+.fc-caption {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  min-width: min(640px, 100%);
+  max-width: 900px;
+  padding: 14px 20px;
+  border-radius: 16px;
+  background: var(--fc-panel);
+  border: 1px solid var(--fc-line);
+  backdrop-filter: blur(12px);
+}
+.fc-caption > span:nth-child(2) {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+}
+.fc-caption b {
+  font-size: 20px;
+}
+.fc-caption small {
+  color: var(--fc-muted);
+  font-size: 14px;
+}
+.fc-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.12);
+}
+.fc-caption.ok {
+  border-color: rgba(34, 227, 154, 0.6);
+}
+.fc-caption.ok .fc-icon {
+  background: var(--fc-ok);
+  color: #032015;
+}
+.fc-caption.warn .fc-icon {
+  background: var(--fc-warn);
+  color: #2a1a00;
+}
+.fc-caption.bad {
+  border-color: rgba(255, 90, 95, 0.7);
+}
+.fc-caption.bad .fc-icon {
+  background: var(--fc-bad);
+  color: #fff;
+}
+.fc-phase {
+  font-style: normal;
+  font-size: 13px;
+  color: var(--fc-muted);
+  white-space: nowrap;
+}
+.fc-checks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fc-checks li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--fc-panel);
+  border: 1px solid var(--fc-line);
+  font-size: 14px;
+}
+.fc-checks em {
+  font-style: normal;
+  color: var(--fc-muted);
+  font-size: 12px;
+}
+.fc-checks .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+}
+.fc-checks li[data-state="ok"] .dot {
+  background: var(--fc-ok);
+  box-shadow: 0 0 8px var(--fc-ok);
+}
+.fc-checks li[data-state="warn"] .dot {
+  background: var(--fc-warn);
+}
+.fc-checks li[data-state="bad"] .dot {
+  background: var(--fc-bad);
+  box-shadow: 0 0 8px var(--fc-bad);
+}
+.fc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.fc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--fc-line);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--fc-ink);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.fc-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+.fc-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.fc-btn.primary {
+  background: linear-gradient(135deg, #38bdf8, #6366f1);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 700;
+}
+.fc-btn.big {
+  min-height: 52px;
+  padding: 12px 28px;
+  font-size: 17px;
+}
+.fc-btn:focus-visible,
+.fc-cam:focus-visible,
+.fc-back:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* 시작 전 안내와 결과 카드 */
+.fc-intro {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  z-index: 4;
+  background: radial-gradient(ellipse at center, rgba(5, 8, 20, 0.35), rgba(5, 8, 20, 0.75));
+}
+.fc-card {
+  display: grid;
+  gap: 12px;
+  width: min(480px, 100%);
+  padding: 28px;
+  border-radius: 22px;
+  background: rgba(10, 17, 38, 0.88);
+  border: 1px solid var(--fc-line);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+.fc-card h2 {
+  margin: 0;
+  font-size: 26px;
+  color: var(--fc-ink);
+}
+.fc-card p {
+  margin: 0;
+}
+.fc-card .muted {
+  color: var(--fc-muted);
+}
+.fc-privacy {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid var(--fc-line);
+  font-size: 14px;
+}
+.fc-result {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fc-result li {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.fc-result em {
+  font-style: normal;
+  color: var(--fc-muted);
+}
+.fc-save {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+
+@media (max-width: 760px) {
+  .fc {
+    --cam-share: 40vw;
+  }
+  .fc-top {
+    flex-wrap: wrap;
+  }
+  .fc-caption b {
+    font-size: 17px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fc-cam,
+  .fc-ring .fill {
+    transition: none;
+  }
+}

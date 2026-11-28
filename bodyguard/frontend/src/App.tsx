@@ -41,6 +41,11 @@ const FigmaHome = import.meta.env.DEV
     )
   : null
 
+// FR-S-02/03: 목각 인형 코칭(three·mannequin.js)은 첫 화면 번들과 나눠 불러온다.
+const FormCoach = lazy(() =>
+  import('./pages/FormCoachPage').then((module) => ({ default: module.FormCoachPage })),
+)
+
 function SessionGate({ children }: { children?: ReactNode }) {
   const { state, refresh, signOut } = useAuth()
   const location = useLocation()
@@ -252,18 +257,20 @@ function Shell() {
                 ? '스트레칭 시작 경로'
                 : pagePath === '/start'
                   ? '내 시작'
-                  : pagePath === '/account'
-                    ? '내 계정'
-                    : pagePath === '/help'
-                      ? '도움말'
-                      : pagePath === '/data'
-                        ? '카메라와 데이터 안내'
-                        : '페이지를 찾을 수 없습니다'
+                  : /^\/coach\/[^/]+$/.test(pagePath)
+                    ? '스트레칭 코칭'
+                    : pagePath === '/account'
+                      ? '내 계정'
+                      : pagePath === '/help'
+                        ? '도움말'
+                        : pagePath === '/data'
+                          ? '카메라와 데이터 안내'
+                          : '페이지를 찾을 수 없습니다'
     } · BODYGUARD`
   }, [location.pathname, pagePath, focusState])
   return (
     <div
-      className={`website${Coaching && pagePath === '/dev/coaching' ? ' coaching-layout' : ''}${['/login', '/signup', '/password/forgot', '/password/reset'].includes(pagePath) || (pagePath === '/account/profile' && new URLSearchParams(location.search).has('next')) ? ' figma-login-shell' : ''}`}
+      className={`website${Coaching && pagePath === '/dev/coaching' ? ' coaching-layout' : ''}${/^\/coach\/[^/]+$/.test(pagePath) ? ' stage-layout' : ''}${['/login', '/signup', '/password/forgot', '/password/reset'].includes(pagePath) || (pagePath === '/account/profile' && new URLSearchParams(location.search).has('next')) ? ' figma-login-shell' : ''}`}
     >
       <button
         className="skip-link"
@@ -360,6 +367,16 @@ function Shell() {
             element={
               <SessionGate>
                 <ProfilePage />
+              </SessionGate>
+            }
+          />
+          <Route
+            path="/coach/:motion"
+            element={
+              <SessionGate>
+                <Suspense fallback={<p role="status">코칭 화면을 여는 중입니다</p>}>
+                  <FormCoach />
+                </Suspense>
               </SessionGate>
             }
           />
