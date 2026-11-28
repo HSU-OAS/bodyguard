@@ -242,24 +242,6 @@ export function StageHomePage() {
           )}
         </div>
         <ul className="sh-menu">
-          <li className="soon">
-            <span className="ic">
-              <Icon d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
-            </span>
-            <div>
-              AI 신체 분석<small>카메라로 오늘 몸 상태 보기</small>
-            </div>
-            <em>준비 중</em>
-          </li>
-          <li className="soon">
-            <span className="ic">
-              <Icon d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6M5 4h14v17H5z" />
-            </span>
-            <div>
-              맞춤 루틴<small>부위별 3분 루틴</small>
-            </div>
-            <em>준비 중</em>
-          </li>
           <li>
             <Link to="/records">
               <span className="ic">
@@ -290,13 +272,6 @@ export function StageHomePage() {
                 자세 기록<small>앉은 자세 1분 요약</small>
               </div>
             </Link>
-          </li>
-          <li className="soon">
-            <span className="ic">
-              <Icon d="M6 3h12v18l-6-4-6 4z" />
-            </span>
-            <div>즐겨찾기</div>
-            <em>준비 중</em>
           </li>
           <li className="soon ai">
             <span className="ic">
