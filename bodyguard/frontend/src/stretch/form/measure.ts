@@ -80,8 +80,13 @@ export function measure(
       elbowDeg: angleBetween({ x: a.x - e.x, y: a.y - e.y }, { x: wr.x - e.x, y: wr.y - e.y }),
     }
   }
+  // 화면 밖 관절도 MediaPipe가 낮은 가시성으로 위치를 지어낸다. 그런 팔 점은 아바타에 넘기지 않는다(P3).
   const points: ScreenFrame = {}
-  for (const i of [...CORE, ...ARMS] as JointIndex[]) if (f[i]) points[i] = f[i]
+  for (const i of CORE) points[i] = s[i]
+  for (const i of ARMS) {
+    const q = f[i]
+    if (q && q.v >= FORM_THRESHOLDS.armVisibility) points[i] = q
+  }
   return {
     w,
     points,
