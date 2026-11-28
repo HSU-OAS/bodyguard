@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// FR-S-01 아바타: 벤더 사본은 페이지에 부작용(전체 화면 캔버스·파비콘·viewport)을 남기지 않아야 한다.
+// FR-A-03 아바타: 벤더 사본은 페이지에 부작용(전체 화면 캔버스·파비콘·viewport)을 남기지 않아야 한다.
 import { describe, expect, it } from 'vitest'
 import { Male } from './mannequin.js'
 
