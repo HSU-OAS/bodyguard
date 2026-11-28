@@ -51,7 +51,9 @@ it.each(['guest', 'member', 'offline'])('DH-02 public navigation while %s', asyn
   fireEvent.click(footer.getByRole('link', { name: '카메라·데이터 안내' }))
   await screen.findByRole('heading', { level: 1, name: '카메라와 데이터 안내' })
   expect(document.title).toBe('카메라와 데이터 안내 · BODYGUARD')
-  expect(screen.getByText('현재 카메라 코칭은 연결 전입니다.')).toBeTruthy()
+  expect(
+    screen.getByText('카메라는 스트레칭 코칭 화면에서 시작하기를 눌렀을 때만 켜집니다.'),
+  ).toBeTruthy()
   expect(screen.getByText(/법정 개인정보 처리방침이나 동의 절차를 대신하지 않습니다/)).toBeTruthy()
   expect(screen.getByRole('link', { name: '수행 기록 관리' }).getAttribute('href')).toBe('/records')
   expect(screen.getByRole('link', { name: '계정 관리·탈퇴' }).getAttribute('href')).toBe('/account')
