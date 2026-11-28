@@ -25,9 +25,9 @@
 }
 .figma-login-brand {
   display: block;
-  color: #245fc5;
+  color: #fff;
   font-size: 26px;
-  font-weight: 600;
+  font-weight: 800;
   line-height: 36px;
   letter-spacing: 0.1px;
   text-align: center;
@@ -35,7 +35,7 @@
   margin-bottom: 48px;
 }
 .website .figma-login h1 {
-  color: #1e3248;
+  color: var(--ink);
   font-size: 32px;
   line-height: 1.5;
   font-weight: 500;
@@ -46,7 +46,7 @@
   margin-top: 32px;
 }
 .figma-login .account-form label {
-  color: #263b50;
+  color: var(--ink);
   font-size: 20px;
   line-height: 1.5;
   font-weight: 400;
@@ -63,11 +63,7 @@
   top: 21px;
 }
 .figma-login form > .primary {
-  background: #245fc5;
   min-height: 52px;
-}
-.figma-login form > .primary:hover:not(:disabled) {
-  background: #194c9e;
 }
 .figma-login-links {
   display: flex;
@@ -76,12 +72,12 @@
   margin-top: 16px;
 }
 .figma-login-links a {
-  color: #52657a;
+  color: var(--muted);
   padding: 10px 0;
   text-decoration: none;
 }
 .figma-login-links a:last-child {
-  color: #245fc5;
+  color: var(--accent);
   font-weight: 600;
 }
 .figma-login .google-option {

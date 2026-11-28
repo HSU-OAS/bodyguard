@@ -20,21 +20,25 @@ function contrast(foreground: string, background: string) {
     second = luminance(background)
   return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05)
 }
-describe('화이트·블루 웹 계약', () => {
-  it('백색 바탕과 단일 의료 블루를 사용한다', () => {
-    expect(tokens.surface).toBe('#ffffff')
-    expect(tokens.accent).toBe('#1e5aa8')
-    expect(css).toContain('color-scheme: light')
+// 사용자 요청(2026-11-29): 모든 화면을 홈 무대와 같은 어두운 남색으로 맞춘다.
+describe('어두운 남색 웹 계약', () => {
+  it('홈 무대와 같은 어두운 바탕을 사용한다', () => {
+    expect(tokens.surface).toBe('#0c1326')
+    expect(css).toContain('color-scheme: dark')
+    expect(css).toContain(
+      '--accent-fill: linear-gradient(135deg, var(--accent-strong), var(--accent-deep))',
+    )
   })
   it.each([
     ['ink', 'surface'],
     ['muted', 'surface'],
     ['muted', 'surface-soft'],
+    ['accent', 'surface'],
     ['accent', 'surface-soft'],
-    ['on-accent', 'accent'],
-    ['on-accent', 'accent-hover'],
+    ['on-accent', 'accent-strong'],
+    ['on-accent', 'accent-deep'],
     ['danger', 'surface'],
-    ['on-accent', 'danger'],
+    ['on-accent', 'danger-fill'],
     ['error', 'surface'],
   ])('%s / %s 텍스트 대비가 AA 기준을 만족한다', (foreground, background) => {
     expect(contrast(tokens[foreground] ?? '', tokens[background] ?? '')).toBeGreaterThanOrEqual(4.5)

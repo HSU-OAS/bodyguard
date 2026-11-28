@@ -22,7 +22,7 @@ from fastapi import BackgroundTasks, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
-from sqlalchemy import Connection, Engine, RowMapping, create_engine, delete, select, text, update
+from sqlalchemy import Connection, Engine, RowMapping, delete, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -30,6 +30,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.baselines import register_baselines
 from app.config import Settings
 from app.db import challenges, google_flows, limits, resets, sessions, users
+from app.db_engine import make_engine
 from app.notification_preferences import register_notification_preferences
 from app.profiles import register_profiles
 from app.readiness import register_readiness
@@ -170,9 +171,7 @@ def create_app(
         value is not None for value in (mail, clock, reset_mail, withdraw_mail, google_transport)
     ):
         raise RuntimeError("Test dependencies cannot launch a non-test server")
-    db = engine or create_engine(
-        config.database_url.get_secret_value(), hide_parameters=True, pool_pre_ping=True
-    )
+    db = engine or make_engine(config)
     send = mail or (lambda address, value: smtp_mail(config, address, value))
     send_reset = reset_mail or (
         lambda address, value: smtp_mail(config, address, value, purpose="reset")

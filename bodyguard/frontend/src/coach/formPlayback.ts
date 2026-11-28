@@ -1,0 +1,344 @@
+// FR-M-01/02/07·FR-S-02/03·FR-A-01/03: 목각 인형 코칭의 카메라·추론·무대 묶음.
+// 카메라 영상과 관절 좌표는 이 브라우저 메모리 안에서만 쓰고 버린다(ADR-0003). 로그도 남기지 않는다.
+import type { CameraView } from '../avatar/formPose'
+import { createMannequinStage, type Highlight, type MannequinStage } from '../avatar/mannequinStage'
+import type { PoseRigFrame } from '../avatar/observedPoseRig'
+import { createOwnedPlaybackResources } from '../coaching/ownedPlaybackResources'
+import { ResourceCleanupError, type ResourceContext } from '../coaching/resources'
+import type { SessionSnapshot } from '../coaching/session'
+import type { PlaybackInput } from '../coaching/useRecordedPlayback'
+import { closeCamera, openCamera } from '../pose/camera'
+import { createVideoPoseSource } from '../pose/videoPoseSource'
+import { createWorkerPoseInference } from '../pose/workerInference'
+import type { Point } from '../posture/landmarks'
+import { createBaselineCollector } from '../stretch/form/baseline'
+import { createSmoother, leanDeg, measure, riseOf } from '../stretch/form/measure'
+import { FORM_MOTIONS } from '../stretch/form/motions'
+import type {
+  Baseline,
+  FormMotion,
+  FormMotionId,
+  FormResult,
+  FormStep,
+  JointIndex,
+  Measure,
+  ScreenFrame,
+  Tone,
+} from '../stretch/form/types'
+import type { CoachingState, ObservationClass } from '../stretch/progression'
+import { drawOverlay } from './overlay'
+
+type Observation = Parameters<PlaybackInput['observe']>[0]
+
+export type FormView = Readonly<{
+  phase: 'calibrate' | 'hold' | 'return'
+  /** 기준 측정 진행(0~1). 유지 진행은 세션 스냅숏에서 읽는다 */
+  calibration: number
+  result: FormResult | null
+  step: FormStep
+}>
+
+const USED: JointIndex[] = [0, 7, 8, 11, 12, 13, 14, 15, 16]
+const ARM_POINTS = new Set<JointIndex>([13, 14, 15, 16])
+
+/** MediaPipe 정규화 좌표(거울 아님) → 거울 화면 픽셀. 화면 밖으로 나간 팔 점은 버린다 */
+export function landmarksToScreen(
+  points: readonly Point[],
+  image: Readonly<{ width: number; height: number }>,
+): ScreenFrame {
+  const out: ScreenFrame = {}
+  for (const i of USED) {
+    const p = points[i]
+    if (!p) continue
+    const x = (1 - p.x) * image.width
+    const y = p.y * image.height
+    if (ARM_POINTS.has(i) && (y < 0 || y > image.height || x < 0 || x > image.width)) continue
+    out[i] = { x, y, v: Math.min(p.visibility ?? 0, p.presence ?? 1) }
+  }
+  return out
+}
+
+export function toCameraView(m: Measure, b: Baseline): CameraView {
+  const points: CameraView['points'] = {}
+  for (const i of [11, 12, 13, 14, 15, 16] as const) {
+    const p = m.points[i]
+    if (p) points[i] = { x: p.x, y: p.y }
+  }
+  return {
+    tiltDeg: m.tiltDeg,
+    leanDeg: leanDeg(m, b),
+    rise: riseOf(m, b),
+    points,
+    lengths: b.len,
+  }
+}
+
+const REST_VIEW: CameraView = { tiltDeg: 0, leanDeg: 0, rise: null, points: {}, lengths: null }
+
+/** 한 프레임을 측정·판정하고 세션 엔진에 넘길 분류를 정한다 */
+export function createFormObserver(motion: FormMotion) {
+  let smooth = createSmoother()
+  const collector = createBaselineCollector()
+  let baseline: Baseline | null = null
+  let latest: Measure | null = null
+  let result: FormResult | null = null
+  let phase: CoachingState['phase'] = 'waiting-start'
+  let stepIndex = 0
+  const stepOf = (i: number) => motion.steps[Math.min(Math.max(0, i), motion.steps.length - 1)]
+
+  function classify(m: Measure, step: FormStep, b: Baseline, r: FormResult): ObservationClass {
+    if (phase === 'waiting-start') return motion.returned(m, step, b) ? 'start' : 'moving'
+    if (phase === 'waiting-return') return motion.returned(m, step, b) ? 'returned' : 'moving'
+    return r.good ? 'target' : 'moving'
+  }
+
+  return {
+    observe(frame: PoseRigFrame, state: CoachingState): Observation | null {
+      if (state.status !== 'running') return null
+      phase = state.phase
+      stepIndex = state.stepIndex
+      const step = stepOf(stepIndex)
+      const personCount = frame.result.landmarks.length
+      const base = {
+        generation: frame.generation,
+        sequence: frame.sequence,
+        sampledAt: frame.at,
+        personCount,
+        stepId: step.id,
+      }
+      const lost = (): Observation => {
+        latest = null
+        result = null
+        return { ...base, classification: 'unobservable' }
+      }
+      if (personCount !== 1 || !frame.image) {
+        smooth(null)
+        return lost()
+      }
+      const screen = smooth(landmarksToScreen(frame.result.landmarks[0], frame.image))
+      const m = screen ? measure(screen) : null
+      if (!m) return lost()
+      latest = m
+      if (!baseline) {
+        baseline = collector.push(m)
+        result = null
+        return { ...base, classification: 'unobservable' }
+      }
+      result = motion.evaluate(m, step, baseline)
+      return { ...base, classification: classify(m, step, baseline, result) }
+    },
+    view(): FormView {
+      return {
+        phase: !baseline ? 'calibrate' : phase === 'waiting-return' ? 'return' : 'hold',
+        calibration: baseline ? 1 : collector.progress(),
+        result,
+        step: stepOf(stepIndex),
+      }
+    },
+    current: () => ({ m: latest, b: baseline, result }),
+    recalibrate() {
+      baseline = null
+      result = null
+      collector.reset()
+    },
+    /** 새 카메라 세대: 부드럽게 하기만 새로 시작하고, 기준은 그대로 둔다 */
+    restartTracking() {
+      smooth = createSmoother()
+      latest = null
+      result = null
+    },
+  }
+}
+
+/** 시범 반복: 1.2초 가기, 1.6초 머물기, 1초 돌아오기, 0.6초 쉬기 */
+const ss = (x: number) => x * x * (3 - 2 * x)
+export function demoAmount(ms: number) {
+  const t = (ms / 1000) % 4.4
+  return t < 1.2 ? ss(t / 1.2) : t < 2.8 ? 1 : t < 3.8 ? 1 - ss((t - 2.8) / 1.0) : 0
+}
+
+function highlightOf(r: FormResult | null): Highlight {
+  if (!r) return {}
+  const side = (k: 'left' | 'right'): Tone =>
+    r.armSide === k || r.armSide === 'both' ? r.arm : (r.otherArm ?? 'idle')
+  return {
+    head: r.head,
+    shoulders: r.shoulders,
+    armScreenLeft: side('left'),
+    armScreenRight: side('right'),
+  }
+}
+
+export function createFormPlayback(
+  input: PlaybackInput,
+  options: Readonly<{
+    motion: FormMotionId
+    camera(context: ResourceContext): Promise<HTMLCanvasElement>
+    stage(context: ResourceContext): Promise<HTMLCanvasElement>
+    session(): Readonly<{ getSnapshot(): SessionSnapshot }> | null
+    onView(view: FormView): void
+    /** 카메라 창이 무대 왼쪽을 가리는 비율(0~0.6). 무대가 그만큼 비켜 맞춘다 */
+    cover?(): number
+  }>,
+) {
+  const motion = FORM_MOTIONS[options.motion]
+  const observer = createFormObserver(motion)
+  let video: HTMLVideoElement | null = null
+  let latest: CoachingState | undefined
+  let closed = false
+  let lastKey = ''
+  const bridge = createOwnedPlaybackResources({
+    async camera(context) {
+      const element = document.createElement('video')
+      element.muted = true
+      element.playsInline = true
+      try {
+        const stream = await openCamera(element, context.signal)
+        video = element
+        return {
+          video: element,
+          stream,
+          dispose: () => {
+            try {
+              closeCamera(element, stream)
+            } finally {
+              if (video === element) video = null
+              element.remove()
+            }
+          },
+        }
+      } catch (error) {
+        element.remove()
+        if (error instanceof ResourceCleanupError) throw error
+        throw new Error('Camera unavailable')
+      }
+    },
+    // 느린 노트북에서도 응답 제한 안에 들도록 가벼운 모델만 쓴다. 얼굴·손 추적은 필요 없다.
+    inference: (context) =>
+      createWorkerPoseInference(context, {
+        model: 'lite',
+        face: false,
+        hands: false,
+        matrixLayout: 'column-major',
+      }),
+    async avatars(context) {
+      const stageCanvas = await options.stage(context)
+      const cameraCanvas = await options.camera(context)
+      context.signal.throwIfAborted()
+      const stage: MannequinStage = createMannequinStage(stageCanvas, { mode: 'pair' })
+      const paint = cameraCanvas.getContext('2d')
+      observer.restartTracking()
+      let demoFrom = performance.now()
+      let shownStep = -1
+      let shownStatus: CoachingState['status'] | null = null
+      let shownCover = -1
+      return {
+        observe(frame: PoseRigFrame) {
+          const snapshot = options.session()?.getSnapshot()
+          if (!snapshot || frame.generation !== context.generation) return false
+          const observation = observer.observe(frame, snapshot.state)
+          if (observation) input.observe(observation)
+          return true
+        },
+        render(now: number) {
+          const snapshot = input.tick() ?? options.session()?.getSnapshot() ?? null
+          const state = snapshot?.state
+          const stepIndex = Math.min(state?.stepIndex ?? 0, motion.steps.length - 1)
+          if (stepIndex !== shownStep) {
+            if (shownStep >= 0) stage.celebrate()
+            shownStep = stepIndex
+            demoFrom = now
+          }
+          if (state && state.status !== shownStatus) {
+            if (state.status === 'ended' && state.result?.outcome === 'completed') stage.celebrate()
+            shownStatus = state.status
+          }
+          const cover = options.cover?.() ?? 0
+          if (cover !== shownCover) {
+            shownCover = cover
+            stage.setLeftCover(cover)
+          }
+          const step = motion.steps[stepIndex]
+          stage.setDemo(motion.demo(demoAmount(now - demoFrom), step))
+          const { m, b, result } = observer.current()
+          stage.setMe(m && b ? toCameraView(m, b) : REST_VIEW)
+          stage.highlight(highlightOf(result))
+          stage.render()
+          const view = observer.view()
+          if (paint) drawCamera(paint, cameraCanvas, view, now)
+          const key = `${view.phase}:${Math.round(view.calibration * 10)}:${view.step.id}:${view.result?.coach.main ?? ''}:${view.result?.checks.join() ?? ''}:${view.result?.values.join() ?? ''}`
+          if (key !== lastKey) {
+            lastKey = key
+            options.onView(view)
+          }
+          return m
+            ? ({ status: 'tracking', tracked: 9, total: 9 } as const)
+            : ({ status: 'untracked', tracked: 0, total: 9 } as const)
+        },
+        dispose() {
+          stage.dispose()
+        },
+      }
+    },
+    source: (context, camera, inference) =>
+      createVideoPoseSource(context, {
+        video: camera.video,
+        stream: camera.stream,
+        detect: inference.detect,
+      }),
+    scheduler: {
+      request: (tick) => requestAnimationFrame(() => tick(performance.now())),
+      cancel: (handle) => cancelAnimationFrame(handle),
+    },
+    render() {},
+    onFailure: input.onFailure,
+  })
+
+  function drawCamera(
+    paint: CanvasRenderingContext2D,
+    canvas: HTMLCanvasElement,
+    view: FormView,
+    now: number,
+  ) {
+    const source = video
+    if (!source?.videoWidth || !source.videoHeight) return
+    if (canvas.width !== source.videoWidth) canvas.width = source.videoWidth
+    if (canvas.height !== source.videoHeight) canvas.height = source.videoHeight
+    paint.save()
+    paint.translate(canvas.width, 0)
+    paint.scale(-1, 1)
+    paint.drawImage(source, 0, 0, canvas.width, canvas.height)
+    paint.restore()
+    const { m, b, result } = observer.current()
+    if (!m || !b || !result || view.phase === 'calibrate') return
+    drawOverlay(paint, {
+      m,
+      b,
+      motion,
+      step: view.step,
+      result,
+      guide: view.phase === 'hold' && !result.good,
+      now,
+    })
+  }
+
+  return Object.freeze({
+    ports: bridge.ports,
+    start: bridge.start,
+    /** 기준 자세를 다시 잰다 */
+    align: () => {
+      if (closed) return false
+      observer.recalibrate()
+      return true
+    },
+    synchronize(state: CoachingState) {
+      if (closed || options.session()?.getSnapshot().state !== state) return false
+      latest = state
+      return latest === state
+    },
+    async close() {
+      closed = true
+      await bridge.close()
+    },
+  })
+}

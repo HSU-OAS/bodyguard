@@ -1,0 +1,404 @@
+// FR-S-01/06·FR-S-03·FR-R-03: 남색 무대 홈. 가운데 목각 인형이 고른 동작을 시범으로 보이고,
+// 왼쪽 메뉴 패널과 오른쪽 동작 그리드가 무대 위에 떠 있다. 고른 동작은 /coach/:id로 이어진다.
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { boundRecordRequest, type RecordBinding } from '../api/recordBinding'
+import { dateRange, defaultPeriod, listRecords } from '../api/records'
+import { useAuth } from '../auth'
+import { createMannequinStage, renderPoseThumbnails } from '../avatar/mannequinStage'
+import { demoAmount } from '../coach/formPlayback'
+import { FORM_MOTIONS } from '../stretch/form/motions'
+import { defaultSets, MAX_SETS, withSets } from '../stretch/form/sets'
+import type { FormMotionId } from '../stretch/form/types'
+import './StageHomePage.css'
+
+// 카드·설명 문구. 판정 규칙은 stretch/form/motions.ts에 있다.
+const CARDS: Record<
+  FormMotionId,
+  { name: [string, string]; part: string; how: string; desc: string }
+> = {
+  neck: {
+    name: ['목 옆으로', '기울이기'],
+    part: '목',
+    how: '좌우 각 5초',
+    desc: '귀를 어깨 쪽으로 천천히 내려 목 옆을 늘려요.',
+  },
+  shrug: {
+    name: ['어깨', '으쓱하기'],
+    part: '어깨',
+    how: '2세트 · 5초',
+    desc: '양쪽 어깨를 귀 쪽으로 함께 올렸다 내려요.',
+  },
+  overhead: {
+    name: ['팔 위로', '뻗기'],
+    part: '팔 · 어깨',
+    how: '좌우 각 5초',
+    desc: '한쪽 팔을 귀 옆으로 쭉 뻗어 올려요.',
+  },
+  side: {
+    name: ['옆구리', '늘이기'],
+    part: '옆구리',
+    how: '좌우 각 5초',
+    desc: '팔을 머리 위로 뻗고 반대쪽으로 몸을 기울여요.',
+  },
+  cross: {
+    name: ['팔 교차', '어깨 늘이기'],
+    part: '어깨 뒤',
+    how: '좌우 각 5초',
+    desc: '한쪽 팔을 가슴 앞으로 가로질러 당겨요.',
+  },
+  clasp: {
+    name: ['깍지 끼고', '위로 뻗기'],
+    part: '팔 · 등',
+    how: '2세트 · 5초',
+    desc: '두 손을 깍지 끼고 머리 위로 쭉 뻗어요.',
+  },
+}
+const IDS = Object.keys(FORM_MOTIONS) as FormMotionId[]
+const NOTICES = 'https://github.com/HSU-OAS/bodyguard/blob/main/bodyguard/THIRD_PARTY_NOTICES.md'
+
+function greeting(now = new Date()) {
+  const h = now.getHours()
+  return h < 5
+    ? '늦은 밤이에요'
+    : h < 12
+      ? '좋은 아침이에요'
+      : h < 18
+        ? '좋은 오후예요'
+        : '좋은 저녁이에요'
+}
+
+function Icon({ d }: { d: string }) {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
+      <path d={d} />
+    </svg>
+  )
+}
+
+export function StageHomePage() {
+  const navigate = useNavigate()
+  const { state: auth } = useAuth()
+  const account = useRef(auth)
+  account.current = auth
+  const stageCanvas = useRef<HTMLCanvasElement>(null)
+  const thumbs = useRef<(HTMLDivElement | null)[]>([])
+  const selectedRef = useRef<FormMotionId | null>(null)
+  const cycleFrom = useRef(0)
+  const [selected, setSelected] = useState<FormMotionId | null>(null)
+  const [sets, setSets] = useState(1)
+  const [folded, setFolded] = useState({ left: false, right: false })
+  const [nickname, setNickname] = useState<string | null>(null)
+  const [summary, setSummary] = useState<{ count: number; minutes: number } | null>(null)
+  selectedRef.current = selected
+  const heading = useRef<HTMLHeadingElement>(null)
+
+  // 이 화면은 늦게 불러오므로 제목 초점을 직접 맞춘다. 사용자가 고른 초점과 비활성 창은 건드리지 않는다.
+  useLayoutEffect(() => {
+    const active = document.activeElement
+    if (
+      document.hasFocus() &&
+      (!active || active === document.body || active === document.documentElement)
+    )
+      heading.current?.focus({ preventScroll: true })
+  }, [])
+
+  const binding = useMemo<RecordBinding | null>(
+    () =>
+      auth.status === 'ready'
+        ? {
+            authority: auth,
+            readAuthority: () => (account.current.status === 'ready' ? account.current : null),
+          }
+        : null,
+    [auth],
+  )
+  const email = auth.status === 'ready' ? auth.user.email : ''
+  const name = nickname ?? email.split('@')[0] ?? ''
+
+  // 가운데 인형: 고른 동작을 4.4초 주기로 시범한다. 고르기 전에는 천천히 몸을 돌리며 서 있다.
+  useEffect(() => {
+    const canvas = stageCanvas.current
+    if (!canvas) return
+    let stage: ReturnType<typeof createMannequinStage>
+    try {
+      stage = createMannequinStage(canvas, { mode: 'single', sway: true })
+    } catch {
+      return
+    }
+    let frame = 0
+    const loop = (now: number) => {
+      const id = selectedRef.current
+      if (id) {
+        const motion = FORM_MOTIONS[id]
+        stage.setDemo(motion.demo(demoAmount(now - cycleFrom.current), motion.steps[0]))
+      } else stage.setDemo({})
+      stage.render()
+      frame = requestAnimationFrame(loop)
+    }
+    frame = requestAnimationFrame(loop)
+    return () => {
+      cancelAnimationFrame(frame)
+      stage.dispose()
+    }
+  }, [])
+
+  // 카드 썸네일: 각 동작의 목표 자세를 한 번씩 찍는다.
+  useEffect(() => {
+    let alive = true
+    renderPoseThumbnails(
+      IDS.map((id) => FORM_MOTIONS[id].demo(1, FORM_MOTIONS[id].steps[0])),
+      180,
+    )
+      .then((canvases) => {
+        if (!alive) return
+        canvases.forEach((c, k) => {
+          c.setAttribute('aria-hidden', 'true')
+          thumbs.current[k]?.replaceChildren(c)
+        })
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  // 인사: 닉네임이 없으면 이메일 앞부분. 최근 7일 수행 요약은 기존 기록 API의 합계만 쓴다.
+  useEffect(() => {
+    if (!binding) return
+    const controller = new AbortController()
+    void boundRecordRequest('/profile', controller.signal, binding)
+      .then((value) => {
+        const nick = (value as { nickname?: unknown } | null)?.nickname
+        if (
+          !controller.signal.aborted &&
+          typeof nick === 'string' &&
+          nick.trim() &&
+          nick.length <= 60
+        )
+          setNickname(nick.trim())
+      })
+      .catch(() => {})
+    try {
+      const { from, to } = defaultPeriod()
+      void listRecords(dateRange(from, to, new Date()), 0, controller.signal, binding)
+        .then((list) => {
+          if (controller.signal.aborted || list.total_count == null) return
+          setSummary({
+            count: list.total_count,
+            minutes: Math.round((list.total_observed_ms ?? 0) / 60000),
+          })
+        })
+        .catch(() => {})
+    } catch {
+      /* 기간 계산 실패 시 요약을 숨긴다 */
+    }
+    return () => controller.abort()
+  }, [binding])
+
+  function choose(id: FormMotionId) {
+    cycleFrom.current = performance.now()
+    setSelected(id)
+    setSets(defaultSets(FORM_MOTIONS[id]))
+  }
+  const motion = selected ? FORM_MOTIONS[selected] : null
+  const card = selected ? CARDS[selected] : null
+  // FR-S-02: 단계 수로 대략 걸리는 시간을 보여 준다 (단계당 준비·유지·복귀 약 20초)
+  const steps = motion ? withSets(motion, sets).steps.length : 0
+  const minutes = Math.max(1, Math.round((steps * 20) / 60))
+
+  return (
+    <section className="sh" aria-labelledby="sh-hello">
+      <canvas
+        ref={stageCanvas}
+        className="sh-stage"
+        role="img"
+        aria-label={motion ? `${motion.title} 시범 중인 목각 인형` : '목각 인형'}
+      />
+      <header className="sh-top">
+        <span className="sh-mark">
+          BODYGUARD<b>.</b>
+        </span>
+        <span className="sh-notice">아바타와 판정 기준은 검증 중인 후보입니다</span>
+        <Link className="sh-user sh-glass" to="/account">
+          <span className="sh-avatar" aria-hidden="true">
+            {name.slice(0, 1)}
+          </span>
+          내 계정
+        </Link>
+      </header>
+
+      <nav className={`sh-panel left sh-glass${folded.left ? ' folded' : ''}`} aria-label="메뉴">
+        <div className="sh-hello">
+          <h1 id="sh-hello" ref={heading} tabIndex={-1}>
+            {greeting()}, {name}님
+          </h1>
+          {summary && (
+            <p>
+              최근 7일 {summary.count}회 · {summary.minutes}분
+            </p>
+          )}
+        </div>
+        <ul className="sh-menu">
+          <li>
+            <Link to="/records">
+              <span className="ic">
+                <Icon d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4" />
+              </span>
+              <div>
+                스트레칭 기록
+                <small>{summary ? `최근 7일 ${summary.count}회` : '저장한 수행 기록'}</small>
+              </div>
+            </Link>
+          </li>
+          <li>
+            <Link to="/records">
+              <span className="ic">
+                <Icon d="M3 3v18h18M7 15l4-4 3 3 5-6" />
+              </span>
+              <div>
+                변화 보기<small>날짜별 수행 시간</small>
+              </div>
+            </Link>
+          </li>
+          <li>
+            <Link to="/posture-records">
+              <span className="ic">
+                <Icon d="M4 20h16M7 16V9M12 16V5M17 16v-4" />
+              </span>
+              <div>
+                자세 기록<small>앉은 자세 1분 요약</small>
+              </div>
+            </Link>
+          </li>
+          <li className="soon ai">
+            <span className="ic">
+              <Icon d="M12 3v3M4 9h16v11H4zM9 14.5h.01M15 14.5h.01" />
+            </span>
+            <div>
+              AI 코치<small>내 기록을 보고 조언</small>
+            </div>
+            <em>준비 중</em>
+          </li>
+        </ul>
+      </nav>
+      <button
+        type="button"
+        className={`sh-tab left sh-glass${folded.left ? ' folded' : ''}`}
+        aria-label={folded.left ? '메뉴 펼치기' : '메뉴 접기'}
+        aria-expanded={!folded.left}
+        onClick={() => setFolded((f) => ({ ...f, left: !f.left }))}
+      >
+        <Icon d="m15 18-6-6 6-6" />
+      </button>
+
+      <aside
+        className={`sh-panel right sh-glass${folded.right ? ' folded' : ''}`}
+        aria-label="동작 선택"
+      >
+        <h2>
+          <span>스트레칭 고르기</span>
+          <span>{IDS.length}개 동작</span>
+        </h2>
+        <fieldset className="sh-grid" aria-label="스트레칭 고르기">
+          {IDS.map((id, k) => (
+            <button
+              key={id}
+              type="button"
+              className="sh-card"
+              aria-pressed={selected === id}
+              onClick={() => choose(id)}
+            >
+              <div
+                className="thumb"
+                ref={(node) => {
+                  thumbs.current[k] = node
+                }}
+              />
+              <span>
+                {CARDS[id].name[0]}
+                <br />
+                {CARDS[id].name[1]}
+              </span>
+            </button>
+          ))}
+        </fieldset>
+        <div className="sh-detail" aria-live="polite">
+          {motion && card ? (
+            <>
+              <b>{motion.title}</b>
+              <p>{card.desc}</p>
+              <div className="tags">
+                <i>{card.part}</i>
+                <i>약 {minutes}분</i>
+                <i>
+                  {card.how.startsWith('좌우') ? `좌우 각 5초 × ${sets}세트` : `${sets}세트 · 5초`}
+                </i>
+              </div>
+              <fieldset className="sh-sets">
+                <legend className="sr-only">세트 수</legend>
+                <span>세트</span>
+                <button
+                  type="button"
+                  aria-label="세트 줄이기"
+                  disabled={sets <= 1}
+                  onClick={() => setSets((n) => Math.max(1, n - 1))}
+                >
+                  −
+                </button>
+                <output aria-live="polite">{sets}</output>
+                <button
+                  type="button"
+                  aria-label="세트 늘리기"
+                  disabled={sets >= MAX_SETS}
+                  onClick={() => setSets((n) => Math.min(MAX_SETS, n + 1))}
+                >
+                  +
+                </button>
+              </fieldset>
+            </>
+          ) : (
+            <>
+              <b>동작을 골라 주세요</b>
+              <p>가운데 인형이 고른 동작을 먼저 보여 줘요.</p>
+            </>
+          )}
+        </div>
+        <button
+          type="button"
+          className="sh-cta"
+          disabled={!motion}
+          onClick={() => selected && navigate(`/coach/${selected}?sets=${sets}`)}
+        >
+          {motion ? `${motion.title} 시작하기` : '동작을 선택해 주세요'}
+        </button>
+      </aside>
+      <button
+        type="button"
+        className={`sh-tab right sh-glass${folded.right ? ' folded' : ''}`}
+        aria-label={folded.right ? '동작 목록 펼치기' : '동작 목록 접기'}
+        aria-expanded={!folded.right}
+        onClick={() => setFolded((f) => ({ ...f, right: !f.right }))}
+      >
+        <Icon d="m9 18 6-6-6-6" />
+      </button>
+
+      <footer className="sh-foot">
+        <a href={NOTICES} target="_blank" rel="noopener noreferrer">
+          오픈소스 안내
+        </a>
+        {/* FR-S-01/06: 기존 개발 검수 화면은 새 화면이 안정될 때까지 개발 서버에서만 연결한다. */}
+        {import.meta.env.DEV && <Link to="/dev/select">동작 선택 개발 검수</Link>}
+        <span>의학적 진단이 아닌 스트레칭 자세 안내입니다</span>
+      </footer>
+    </section>
+  )
+}
