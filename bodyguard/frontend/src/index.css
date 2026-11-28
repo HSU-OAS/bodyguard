@@ -1,19 +1,24 @@
 @import "tailwindcss";
 
-/* FR-V-01/FR-U-04/NFR-08: white/blue clinical web, not a medical credential. */
+/* FR-V-01/FR-U-04/NFR-08: 홈 무대와 같은 어두운 남색 화면 (사용자 요청 2026-11-29). */
 .website {
-  --surface: #ffffff;
-  --surface-soft: #f1f6fc;
-  --ink: #142b49;
-  --muted: #52647a;
-  --accent: #1e5aa8;
-  --accent-hover: #164780;
+  --surface: #0c1326;
+  --surface-soft: #131c33;
+  --ink: #e8eef8;
+  --muted: #a7b4c8;
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
   --on-accent: #ffffff;
-  --line: #d9e3ef;
-  --control-line: #7b8ba4;
-  --focus: #1e5aa8;
-  --danger: #943a32;
-  --error: #9c2c23;
+  /* 버튼 채움: 흰 글자가 AA를 넘는 진한 파랑 두 색 */
+  --accent-strong: #2563eb;
+  --accent-deep: #0369a1;
+  --accent-fill: linear-gradient(135deg, var(--accent-strong), var(--accent-deep));
+  --line: rgba(255, 255, 255, 0.09);
+  --control-line: #7d8aa3;
+  --focus: #38bdf8;
+  --danger: #f87171;
+  --danger-fill: #b91c1c;
+  --error: #fca5a5;
   /* NFR-08: 16px base × 1.25 scale, shared roles, no remote font. */
   --type-small: 12.8px;
   --type-body: 16px;
@@ -22,9 +27,12 @@
   --type-title: 31.25px;
   --type-intro: 39.0625px;
   --type-display: 48.828125px;
-  color-scheme: light;
+  color-scheme: dark;
   color: var(--ink);
-  background: var(--surface);
+  background:
+    radial-gradient(1200px 600px at 50% -10%, #16234a 0%, transparent 60%),
+    linear-gradient(180deg, #0a1024 0%, #05070f 100%);
+  background-attachment: fixed;
   min-height: 100vh;
   font-family:
     -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
@@ -138,10 +146,11 @@
 }
 .primary {
   color: var(--on-accent);
-  background: var(--accent);
+  background: var(--accent-fill);
+  border-color: transparent;
 }
 .primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+  filter: brightness(1.1);
 }
 .secondary {
   color: var(--ink);
@@ -314,15 +323,15 @@
 .google-button {
   gap: 10px;
   padding: 11px 12px;
-  background: #fff;
-  border-color: #747775;
-  color: #1f1f1f;
+  background: #131314;
+  border-color: #8e918f;
+  color: #e3e3e3;
   font-family: "Roboto", arial, sans-serif;
   font-size: 14px;
   font-weight: 500;
 }
 .google-button:hover:not(:disabled) {
-  background: #f2f2f2;
+  background: #1f1f20;
 }
 .google-icon {
   width: 20px;
@@ -507,7 +516,7 @@
   top: -100px;
   left: 16px;
   padding: 12px;
-  background: #fff;
+  background: var(--surface-soft);
   z-index: 10;
 }
 .skip-link:focus {
