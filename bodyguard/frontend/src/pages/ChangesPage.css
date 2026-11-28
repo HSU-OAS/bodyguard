@@ -1,0 +1,88 @@
+/* FR-R-03 변화 보기: 홈과 같은 어두운 남색 패널 */
+.changes {
+  padding: 48px 0 80px;
+}
+.changes h1 {
+  font-size: var(--type-title);
+  margin: 4px 0 8px;
+}
+.changes-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 28px 0 20px;
+}
+.changes-card {
+  display: grid;
+  gap: 6px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgba(16, 24, 44, 0.62);
+  border: 1px solid var(--line);
+}
+.changes-card span,
+.changes-card small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.changes-card b {
+  font-size: 26px;
+  font-weight: 800;
+}
+.changes-card .button {
+  justify-self: start;
+}
+.changes-chart {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+  height: 280px;
+  margin: 8px 0 0;
+  padding: 20px 16px 12px;
+  list-style: none;
+  border-radius: 16px;
+  background: rgba(16, 24, 44, 0.62);
+  border: 1px solid var(--line);
+}
+.changes-chart li {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  align-items: end;
+  justify-items: center;
+  height: 100%;
+  min-width: 0;
+}
+.changes-chart .bar {
+  width: 70%;
+  min-height: 2px;
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(180deg, #38bdf8, #2563eb);
+}
+.changes-chart em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--ink);
+  margin-top: 4px;
+  white-space: nowrap;
+}
+.changes-chart small {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.3;
+  margin-top: 4px;
+}
+.changes-links {
+  display: flex;
+  gap: 20px;
+  margin-top: 24px;
+}
+.changes-links a {
+  color: var(--accent);
+}
+@media (max-width: 760px) {
+  .changes-summary {
+    grid-template-columns: 1fr;
+  }
+}

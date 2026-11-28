@@ -217,10 +217,10 @@ export function RecordsPage() {
           <img src={recordsIcon} alt="" />
           스트레칭 기록
         </Link>
-        <button type="button" disabled>
+        <Link to="/changes">
           <img src={changesIcon} alt="" />
-          변화 보기 <small>준비 중</small>
-        </button>
+          변화 보기
+        </Link>
         <Link className="figma-records-home" to="/start">
           홈으로
         </Link>

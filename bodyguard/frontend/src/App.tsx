@@ -3,6 +3,7 @@ import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react
 import { AuthProvider, useAuth } from './auth'
 import { personalDestination } from './authDestination'
 import { AccountPage } from './pages/AccountPage'
+import { ChangesPage } from './pages/ChangesPage'
 import { DataPage, HelpPage } from './pages/DataHelpPage'
 import { ExplorePage } from './pages/ExplorePage'
 import { MemberPage } from './pages/MemberPage'
@@ -399,6 +400,14 @@ function Shell() {
             element={
               <SessionGate>
                 <RecordsPage />
+              </SessionGate>
+            }
+          />
+          <Route
+            path="/changes"
+            element={
+              <SessionGate>
+                <ChangesPage />
               </SessionGate>
             }
           />

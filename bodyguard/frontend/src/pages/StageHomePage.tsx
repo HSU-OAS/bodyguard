@@ -260,7 +260,7 @@ export function StageHomePage() {
             </Link>
           </li>
           <li>
-            <Link to="/records">
+            <Link to="/changes">
               <span className="ic">
                 <Icon d="M3 3v18h18M7 15l4-4 3 3 5-6" />
               </span>
