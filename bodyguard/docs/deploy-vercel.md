@@ -1,70 +1,53 @@
-# Vercel + Supabase 배포 절차
+# Vercel + Neon 배포 절차
 
-화면(React)과 서버(FastAPI)는 Vercel 프로젝트 하나에서 같은 주소로 나간다. DB(PostgreSQL)는 Supabase에 둔다. 설계는 `docs/superpowers/specs/2026-11-29-vercel-supabase-deploy-design.md`.
+화면(React)과 서버(FastAPI)는 Vercel 프로젝트 하나에서 같은 주소로 나간다. DB(PostgreSQL)는 Vercel 마켓플레이스로 연결한 Neon에 둔다.
+
+- 운영 주소: https://bodyguard-black.vercel.app
+- Vercel 프로젝트: `ggofficialkr-5048/bodyguard`, Production 브랜치 `codex/vercel-deploy` (병합 뒤 `main`으로 바꾼다)
+- 함수 지역: Singapore (`sin1`) — Neon DB와 같은 지역
 
 ```
-https://<프로젝트>.vercel.app
+https://bodyguard-black.vercel.app
   ├─ /api/*  → FastAPI (bodyguard/backend, app.vercel:app)
-  └─ 그 밖   → 화면 (bodyguard/frontend 빌드 결과 dist)
-FastAPI → Supabase PostgreSQL (transaction pooler :6543)
+  └─ 그 밖   → 화면 (bodyguard/frontend 빌드 결과 dist, 화면 경로는 index.html)
+FastAPI → Neon PostgreSQL (DATABASE_URL, pooler)
 ```
 
-설정 파일: 저장소 루트 `vercel.json`, 진입점 `backend/app/vercel.py`.
+설정 파일: 저장소 루트 `vercel.json`, 진입점 `backend/app/vercel.py`, 빌드 단계 마이그레이션 `backend/app/build_migrate.py`(`backend/pyproject.toml`의 `[tool.vercel.scripts]`).
 
-## 1. Supabase 프로젝트
+## 환경 변수 (Vercel → Settings → Environment Variables, Production)
 
-1. Supabase에서 새 프로젝트를 만든다. 리전은 서울(Northeast Asia, Seoul). DB 비밀번호는 비밀번호 관리자에만 저장한다.
-2. 프로젝트 화면의 **Connect**에서 주소 두 개를 확인한다.
-   - **Transaction pooler** (포트 6543): Vercel 서버용
-   - **Session pooler** (포트 5432): 노트북에서 테이블을 만들 때(마이그레이션)용
-3. 두 주소 모두 앞부분 `postgresql://`를 `postgresql+psycopg://`로 바꾸고 끝에 `?sslmode=require`를 붙인다.
+| 이름 | 종류 | 값 |
+|---|---|---|
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` 등 | Neon 연결 시 자동 | 손대지 않는다 |
+| `BODYGUARD_ENVIRONMENT` | Config | `production` |
+| `BODYGUARD_ORIGIN` | Config | `https://bodyguard-black.vercel.app` |
+| `BODYGUARD_SECURITY_KEY` | Secret | `python3 -c "import secrets;print(secrets.token_urlsafe(48))"` |
+| `BODYGUARD_SMTP_USERNAME` | Secret | 인증 메일을 보내는 Gmail 주소 |
+| `BODYGUARD_SMTP_PASSWORD` | Secret | 그 Gmail의 앱 비밀번호 |
 
-## 2. 테이블 만들기 (노트북에서 한 번)
+서버는 `DATABASE_URL`을 읽어 `BODYGUARD_DATABASE_URL`(`postgresql+psycopg://`)과 `BODYGUARD_DATABASE_POOLED=true`로 맞춘다(`app/platform_database.py`). DB 비밀번호를 손으로 옮기지 않는다.
 
-Session pooler 주소를 git에 올라가지 않는 파일(예: `backend/.env.supabase`, `.gitignore` 확인)에 넣고 실행한다.
+## 배포
 
-```bash
-cd bodyguard/backend
-set -a; source .env.supabase; set +a     # BODYGUARD_DATABASE_URL=<session pooler 주소>
-BODYGUARD_ENVIRONMENT=development BODYGUARD_ORIGIN=http://localhost:5173 \
-BODYGUARD_SECURITY_KEY=$(python3 -c "import secrets;print(secrets.token_urlsafe(48))") \
-uv run alembic upgrade head
-```
+- `codex/vercel-deploy`에 push하면 Production 배포가 만들어진다.
+- Production 빌드는 FastAPI 의존성 설치 뒤 `python -m app.build_migrate`로 `alembic upgrade head`를 한 번 실행한다(직접 연결 `DATABASE_URL_UNPOOLED`). 실패하면 빌드가 실패하고 이전 배포가 계속 나간다. Preview 빌드는 DB를 건드리지 않는다.
+- 되돌리기: Deployments에서 이전 배포 → **Instant Rollback**. DB 변경은 되돌리지 않는다.
 
-## 3. Vercel 프로젝트
+## 확인 (2026-11-29)
 
-1. Vercel에서 **Add New → Project**로 `HSU-OAS/bodyguard`를 가져온다. Root Directory는 비워 둔다(저장소 루트의 `vercel.json`이 화면·서버를 나눈다).
-2. Production 브랜치를 배포할 브랜치로 지정한다(병합 전에는 `codex/vercel-deploy`).
-3. **Settings → Environment Variables (Production)** 에 넣는다.
-
-| 이름 | 값 |
+| 항목 | 결과 |
 |---|---|
-| `BODYGUARD_ENVIRONMENT` | `production` |
-| `BODYGUARD_ORIGIN` | `https://<프로젝트>.vercel.app` (끝에 `/` 없이) |
-| `BODYGUARD_SECURITY_KEY` | `python3 -c "import secrets;print(secrets.token_urlsafe(48))"` 결과 |
-| `BODYGUARD_DATABASE_URL` | Transaction pooler 주소 (`postgresql+psycopg://…:6543/postgres?sslmode=require`) |
-| `BODYGUARD_DATABASE_POOLED` | `true` |
-| `BODYGUARD_SMTP_USERNAME` | 팀 Gmail 주소 |
-| `BODYGUARD_SMTP_PASSWORD` | 팀 Gmail 앱 비밀번호 |
-
-4. 다시 배포(Redeploy)한다.
-
-## 4. 배포 후 확인
-
-1. `https://<프로젝트>.vercel.app/api/v1/health/ready` → `{"status":"ready"}`
-2. 가입 → 인증 메일 도착 → 로그인 → 홈
-3. `/coach/neck` 주소를 새로 고쳐도 화면이 열린다
-4. 실제 웹캠으로 코칭 → 기록 저장 → 기록 화면
-5. 비밀번호 재설정 메일이 도착한다
-
-메일이 오지 않으면 Vercel 함수 로그에서 메일 발송 오류를 확인한다(코드·주소는 로그에 남지 않는다).
-
-## 되돌리기
-
-Vercel **Deployments**에서 이전 배포를 골라 **Instant Rollback**. DB 테이블 변경은 되돌리지 않으므로 마이그레이션이 든 배포는 따로 확인한다.
+| `/`, `/login`, `/coach/neck`, `/records` 직접 진입 | 200 |
+| `/assets/*` 캐시 | `public, max-age=31536000, immutable` |
+| `/mediapipe/*`, `/models/*` 캐시 | `public, max-age=86400` |
+| `/api/v1/health/live` | 200 |
+| 틀린 로그인 | 401 (DB까지 닿음, 테이블 생성 확인) |
+| `/api/v1/health/ready` | 503 — 준비 점검이 PostgreSQL 18과 직접 연결 옵션을 요구한다. Neon pooler에 맞추는 일은 남아 있다 |
+| 가입 메일 실제 도착, 웹캠 코칭 → 기록 저장 | 사람이 직접 확인 필요 |
 
 ## 제약
 
-- Supabase 무료: 1주 동안 쓰지 않으면 일시정지된다. 시연 전에 대시보드에서 상태를 확인한다. DB 500MB.
-- 미리보기(Preview) 배포 주소는 `BODYGUARD_ORIGIN`과 달라 로그인이 막힌다. 확인은 Production 주소로 한다.
+- Preview 배포 주소는 `BODYGUARD_ORIGIN`과 달라 로그인이 막힌다. 확인은 운영 주소로 한다.
+- Vercel 가져오기 화면은 `/`가 든 브랜치 이름을 폴더로 읽는다. 첫 가져오기에 같은 커밋의 `vercel-deploy` 브랜치를 썼다.
 - 로컬 LLM·Google 로그인은 아직 연결하지 않았다.
