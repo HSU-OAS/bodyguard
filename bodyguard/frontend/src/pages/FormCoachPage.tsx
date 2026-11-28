@@ -119,7 +119,8 @@ function FormCoachRun({ motionId }: { motionId: FormMotionId }) {
   swappedRef.current = swapped
 
   const state = snapshot?.state
-  const result = state?.result
+  // FR-S-02/FR-R-03: a session that ended before the camera was ready has nothing to show or save.
+  const result = state?.result && state.startedAt !== null ? state.result : undefined
   const running = state?.status === 'running'
   const paused = state?.status === 'paused'
   const preparing = state?.status === 'preparing' || busy
@@ -321,7 +322,8 @@ function FormCoachRun({ motionId }: { motionId: FormMotionId }) {
     failed ||
     playback.state.status === 'failed' ||
     snapshot?.failure != null ||
-    (result?.reason !== undefined && !['user-stop', 'pain', 'skip'].includes(result.reason))
+    (state?.result?.reason !== undefined &&
+      !['user-stop', 'pain', 'skip'].includes(state.result.reason))
   const stepIndex = Math.min(state?.stepIndex ?? 0, motion.steps.length - 1)
   const step = motion.steps[stepIndex]
   const progress = state?.progress[stepIndex]

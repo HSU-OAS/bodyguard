@@ -13,6 +13,7 @@ const fixture = vi.hoisted(() => ({
   disposed: 0,
   starts: 0,
   stages: 0,
+  cameraFails: false,
 }))
 vi.mock('../coach/formPlayback', () => ({
   createFormPlayback(input: PlaybackInput) {
@@ -21,8 +22,12 @@ vi.mock('../coach/formPlayback', () => ({
       fixture.acquired++
       return { dispose: () => void fixture.disposed++ }
     }
+    const camera = () => {
+      if (fixture.cameraFails) throw new Error('camera denied')
+      return resource()
+    }
     return {
-      ports: { camera: resource, inference: resource, avatars: resource },
+      ports: { camera, inference: resource, avatars: resource },
       start: () => {
         fixture.starts++
         return true
@@ -57,7 +62,14 @@ beforeEach(() => {
   now = 100
   sequence = 0
   posted.length = 0
-  Object.assign(fixture, { input: null, acquired: 0, disposed: 0, starts: 0, stages: 0 })
+  Object.assign(fixture, {
+    input: null,
+    acquired: 0,
+    disposed: 0,
+    starts: 0,
+    stages: 0,
+    cameraFails: false,
+  })
   vi.spyOn(performance, 'now').mockImplementation(() => now)
   vi.stubGlobal('requestAnimationFrame', () => 1)
   vi.stubGlobal('cancelAnimationFrame', () => {})
@@ -153,6 +165,17 @@ it('shows the motion with its step chips', async () => {
 it('sends an unknown motion back home', async () => {
   await open('/coach/xyz')
   expect(screen.getByText('홈 화면')).toBeTruthy()
+})
+
+it('explains a camera failure instead of offering a result that cannot be saved', async () => {
+  fixture.cameraFails = true
+  await open('/coach/neck')
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: /시작하기/ })))
+  await screen.findByText(/카메라 권한을 확인하고 다시 시도해 주세요/)
+  expect(screen.queryByRole('button', { name: '기록 저장' })).toBeNull()
+  expect(screen.queryByRole('heading', { name: '중간에 끝냈습니다' })).toBeNull()
+  expect(screen.getByRole('button', { name: /시작하기/ })).toBeTruthy()
+  expect(posted).toEqual([])
 })
 
 it('ends and clears the run when the tab is hidden, without offering to save', async () => {
