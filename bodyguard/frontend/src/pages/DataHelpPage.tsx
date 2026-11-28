@@ -21,7 +21,6 @@ export function HelpPage() {
             계정 복구
           </Link>
         </div>
-        <p className="guide-caption">Google 로그인은 외부 서비스 연결을 준비하고 있습니다.</p>
       </section>
       <section className="guide-section" aria-labelledby="help-management">
         <h2 id="help-management">내 기록과 계정 관리</h2>
@@ -114,8 +113,7 @@ export function DataPage() {
             <dt>계정 정보</dt>
             <dd>
               이메일 주소, 계정 식별값과 생성·인증 정보입니다. 이메일 가입의 비밀번호는 원문이 아닌
-              해시로 저장합니다. Google 계정 식별정보를 위한 구조도 있으며 실제 연결은 준비
-              중입니다.
+              해시로 저장합니다. 계정은 이메일 회원가입으로만 만듭니다.
             </dd>
           </div>
           <div>

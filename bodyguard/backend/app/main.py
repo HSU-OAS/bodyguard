@@ -1056,5 +1056,5 @@ def create_app(
     register_withdrawal(
         app, db, now_fn, key, withdrawal_owner, send_withdraw, mail_keys, withdrawal_cookie
     )
-    register_readiness(app, db)
+    register_readiness(app, db, pooled=config.database_pooled)
     return app

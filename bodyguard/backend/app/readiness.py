@@ -59,19 +59,20 @@ class UnavailableOut(BaseModel):
 
 
 class ReadinessProbe:
-    def __init__(self, db: Engine) -> None:
+    def __init__(self, db: Engine, *, pooled: bool = False) -> None:
         # Use the same dialect/URL, but never check out an authentication pool connection.
         self._args, self._kwargs = db.dialect.create_connect_args(db.url)
-        options = self._kwargs.get("options", os.environ.get("PGOPTIONS", ""))
-        self._kwargs.update(
-            connect_timeout=2,
-            application_name="bodyguard-readiness",
-            options=(
+        # TRD 11장 배포: transaction poolers reject the `options` startup parameter, so the
+        # pooled probe sets the same read-only bound and timeouts inside its transaction.
+        self._pooled = pooled
+        self._kwargs.update(connect_timeout=2, application_name="bodyguard-readiness")
+        if not pooled:
+            options = self._kwargs.get("options", os.environ.get("PGOPTIONS", ""))
+            self._kwargs["options"] = (
                 f"{options} -c default_transaction_read_only=on"
                 " -c statement_timeout=1000 -c lock_timeout=250"
                 " -c idle_in_transaction_session_timeout=1000"
-            ),
-        )
+            )
         self._queries = tuple(
             str(
                 select(*table.c)
@@ -117,6 +118,9 @@ class ReadinessProbe:
                     return False
                 async with connection.cursor() as cursor:
                     await cursor.execute("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
+                    if self._pooled:
+                        await cursor.execute("SET LOCAL statement_timeout = 1000")
+                        await cursor.execute("SET LOCAL lock_timeout = 250")
                     await cursor.execute("SELECT version_num FROM alembic_version LIMIT 2")
                     if await cursor.fetchall() != [(EXPECTED_REVISION,)]:
                         return False
@@ -148,10 +152,10 @@ class ReadinessProbe:
             self._lock.release()
 
 
-def register_readiness(app: FastAPI, db: Engine) -> None:
+def register_readiness(app: FastAPI, db: Engine, *, pooled: bool = False) -> None:
     # Native psycopg DEBUG/error-cancellation logs can include DB host/path details.
     logging.getLogger("psycopg").disabled = True
-    probe = ReadinessProbe(db)
+    probe = ReadinessProbe(db, pooled=pooled)
     app.state.readiness_probe = probe
 
     @app.get("/api/v1/health/live", response_model=LiveOut)

@@ -11,7 +11,6 @@ export default defineConfig({
     'account.spec.ts',
     'restore.spec.ts',
     'password.spec.ts',
-    'google.spec.ts',
     'records.spec.ts',
     'design.spec.ts',
     'withdrawal.spec.ts',

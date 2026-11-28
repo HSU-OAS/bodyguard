@@ -150,7 +150,7 @@ it('links records from the menu and marks unbuilt features as coming soon', asyn
     within(menu)
       .getByRole('link', { name: /변화 보기/ })
       .getAttribute('href'),
-  ).toBe('/records')
+  ).toBe('/changes')
   const coach = within(menu).getByText('AI 코치').closest('li')
   expect(coach?.textContent).toContain('준비 중')
   expect(coach?.querySelector('a')).toBeNull()
