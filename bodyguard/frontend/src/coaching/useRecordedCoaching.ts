@@ -211,6 +211,9 @@ export function useRecordedCoaching() {
         {
           close() {
             if (owner.current.operation !== op) return Promise.resolve()
+            // FR-R-03 리뷰 반영: 끝난 세션은 카메라·추론이 이미 정리됐다. 저장 전 결과는
+            // 다른 탭에 다녀와도 남기고, 화면을 떠날 때(언마운트) 정리한다.
+            if (op.session?.getSnapshot().state.result) return Promise.resolve()
             owner.current.operation = null
             if (owner.current.mounted && !owner.current.poisoned) setState(idle)
             return release(owner.current, op, 'page-hidden').catch(() => {})

@@ -1,4 +1,4 @@
-"""FR-U-01~04: real HTTP/SQL; mail/Google and optional server clock are simulated."""
+"""FR-U-01~04: real HTTP/SQL; mail and optional server clock are simulated."""
 
 import argparse
 import json
@@ -12,18 +12,13 @@ import threading
 import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from urllib.parse import parse_qs
 
-import httpx2
 import uvicorn
-from joserfc.jwk import RSAKey
-from pydantic import SecretStr
 from sqlalchemy import text
 
 from app.config import Settings
 from app.main import create_app
-from tests.conftest import Harness, test_database
-from tests.test_google_auth import CLIENT_ID, Provider
+from tests.conftest import test_database
 
 
 def main() -> int:
@@ -34,7 +29,6 @@ def main() -> int:
             "account",
             "restore",
             "password",
-            "google",
             "records",
             "design",
             "withdrawal",
@@ -141,8 +135,6 @@ def main() -> int:
                 smtp_username=None,
                 smtp_password=None,
             )
-            google_file = Path(temporary) / "google.json"
-            google_transport = None
             clock = None
             record_clock_file = Path(temporary) / "record-clock.json"
             if args.suite in ("records", "withdrawal"):
@@ -155,41 +147,6 @@ def main() -> int:
                     return datetime.now(UTC) + timedelta(seconds=offset)
 
                 clock = record_clock
-            if args.suite == "google":
-                # Test-only private IPC: synthetic responses/clock, never a public endpoint.
-                google_file.write_text('{"offset_seconds":0,"responses":{}}')
-                google_file.chmod(0o600)
-                settings = settings.model_copy(
-                    update={
-                        "google_client_id": CLIENT_ID,
-                        "google_client_secret": SecretStr("synthetic-client-secret-never-real"),
-                    }
-                )
-                h = Harness(db)
-                h.client.close()
-                h.settings = settings
-                provider = Provider(h, RSAKey.generate_key(2048, parameters={"kid": "fixture"}))
-
-                def browser_clock() -> datetime:
-                    values = json.loads(google_file.read_text())
-                    return datetime.now(UTC) + timedelta(seconds=values["offset_seconds"])
-
-                def google_response(request: httpx2.Request) -> httpx2.Response:
-                    if request.url.path == "/token":
-                        values = parse_qs(request.content.decode())
-                        raw_code = values["code"][0]
-                        fixture = json.loads(google_file.read_text())["responses"][raw_code]
-                        provider.codes[raw_code] = (
-                            fixture["challenge"],
-                            fixture["nonce"],
-                            fixture["sub"],
-                        )
-                        provider.email = fixture["email"]
-                        provider.fault = fixture.get("fault", "")
-                    return provider.handle(request)
-
-                google_transport = httpx2.MockTransport(google_response)
-                clock = browser_clock
             server = uvicorn.Server(
                 uvicorn.Config(
                     create_app(
@@ -199,7 +156,6 @@ def main() -> int:
                         reset_mail=mail,
                         withdraw_mail=mail,
                         clock=clock,
-                        google_transport=google_transport,
                     ),
                     host="127.0.0.1",
                     port=args.api_port,
@@ -280,7 +236,6 @@ def main() -> int:
                         "BODYGUARD_TEST_BACKEND_PYTHON": sys.executable
                         if args.suite == "withdrawal"
                         else "",
-                        "BODYGUARD_TEST_GOOGLE_FIXTURE": str(google_file),
                         "BODYGUARD_TEST_RECORD_CLOCK": str(record_clock_file),
                         "BODYGUARD_TEST_BLOCKED_PROXY": proxy_url,
                         "BODYGUARD_TEST_PAGE_RESTORE": "1" if args.suite == "restore" else "",
