@@ -170,6 +170,54 @@ test('F01 calibrates, coaches both sides, saves a real record and opens it', asy
   await expect(page.getByRole('heading', { name: '수행 기록 상세', exact: true })).toBeVisible()
   await expect(page.getByText('목 옆으로 기울이기').first()).toBeVisible()
   await page.screenshot({ path: info.outputPath('record-detail.png'), fullPage: true })
+  // 홈 인사 영역은 방금 저장한 기록을 최근 7일 요약에 반영한다.
+  await page.goto('/start')
+  await expect(page.getByText(/^최근 7일 1회 · \d+분$/)).toBeVisible()
+})
+
+test('F04 home: choose a motion, preview it and start coaching; panels clear the mannequin', async ({
+  page,
+  context,
+}, info) => {
+  await join(context)
+  for (const [width, height] of [
+    [1280, 760],
+    [1512, 920],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/start')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/form-coach-.+님$/)
+    await expect(page.getByRole('navigation', { name: '메뉴' })).toBeVisible()
+    // 썸네일 6개가 그려질 때까지 기다린다.
+    await expect(page.locator('.sh-card .thumb canvas')).toHaveCount(6, { timeout: 10_000 })
+    const left = await page.locator('.sh-panel.left').boundingBox()
+    const right = await page.locator('.sh-panel.right').boundingBox()
+    expect(left && right).toBeTruthy()
+    // 가운데 인형(화면 가운데 ±14%)을 두 패널이 가리지 않는다.
+    expect((left?.x ?? 0) + (left?.width ?? 0)).toBeLessThan(width * 0.36)
+    expect(right?.x ?? width).toBeGreaterThan(width * 0.64)
+    // 패널은 위 머리줄(로고·계정)과 아래 바닥글 사이에 들어간다.
+    for (const box of [left, right]) {
+      expect(box?.y ?? 0).toBeGreaterThanOrEqual(84)
+      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(height - 40)
+    }
+    await page.screenshot({ path: info.outputPath(`home-${width}x${height}.png`) })
+  }
+  const cards = page.getByRole('group', { name: '스트레칭 고르기' })
+  await cards.getByRole('button', { name: /옆구리/ }).click()
+  await expect(page.getByText('팔을 머리 위로 뻗고 반대쪽으로 몸을 기울여요.')).toBeVisible()
+  await page.waitForTimeout(1500)
+  await page.screenshot({ path: info.outputPath('home-selected.png') })
+  await page.getByRole('button', { name: '옆구리 늘이기 시작하기' }).click()
+  await expect(page).toHaveURL(/\/coach\/side$/)
+  await expect(page.getByRole('heading', { name: '옆구리 늘이기', level: 1 })).toBeVisible()
+  await page.getByRole('link', { name: '홈으로' }).click()
+  await expect(page).toHaveURL(/\/start$/)
+  await page
+    .getByRole('navigation', { name: '메뉴' })
+    .getByRole('link', { name: /스트레칭 기록/ })
+    .click()
+  await expect(page).toHaveURL(/\/records$/)
 })
 
 test('F02 keeps drawing my mannequin when the arms leave the frame; never passes an unseen arm', async ({
