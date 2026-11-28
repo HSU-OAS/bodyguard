@@ -35,6 +35,14 @@ describe('measure', () => {
     expect(m?.arms.right).not.toBeNull()
   })
 
+  it('keeps faint arm points out of the measured points', () => {
+    // MediaPipe는 화면 밖 관절도 낮은 가시성으로 지어낸 위치를 준다. 아바타가 그 점을 따라가면 안 된다.
+    const m = measure(screenFrame({ faint: [13, 15] }))
+    expect(m?.points[13]).toBeUndefined()
+    expect(m?.points[15]).toBeUndefined()
+    expect(m?.points[14]).toBeDefined()
+  })
+
   it('refuses a frame whose ear is barely visible', () => {
     expect(measure(screenFrame({ faint: [7] }))).toBeNull()
   })
