@@ -474,73 +474,40 @@ function FormCoachRun({ motionId }: { motionId: FormMotionId }) {
             </em>
           )}
         </p>
-        <ul className="fc-checks" aria-label="자세 확인">
-          {motion.checks.map((label, k) => (
-            <li key={label} data-state={r?.checks[k] || undefined}>
-              <span className="dot" aria-hidden="true" />
-              {label}
-              {r?.values[k] ? <em>{r.values[k]}</em> : null}
-            </li>
-          ))}
-        </ul>
-        <div className="fc-actions">
-          {running && (
-            <>
-              <button
-                type="button"
-                className="fc-btn"
-                disabled={busy}
-                onClick={() => native.current?.align()}
-              >
-                기준 다시 맞추기
-              </button>
-              <button
-                type="button"
-                className="fc-btn"
-                disabled={busy}
-                onClick={() => void action('pause')}
-              >
-                일시정지
-              </button>
-              <button
-                type="button"
-                className="fc-btn"
-                disabled={busy}
-                onClick={() => void action('skip')}
-              >
-                건너뛰기
-              </button>
-              <button
-                type="button"
-                className="fc-btn"
-                disabled={busy}
-                onClick={() => void action('pain')}
-              >
-                불편하면 중단
-              </button>
-            </>
-          )}
-          {paused && (
-            <button
-              type="button"
-              className="fc-btn primary"
-              disabled={busy}
-              onClick={() => void action('resume')}
-            >
-              다시 시작
-            </button>
-          )}
-          {(running || paused) && (
-            <button
-              type="button"
-              className="fc-btn"
-              disabled={busy}
-              onClick={() => void action('user-stop')}
-            >
-              끝내기
-            </button>
-          )}
-        </div>
+      </div>
+
+      {/* 사용자 요청: 조작은 최소한만, 무대를 가리지 않게 내 카메라 창 바로 위에 둔다 */}
+      <div className="fc-actions fc-dock">
+        {running && (
+          <button
+            type="button"
+            className="fc-btn"
+            disabled={busy}
+            onClick={() => void action('pause')}
+          >
+            일시정지
+          </button>
+        )}
+        {paused && (
+          <button
+            type="button"
+            className="fc-btn primary"
+            disabled={busy}
+            onClick={() => void action('resume')}
+          >
+            다시 시작
+          </button>
+        )}
+        {(running || paused) && (
+          <button
+            type="button"
+            className="fc-btn"
+            disabled={busy}
+            onClick={() => void action('user-stop')}
+          >
+            끝내기
+          </button>
+        )}
       </div>
 
       {!active && !result && (
