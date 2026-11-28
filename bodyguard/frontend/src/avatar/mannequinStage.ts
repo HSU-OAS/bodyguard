@@ -6,7 +6,6 @@ import {
   AdditiveBlending,
   CanvasTexture,
   CircleGeometry,
-  Clock,
   Color,
   DirectionalLight,
   Fog,
@@ -23,6 +22,7 @@ import {
   SphereGeometry,
   SRGBColorSpace,
   type Texture,
+  Timer,
   TorusGeometry,
   Vector2,
   Vector3,
@@ -298,7 +298,7 @@ export function createMannequinStage(
   const smoothDemo = createSmoother()
 
   let cheer = 0
-  const clock = new Clock()
+  const clock = new Timer()
   const restRing = new Color('#38bdf8')
   const cheerRing = new Color('#22e39a')
   return {
@@ -320,12 +320,13 @@ export function createMannequinStage(
       cheer = 1
     },
     render() {
+      clock.update()
       const dt = Math.min(0.05, clock.getDelta())
       cheer = Math.max(0, cheer - dt * 0.8)
       const pad = pads[pads.length - 1]
       ;(pad.ring.material as MeshBasicMaterial).color.copy(cheer > 0 ? cheerRing : restRing)
       pad.group.scale.setScalar(1 + cheer * 0.15)
-      if (opts.sway) demo.root.rotation.y = Math.sin(clock.elapsedTime * 0.35) * 0.28
+      if (opts.sway) demo.root.rotation.y = Math.sin(clock.getElapsed() * 0.35) * 0.28
       composer.render()
     },
     dispose() {
