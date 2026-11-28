@@ -118,7 +118,8 @@
   align-items: center;
   gap: 20px;
   padding: 20px 24px;
-  z-index: 3;
+  /* 시작 안내·결과 카드 위에서도 뒤로 가기를 누를 수 있다 */
+  z-index: 5;
   pointer-events: none;
 }
 .fc-top > * {
