@@ -164,7 +164,9 @@ function Home() {
         <Link className="button primary" to="/start">
           시작하기 <span aria-hidden="true">↗</span>
         </Link>
-        <p className="muted small">출시 준비 중 · 계정 기능부터 순차적으로 연결하고 있습니다.</p>
+        <p className="muted small">
+          데스크톱 Chrome과 웹캠이 필요합니다 · 영상은 브라우저 밖으로 나가지 않습니다.
+        </p>
       </section>
       <section className="how-it-works" aria-labelledby="how-heading">
         <div>
@@ -300,13 +302,6 @@ function Shell() {
                 aria-current={pagePath === '/start' ? 'page' : undefined}
               >
                 내 시작
-              </Link>
-              <Link
-                className="nav-link"
-                to="/posture-records"
-                aria-current={pagePath === '/posture-records' ? 'page' : undefined}
-              >
-                자세 기록
               </Link>
               <Link
                 className="nav-link"
@@ -474,7 +469,7 @@ function Shell() {
       </main>
       <footer className="site-footer">
         <span>BODYGUARD</span>
-        <p>일상을 위한 스트레칭과 자세 코칭 · 출시 준비 중</p>
+        <p>일상을 위한 스트레칭과 자세 코칭 · 의학적 진단이 아닌 안내입니다</p>
         <nav aria-label="서비스 안내">
           <Link
             className="footer-link"

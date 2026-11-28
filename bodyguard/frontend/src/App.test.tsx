@@ -111,7 +111,6 @@ it.each([
   ['/ACCOUNT/NOTIFICATIONS/', '알림 설정 · BODYGUARD', '내 계정'],
   ['/account/delete/', '회원 탈퇴 · BODYGUARD', '내 계정'],
   ['/records/', '내 수행 기록 · BODYGUARD', '수행 기록'],
-  ['/posture-records/', '내 자세 기록 · BODYGUARD', '자세 기록'],
 ])('개인 라우트 %s의 자체 제목과 현재 메뉴를 유지한다', async (path, title, menu) => {
   window.history.replaceState(null, '', path)
   const user = { id: '00000000-0000-4000-8000-000000000001', email: 'fixture@example.com' }
@@ -133,4 +132,24 @@ it.each([
   )
   await waitFor(() => expect(document.title).toBe(title))
   expect(window.location.pathname).toBe(path)
+})
+
+it('자세 기록은 메뉴에서 빠졌지만 주소로는 계속 열린다', async () => {
+  window.history.replaceState(null, '', '/posture-records/')
+  const user = { id: '00000000-0000-4000-8000-000000000001', email: 'fixture@example.com' }
+  vi.stubGlobal(
+    'fetch',
+    vi
+      .fn()
+      .mockImplementation((url: string) =>
+        Promise.resolve(
+          url === '/api/v1/me'
+            ? new Response(JSON.stringify(user))
+            : new Response('{}', { status: 503 }),
+        ),
+      ),
+  )
+  render(<App />)
+  await waitFor(() => expect(document.title).toBe('내 자세 기록 · BODYGUARD'))
+  expect(screen.queryByRole('link', { name: '자세 기록' })).toBeNull()
 })

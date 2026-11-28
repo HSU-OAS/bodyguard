@@ -61,7 +61,7 @@ function preview(init?: RequestInit, count = 1) {
 it('SW02 list → keyboard-ready detail retains per-part denominators and no clinical score', async () => {
   setup(listed)
   await screen.findByRole('button', { name: /2026.*10.*1/ })
-  expect(screen.getByRole('link', { name: '자세 기록' }).getAttribute('aria-current')).toBe('page')
+  expect(screen.queryByRole('link', { name: '자세 기록' })).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: /2026.*10.*1/ }))
   const table = await screen.findByRole('table', { name: '선택한 분의 부위별 측정 지표' })
   const shoulder = within(table).getByRole('row', { name: /어깨/ })
