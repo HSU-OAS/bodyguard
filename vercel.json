@@ -1,0 +1,29 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "frontend": {
+      "root": "bodyguard/frontend/",
+      "installCommand": "npx --yes pnpm@12.6.0 install --frozen-lockfile",
+      "buildCommand": "npx --yes pnpm@12.6.0 build",
+      "outputDirectory": "dist",
+      "headers": [
+        {
+          "source": "/assets/(.*)",
+          "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+        },
+        {
+          "source": "/(mediapipe|models)/(.*)",
+          "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+        }
+      ]
+    },
+    "backend": {
+      "root": "bodyguard/backend/",
+      "entrypoint": "app.vercel:app"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "backend" } },
+    { "source": "/(.*)", "destination": { "service": "frontend" } }
+  ]
+}
