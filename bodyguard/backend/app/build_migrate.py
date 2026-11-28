@@ -1,0 +1,43 @@
+"""NFR-08, TRD 11장 배포: the explicit migration step of a Vercel *production build*.
+
+Not app startup: it runs once per production deployment, before traffic moves to it, and a failed
+migration fails the build so the previous deployment keeps serving. Preview builds never touch
+the shared database.
+"""
+
+import os
+import sys
+from collections.abc import Mapping
+from pathlib import Path
+
+from app.platform_database import apply_platform_database
+
+
+def migration_env(env: Mapping[str, str]) -> dict[str, str] | None:
+    if env.get("VERCEL_ENV") != "production":
+        return None
+    out = dict(env)
+    # Schema changes go over a direct connection, not the transaction pooler.
+    if "BODYGUARD_DATABASE_URL" not in out and out.get("DATABASE_URL_UNPOOLED"):
+        out["DATABASE_URL"] = out["DATABASE_URL_UNPOOLED"]
+    apply_platform_database(out)
+    return out
+
+
+def main() -> int:
+    env = migration_env(os.environ)
+    if env is None:
+        print("build_migrate: not a production build, skipping migrations")
+        return 0
+    os.environ.clear()
+    os.environ.update(env)
+    from alembic import command
+    from alembic.config import Config
+
+    command.upgrade(Config(str(Path(__file__).resolve().parent.parent / "alembic.ini")), "head")
+    print("build_migrate: database is at head")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

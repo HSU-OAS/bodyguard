@@ -24,6 +24,10 @@
   },
   "rewrites": [
     { "source": "/api/(.*)", "destination": { "service": "backend" } },
+    {
+      "source": "/(start|coach|records|posture-records|account|login|signup|password|explore|help|data)(/.*)?",
+      "destination": { "service": "frontend", "path": "/index.html" }
+    },
     { "source": "/(.*)", "destination": { "service": "frontend" } }
   ]
 }
