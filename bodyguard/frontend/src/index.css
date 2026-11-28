@@ -266,12 +266,6 @@
 .account-form form {
   margin-top: 32px;
 }
-.google-option {
-  margin-top: 28px;
-}
-.google-feedback {
-  margin-top: 12px;
-}
 .account-divider {
   border-bottom: 1px solid var(--line);
   padding-bottom: 12px;
@@ -318,33 +312,6 @@
   text-decoration: underline;
   text-underline-offset: 4px;
   cursor: pointer;
-}
-/* FR-U-01: official Google brand shape/colors; no external SDK/font requests. */
-.google-button {
-  gap: 10px;
-  padding: 11px 12px;
-  background: #131314;
-  border-color: #8e918f;
-  color: #e3e3e3;
-  font-family: "Roboto", arial, sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-}
-.google-button:hover:not(:disabled) {
-  background: #1f1f20;
-}
-.google-icon {
-  width: 20px;
-  height: 20px;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-.google-icon img {
-  max-width: none;
-  transform: translate(-10px, -10px);
-}
-.google-retry {
-  margin-top: 12px;
 }
 #password-help {
   margin-top: 8px;
