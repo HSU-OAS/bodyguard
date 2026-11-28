@@ -6,6 +6,12 @@
       "installCommand": "npx --yes pnpm@12.6.0 install --frozen-lockfile",
       "buildCommand": "npx --yes pnpm@12.6.0 build",
       "outputDirectory": "dist",
+      "rewrites": [
+        {
+          "source": "/(start|coach|records|posture-records|account|login|signup|password|explore|help|data)(/.*)?",
+          "destination": "/index.html"
+        }
+      ],
       "headers": [
         {
           "source": "/assets/(.*)",
@@ -24,10 +30,6 @@
   },
   "rewrites": [
     { "source": "/api/(.*)", "destination": { "service": "backend" } },
-    {
-      "source": "/(start|coach|records|posture-records|account|login|signup|password|explore|help|data)(/.*)?",
-      "destination": { "service": "frontend", "path": "/index.html" }
-    },
     { "source": "/(.*)", "destination": { "service": "frontend" } }
   ]
 }
