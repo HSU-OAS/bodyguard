@@ -63,6 +63,7 @@ def main() -> int:
             "baselineclient",
             "recordbaseline",
             "neckrecording",
+            "formcoach",
         ),
         nargs="?",
         default="account",
@@ -77,20 +78,31 @@ def main() -> int:
             "playwright.account.config.ts",
             "playwright.coaching-record-api.config.ts",
             "playwright.neck-recording.config.ts",
+            "playwright.form-coach.config.ts",
         ),
         default="playwright.account.config.ts",
         help="Owned test configuration; defaults and safety limits remain unchanged",
     )
+    parser.add_argument(
+        "--api-port",
+        type=int,
+        default=8000,
+        help="Loopback API port; only the form coach dev server reads a non-default port",
+    )
     args = parser.parse_args()
+    if args.api_port != 8000 and args.suite != "formcoach":
+        parser.error("Only the form coach suite can use a non-default API port")
     if args.config == "playwright.coaching-record-api.config.ts" and args.suite != "authcoaching":
         parser.error("The isolated coaching configuration requires the authcoaching suite")
     if (args.config == "playwright.neck-recording.config.ts") != (args.suite == "neckrecording"):
         parser.error("The isolated neck recording configuration requires its matching suite")
+    if (args.config == "playwright.form-coach.config.ts") != (args.suite == "formcoach"):
+        parser.error("The form coach configuration requires its matching suite")
     # Bind before touching data; never reuse a user's server on this port.
     with socket.socket() as listener, socket.socket() as blocked_proxy:
         # Reuse a closed test listener's TIME_WAIT, never another live listener.
         listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        listener.bind(("127.0.0.1", 8000))
+        listener.bind(("127.0.0.1", args.api_port))
         # Native browser egress sink: reserve a port without listening, so external
         # traffic is refused even if a route handler misses a redirected request.
         blocked_proxy.bind(("127.0.0.1", 0))
@@ -190,7 +202,7 @@ def main() -> int:
                         google_transport=google_transport,
                     ),
                     host="127.0.0.1",
-                    port=8000,
+                    port=args.api_port,
                     access_log=False,
                     proxy_headers=False,
                     log_level="warning",
@@ -242,6 +254,7 @@ def main() -> int:
                         "baselineclient",
                         "recordbaseline",
                         "neckrecording",
+                        "formcoach",
                     )
                     else f"test-results/{args.suite}"
                 )
@@ -262,6 +275,7 @@ def main() -> int:
                     env={
                         **os.environ,
                         "BODYGUARD_TEST_MAILBOX": str(mailbox),
+                        "BODYGUARD_TEST_API_PORT": str(args.api_port),
                         # FR-U-05: private test-process SQL reader, not browser/product state.
                         "BODYGUARD_TEST_BACKEND_PYTHON": sys.executable
                         if args.suite == "withdrawal"
@@ -304,6 +318,7 @@ def main() -> int:
                                 "baselineclient",
                                 "recordbaseline",
                                 "neckrecording",
+                                "formcoach",
                             )
                             else ""
                         ),
