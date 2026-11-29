@@ -41,6 +41,16 @@ def main() -> int:
     try:
         with engine.connect() as connection:
             version: str = connection.execute(text("SHOW server_version_num")).scalar_one()
+        # 시연용 시험 계정(선택). 값은 출력하지 않고 결과만 남긴다.
+        demo_email, demo_password = env.get("DEMO_ACCOUNT_EMAIL"), env.get("DEMO_ACCOUNT_PASSWORD")
+        if demo_email and demo_password:
+            from app.demo_account import ensure_demo_account
+
+            try:
+                result = ensure_demo_account(engine, demo_email, demo_password)
+                print(f"build_migrate: demo account {result}")
+            except ValueError:
+                print("build_migrate: demo account settings invalid, skipped")
     finally:
         engine.dispose()
     # Version only (no host/user): readiness accepts PostgreSQL 18 (TRD 5장).

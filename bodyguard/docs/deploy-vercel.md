@@ -25,6 +25,8 @@ FastAPI → Neon PostgreSQL (DATABASE_URL, pooler)
 | `BODYGUARD_SECURITY_KEY` | Secret | `python3 -c "import secrets;print(secrets.token_urlsafe(48))"` |
 | `BODYGUARD_SMTP_USERNAME` | Secret | 인증 메일을 보내는 Gmail 주소 |
 | `BODYGUARD_SMTP_PASSWORD` | Secret | 그 Gmail의 앱 비밀번호 |
+| `DEMO_ACCOUNT_EMAIL` | Secret(선택) | 시연용 시험 계정 이메일. 실제로 없는 주소여도 된다(예: `demo@example.com`). 메일 인증 없이 만들어진다 |
+| `DEMO_ACCOUNT_PASSWORD` | Secret(선택) | 시험 계정 비밀번호(8~128자). 값을 바꿔 다시 배포하면 비밀번호가 바뀌고 기존 로그인은 풀린다 |
 
 서버는 `DATABASE_URL`을 읽어 `BODYGUARD_DATABASE_URL`(`postgresql+psycopg://`)과 `BODYGUARD_DATABASE_POOLED=true`로 맞춘다(`app/platform_database.py`). DB 비밀번호를 손으로 옮기지 않는다.
 
