@@ -31,13 +31,13 @@
 ## 3. 어떻게 돌리나
 
 ```
-브라우저 ──▶ Vercel FastAPI ──HTTPS + 서비스 토큰──▶ Cloudflare Tunnel ──▶ 팀 컴퓨터
+브라우저 ──▶ Vercel FastAPI ──HTTPS + 서비스 토큰──▶ Cloudflare Tunnel ──▶ 팀 노트북(RTX 4060)
                 (입력 검사·응답 검사·기본 문구)                          Ollama + Gemma 4 E4B
                                                                      (127.0.0.1:11434만 열림)
 ```
 
 - **실행기: Ollama.** OpenAI 호환 API(`/v1/chat/completions`)를 제공한다. `response_format`에 JSON 스키마를 주면 그 모양으로만 답하게 강제할 수 있다(v0.5 이상, 로컬 실행 기준).
-- **실행 장비: 팀 컴퓨터**(이 M4 맥북 또는 허윤님 PC). Vercel 무료·Pro 함수에서는 모델을 돌릴 수 없다.
+- **실행 장비: 팀 노트북(NVIDIA RTX 4060, VRAM 8GB, Windows)**. Gemma 4 E4B 4비트(약 3~5GB)·Qwen3-8B 4비트(약 5GB)가 들어간다. Ollama가 Windows·NVIDIA GPU를 지원한다. Vercel 함수에서는 모델을 돌릴 수 없다.
 - **연결: Cloudflare Tunnel.** 포트를 열지 않고 HTTPS 주소를 만든다. Ollama는 `127.0.0.1`에만 묶고, 앞에서 **서비스 토큰(Cloudflare Access) 또는 API 키 검사**를 통과한 요청만 받는다. 인증 없는 Ollama를 인터넷에 그대로 열지 않는다.
 - **켜져 있을 때만 동작:** 팀 컴퓨터가 꺼져 있으면 FastAPI는 바로 기본 문구를 쓴다. 발표·평가 시간에는 컴퓨터를 켜 둔다.
 
