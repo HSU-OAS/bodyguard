@@ -54,13 +54,13 @@ class EmailInput(BaseModel):
 
 
 class Credentials(EmailInput):
-    password: SecretStr = Field(min_length=15, max_length=128)
+    password: SecretStr = Field(min_length=8, max_length=128)
 
 
 class ResetInput(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     token: SecretStr
-    password: SecretStr = Field(min_length=15, max_length=128)
+    password: SecretStr = Field(min_length=8, max_length=128)
 
     @field_validator("token")
     @classmethod

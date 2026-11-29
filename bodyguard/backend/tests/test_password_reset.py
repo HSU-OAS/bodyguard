@@ -244,7 +244,7 @@ def test_r03_login_started_before_reset_cannot_leave_valid_session(
         assert login_client.get("/api/v1/me").status_code == 401
 
 
-@pytest.mark.parametrize("password", [" " * 15, "한" * 128])
+@pytest.mark.parametrize("password", [" " * 8, "한" * 128])
 def test_r03_same_password_policy(harness: Harness, password: str) -> None:
     h = harness
     h.account()
@@ -363,7 +363,7 @@ def test_r04_durable_shared_mail_and_reset_quotas(harness: Harness) -> None:
         ("private-invalid-token", NEW_PASSWORD),
         ("é" * 43, NEW_PASSWORD),
         (12345, NEW_PASSWORD),
-        ("a" * 43, "private-short"),
+        ("a" * 43, "short"),
         ("a" * 43, "x" * 129),
     ],
 )
