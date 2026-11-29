@@ -12,8 +12,8 @@ afterEach(() => {
 const response = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status })
 const account = { id: 'own-user', email: 'own@example.com' }
 it.each([
-  ['가'.repeat(14), false],
-  ['가'.repeat(15), true],
+  ['가'.repeat(7), false],
+  ['가'.repeat(8), true],
   ['😀'.repeat(128), true],
   ['😀'.repeat(129), false],
 ])('PW-02 Unicode password policy boundary %#', (value, valid) => {

@@ -20,7 +20,7 @@ export class ApiError extends Error {
 // FR-U-02/03: match the API's Unicode code-point length, not HTML's UTF-16 units.
 export function validPassword(value: string): boolean {
   const length = Array.from(value).length
-  return length >= 15 && length <= 128
+  return length >= 8 && length <= 128
 }
 
 export async function request(
