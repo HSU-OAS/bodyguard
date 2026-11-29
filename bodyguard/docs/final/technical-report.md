@@ -119,7 +119,7 @@ BODYGUARD는 노트북 웹캠 하나로 스트레칭 동작을 코칭하는 웹 
 | 백엔드 | FastAPI 0.141 + Pydantic 2 + SQLAlchemy 2.1 + Alembic, Python 3.14 | — | 입력 검증을 모델로 선언하고 OpenAPI로 프런트 타입을 생성(`pnpm gen:api`) |
 | 인증 | 서버 저장 세션 + HttpOnly 쿠키 + CSRF 토큰 | JWT를 브라우저 저장소에 보관 | 즉시 폐기·만료·비밀번호 변경 시 무효화가 쉽고, 스크립트가 토큰을 읽을 수 없다 |
 | 비밀번호 | argon2 (pwdlib) | bcrypt | 현재 권장 해시 |
-| 배포 | Vercel Services(화면+API 한 프로젝트) + Neon 무료 | Docker Compose 자체 서버 | 비용 없이 HTTPS·같은 출처 배포. Docker 경로는 로컬 개발 DB용(`compose.yaml`) |
+| 배포 | Vercel Services(화면+API 한 프로젝트, 팀 Pro) + Neon 무료 | Docker Compose 자체 서버 | 추가 비용 없이 HTTPS·같은 출처 배포(이미 쓰던 팀 Pro 요금제). Docker 경로는 로컬 개발 DB용(`compose.yaml`) |
 | 횟수 제한 | PostgreSQL 행 잠금으로 직접 구현 | slowapi(초기 스택 표) | 서버리스 인스턴스가 여러 개여도 DB 하나로 원자적으로 센다(`backend/app/security.py` `quota`) |
 
 초기 스택 표(`AGENTS.md`)에 있던 TanStack Query, Zod, Recharts, idb, WeasyPrint, PyOD, slowapi는 현재 `package.json`·`pyproject.toml`에 없다. 출시 범위가 줄면서 쓰지 않게 된 것이다.
