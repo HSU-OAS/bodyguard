@@ -52,7 +52,7 @@ export function AccountPage({ mode }: { mode: 'login' | 'signup' }) {
     event?.preventDefault()
     if (busy.current) return
     if (!verify && !sendAgain && !validPassword(password)) {
-      setError('비밀번호는 15~128자로 입력해 주세요.')
+      setError('비밀번호는 8~128자로 입력해 주세요.')
       passwordInput.current?.focus()
       return
     }
@@ -200,7 +200,7 @@ export function AccountPage({ mode }: { mode: 'login' | 'signup' }) {
               </div>
               {mode === 'signup' && (
                 <p id="password-help" className="muted small">
-                  15~128자. 공백과 한글을 사용할 수 있습니다.
+                  8~128자. 공백과 한글을 사용할 수 있습니다.
                 </p>
               )}
             </>

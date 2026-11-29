@@ -56,7 +56,7 @@ FastAPI 백엔드(`backend/app/`)의 HTTP API 목록이다. 기계가 읽는 원
 | 메서드 | 경로 | 인증 | 하는 일 | 요청 | 성공 응답 | 주요 오류 |
 |---|---|---|---|---|---|---|
 | GET | `/auth/csrf` | 없음 | 익명 세션 쿠키를 만들거나(없을 때) 현재 세션의 CSRF 토큰을 준다. 만료 데이터 정리도 함께 | — | 200 `{csrf_token}` | 429 |
-| POST | `/auth/signup` | 익명+CSRF | 가입 시작. 6자리 코드를 메일로 보낸다(10분 유효) | `{email, password}` 비밀번호 15~128자 | 202 `{challenge_id}` (43자) | 403, 422, 429, 503 메일 실패 |
+| POST | `/auth/signup` | 익명+CSRF | 가입 시작. 6자리 코드를 메일로 보낸다(10분 유효) | `{email, password}` 비밀번호 8~128자 | 202 `{challenge_id}` (43자) | 403, 422, 429, 503 메일 실패 |
 | POST | `/auth/verify` | 익명+CSRF | 코드 확인 후 계정 생성·로그인. 세션과 CSRF를 새로 발급 | `{challenge_id, code}` code는 숫자 6자리 | 201 `{id, email, csrf_token}` | 400 틀림·만료·이미 가입된 이메일, 403 |
 | POST | `/auth/resend` | 익명+CSRF | 새 코드 재발송(이전 코드 무효) | `{challenge_id}` | 202 (본문 없음) | 400 가입 다시 시작, 429 60초 이내, 503 |
 | POST | `/auth/login` | 익명+CSRF | 이메일 로그인. 세션과 CSRF를 새로 발급 | `{email, password}` | 200 `{id, email, csrf_token}` | 401 불일치, 429 |

@@ -91,7 +91,7 @@ AGPL은 네트워크로 서비스만 해도 소스 제공 의무가 생긴다. �
 
 | # | 항목 | 상태 | 확인 내용 | 근거 |
 |---|---|---|---|---|
-| S1 | 비밀번호 저장 | ✅ | argon2(pwdlib `PasswordHash.recommended()`). 평문·가역 저장 없음. 길이 15~128자 | `backend/app/security.py`, `main.py` `Credentials` |
+| S1 | 비밀번호 저장 | ✅ | argon2(pwdlib `PasswordHash.recommended()`). 평문·가역 저장 없음. 길이 8~128자 | `backend/app/security.py`, `main.py` `Credentials` |
 | S2 | 계정 존재 여부 숨김 | ✅ | 없는 이메일도 더미 해시로 검증해 응답 시간을 맞추고, 실패 문구를 하나로 통일("이메일 또는 비밀번호를 확인해 주세요."). 비밀번호 재설정은 계정 유무와 무관하게 같은 202 | `main.py` `login`, `deliver_reset` |
 | S3 | 이메일 인증 | ✅ | 6자리 코드(`secrets.randbelow`), 10분 유효, 가입·재전송 횟수 제한 | `security.py` `code()`, `main.py` |
 | S4 | 세션 | ✅ | 서버 저장 세션, 쿠키에는 무작위 토큰만, DB에는 SHA-256 해시만. 로그인 8시간·30분 무활동 만료, 로그인 시 세션 교체, 비밀번호 변경 시 `credentials_version`으로 기존 세션 무효화 | `main.py` `new_session`, `session`, `rotate` |
