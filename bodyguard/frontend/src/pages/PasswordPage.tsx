@@ -65,7 +65,7 @@ export function PasswordPage({ mode }: { mode: 'forgot' | 'reset' }) {
     event.preventDefault()
     if (busy.current || remaining > 0) return
     if (mode === 'reset' && !validPassword(password)) {
-      setError('비밀번호는 15~128자로 입력해 주세요.')
+      setError('비밀번호는 8~128자로 입력해 주세요.')
       passwordInput.current?.focus()
       return
     }
@@ -149,7 +149,7 @@ export function PasswordPage({ mode }: { mode: 'forgot' | 'reset' }) {
             <p className="muted">
               {mode === 'forgot'
                 ? '가입한 이메일을 입력하세요. 가입 여부는 공개하지 않습니다.'
-                : '15~128자 · 한글·공백 가능. 링크는 30분 내 1회만 사용합니다.'}
+                : '8~128자 · 한글·공백 가능. 링크는 30분 내 1회만 사용합니다.'}
             </p>
             <form
               aria-busy={pending}

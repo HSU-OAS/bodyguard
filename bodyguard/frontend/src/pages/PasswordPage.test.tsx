@@ -64,7 +64,7 @@ it.each([
     expect(screen.getByText(/가입 여부는 공개하지 않습니다/)).toBeTruthy()
     expect(screen.getByLabelText('이메일')).toBeTruthy()
   } else if (path.includes('#')) {
-    expect(screen.getByText(/15~128자 · 한글·공백 가능/)).toBeTruthy()
+    expect(screen.getByText(/8~128자 · 한글·공백 가능/)).toBeTruthy()
     expect(screen.getByText(/링크는 30분 내 1회만 사용/)).toBeTruthy()
     expect(screen.getByLabelText('새 비밀번호', { exact: true })).toBeTruthy()
     expect(screen.getByLabelText('새 비밀번호 확인', { exact: true })).toBeTruthy()
@@ -131,7 +131,7 @@ it('PW-03 mismatched confirmation focuses the field and never sends a password',
   expect(post).not.toHaveBeenCalled()
 })
 
-it.each(['가'.repeat(14), '😀'.repeat(14), 'a'.repeat(129)])(
+it.each(['가'.repeat(7), '😀'.repeat(7), 'a'.repeat(129)])(
   'PW-02 invalid password length is rejected before POST: %#',
   async (value) => {
     const post = vi.fn(async () => response(204))
@@ -142,7 +142,7 @@ it.each(['가'.repeat(14), '😀'.repeat(14), 'a'.repeat(129)])(
       target: { value },
     })
     fireEvent.click(screen.getByRole('button', { name: '비밀번호 변경' }))
-    expect(screen.getByRole('alert').textContent).toContain('15~128자')
+    expect(screen.getByRole('alert').textContent).toContain('8~128자')
     expect(document.activeElement).toBe(screen.getByLabelText('새 비밀번호', { exact: true }))
     expect(post).not.toHaveBeenCalled()
   },

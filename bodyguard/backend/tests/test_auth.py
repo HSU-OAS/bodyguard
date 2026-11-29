@@ -58,7 +58,7 @@ def snapshot(h: Harness) -> str:
     "email,password",
     [
         ("bad-address", PASSWORD),
-        ("person@example.com", "a" * 14),
+        ("person@example.com", "a" * 7),
         ("person@example.com", "a" * 129),
         ("person@example.com", 123456789),
         ("x" * 321, PASSWORD),
@@ -80,7 +80,7 @@ def test_h02_invalid_input_not_reflected_or_written(
     assert not h.mail.messages
 
 
-@pytest.mark.parametrize("password", [" " * 15, "한" * 128])
+@pytest.mark.parametrize("password", [" " * 8, "한" * 128])
 def test_h02_unicode_spaces_password_boundary(harness: Harness, password: str) -> None:
     harness.account(password=password)
     assert harness.login(password=password).status_code == 200

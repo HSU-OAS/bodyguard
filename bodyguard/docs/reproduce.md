@@ -142,7 +142,7 @@ Chrome에서 **http://localhost:5173** 을 연다. `127.0.0.1:5173`으로 열면
 1. 메일을 보낼 Google 계정에 2단계 인증을 켠다
 2. https://myaccount.google.com/apppasswords 에서 앱 비밀번호(16자)를 만든다
 3. `.env`의 `BODYGUARD_SMTP_USERNAME`에 그 Gmail 주소, `BODYGUARD_SMTP_PASSWORD`에 앱 비밀번호를 넣고 `set -a; source .env; set +a` 후 백엔드를 다시 시작한다
-4. http://localhost:5173/signup 에서 이메일·비밀번호(15~128자)를 넣고 **인증 코드 받기** → 받은 코드를 넣고 **인증하고 시작하기**
+4. http://localhost:5173/signup 에서 이메일·비밀번호(8~128자)를 넣고 **인증 코드 받기** → 받은 코드를 넣고 **인증하고 시작하기**
 
 메일은 `smtp.gmail.com:465`(TLS)로 보낸다(`app/main.py`의 `smtp_mail`). 같은 이메일로는 가입·재발송이 시간당 5회, 같은 IP는 20회로 제한된다. 비밀번호 재설정 메일의 링크는 `BODYGUARD_ORIGIN` 기준(`http://localhost:5173/password/reset#token=…`)이다.
 
@@ -160,7 +160,7 @@ from app.db import users
 from app.security import passwords
 
 email = "dev@example.com"
-password = "local-dev-password-123"   # 15~128자, 원하는 값으로 바꾼다
+password = "local-dev-password-123"   # 8~128자, 원하는 값으로 바꾼다
 now = datetime.now(UTC)
 with create_engine(os.environ["BODYGUARD_DATABASE_URL"]).begin() as connection:
     connection.execute(insert(users).values(
