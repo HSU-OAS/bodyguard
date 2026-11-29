@@ -53,7 +53,7 @@
 
 | 서비스 | 쓰임 | 확인할 조건 | 상태 |
 |---|---|---|---|
-| Vercel (Services) | 화면·API 호스팅, 함수 지역 sin1 | 무료 요금제 이용 조건 | ✅ `bodyguard/docs/deploy-vercel.md` |
+| Vercel (Services) | 화면·API 호스팅, 함수 지역 sin1 | 팀 Pro 요금제 이용 조건 | ✅ `bodyguard/docs/deploy-vercel.md` |
 | Neon PostgreSQL (무료, 싱가포르) | 계정·기록 저장 | 무료 한도, 백업 | ⚠️ 운영 백업·복구 시험은 문서화(`docs/stage5-backup-restore-runbook.md`) 외 이번에 확인하지 않음 |
 | Gmail SMTP (팀 계정 앱 비밀번호) | 6자리 인증 코드 메일 | 발송 한도 | ✅ 비밀번호는 Vercel 환경 변수에만 |
 
