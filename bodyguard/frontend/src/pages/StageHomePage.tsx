@@ -106,6 +106,12 @@ function Icon({ d }: { d: string }) {
   )
 }
 
+// FR-R-03 (사용자 요청 2026-12-01): 1분이 안 되면 "0분" 대신 초로 보여 준다.
+export function durationLabel(ms: number): string {
+  const seconds = Math.round(ms / 1000)
+  return seconds < 60 ? `${seconds}초` : `${Math.round(ms / 60000)}분`
+}
+
 export function StageHomePage() {
   const navigate = useNavigate()
   const { state: auth } = useAuth()
@@ -119,7 +125,7 @@ export function StageHomePage() {
   const [sets, setSets] = useState(1)
   const [folded, setFolded] = useState({ left: false, right: false })
   const [nickname, setNickname] = useState<string | null>(null)
-  const [summary, setSummary] = useState<{ count: number; minutes: number } | null>(null)
+  const [summary, setSummary] = useState<{ count: number; observedMs: number } | null>(null)
   // undefined: 아직 모름(불러오는 중·실패), null: 최근 기록 없음
   const [last, setLast] = useState<{ id: FormMotionId; endedAt: string } | null | undefined>(
     undefined,
@@ -220,7 +226,7 @@ export function StageHomePage() {
           if (controller.signal.aborted || list.total_count == null) return
           setSummary({
             count: list.total_count,
-            minutes: Math.round((list.total_observed_ms ?? 0) / 60000),
+            observedMs: list.total_observed_ms ?? 0,
           })
           // 목록은 최신순이다. 코칭 동작 기록만 이어서 할 수 있다.
           const latest = list.items.find((item) => MOTION_OF_RECORD[item.motion_id])
@@ -274,7 +280,7 @@ export function StageHomePage() {
           </h1>
           {summary && (
             <p>
-              최근 7일 {summary.count}회 · {summary.minutes}분
+              최근 7일 {summary.count}회 · {durationLabel(summary.observedMs)}
             </p>
           )}
         </div>
