@@ -9,6 +9,7 @@ import { FormCoachPage } from './FormCoachPage'
 
 const fixture = vi.hoisted(() => ({
   input: null as PlaybackInput | null,
+  motion: null as unknown,
   acquired: 0,
   disposed: 0,
   starts: 0,
@@ -16,8 +17,9 @@ const fixture = vi.hoisted(() => ({
   cameraFails: false,
 }))
 vi.mock('../coach/formPlayback', () => ({
-  createFormPlayback(input: PlaybackInput) {
+  createFormPlayback(input: PlaybackInput, options: { motion: unknown }) {
     fixture.input = input
+    fixture.motion = options.motion
     const resource = () => {
       fixture.acquired++
       return { dispose: () => void fixture.disposed++ }
@@ -64,6 +66,7 @@ beforeEach(() => {
   posted.length = 0
   Object.assign(fixture, {
     input: null,
+    motion: null,
     acquired: 0,
     disposed: 0,
     starts: 0,
@@ -251,6 +254,14 @@ it('runs the chosen number of sets from the address', async () => {
   for (const id of ['left-1', 'right-1', 'left-2', 'right-2']) await doStep(id)
   await screen.findByRole('heading', { name: '스트레칭을 마쳤어요' })
   expect(screen.getByText(/2세트 오른쪽 · 완료/)).toBeTruthy()
+})
+
+// 사용자 보고(2026-12-01): 2세트 이상에서 판정부가 세트 전 단계 ID(left)를 보내 세션(left-1)이 모든 프레임을 버렸다.
+it('judges poses with the same set-expanded steps the session counts', async () => {
+  await open('/coach/neck?sets=2')
+  await start()
+  const motion = fixture.motion as { steps: { id: string }[] }
+  expect(motion.steps.map((s) => s.id)).toEqual(['left-1', 'right-1', 'left-2', 'right-2'])
 })
 
 it('does not count frames with nobody in view toward the hold', async () => {

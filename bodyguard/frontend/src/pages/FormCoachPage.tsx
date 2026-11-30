@@ -245,7 +245,7 @@ function FormCoachRun({ motionId, sets }: { motionId: FormMotionId; sets: number
         }),
         createPlayback: (input) => {
           const owned = createFormPlayback(input, {
-            motion: motionId,
+            motion,
             stage: (context) => stageCanvas.request(context, `${id}`),
             camera: (context) => cameraCanvas.request(context, `${id}`),
             session: () => live.current.getSession(),
