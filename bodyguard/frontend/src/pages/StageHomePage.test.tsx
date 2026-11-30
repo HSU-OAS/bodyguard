@@ -190,6 +190,26 @@ it('이어서 하기는 가장 최근 기록의 동작을 마지막으로 고른
   window.localStorage.removeItem('bodyguard:sets:neck')
 })
 
+// 사용자 요청(2026-12-01): 한 번에 30초가 안 되는 기록이 "1회 · 0분"으로 보여 고장처럼 보였다.
+it.each([
+  [24_400, '최근 7일 1회 · 24초'],
+  [59_600, '최근 7일 1회 · 1분'],
+  [0, '최근 7일 1회 · 0초'],
+])('1분이 안 되는 시간은 초로 보여 준다 (%i ms)', async (ms, text) => {
+  const [first] = (records.body as { items: object[] }).items
+  records = {
+    status: 200,
+    body: {
+      items: [{ ...first, observed_ms: ms }],
+      has_more: false,
+      total_count: 1,
+      total_observed_ms: ms,
+    },
+  }
+  await open()
+  expect(await screen.findByText(text)).toBeTruthy()
+})
+
 it('기록이 없으면 이어서 하기 대신 첫 스트레칭을 안내한다', async () => {
   records = {
     status: 200,
