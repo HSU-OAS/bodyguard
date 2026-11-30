@@ -162,7 +162,7 @@ describe('createFormObserver', () => {
 describe('createFormPlayback', () => {
   const input = { observe: () => null, tick: () => null, onFailure: () => {} }
   const options = {
-    motion: 'neck' as const,
+    motion: FORM_MOTIONS.neck,
     camera: async () => document.createElement('canvas'),
     stage: async () => document.createElement('canvas'),
     session: () => null,
