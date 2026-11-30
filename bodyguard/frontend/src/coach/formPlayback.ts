@@ -13,11 +13,9 @@ import { createWorkerPoseInference } from '../pose/workerInference'
 import type { Point } from '../posture/landmarks'
 import { createBaselineCollector } from '../stretch/form/baseline'
 import { createSmoother, leanDeg, measure, riseOf } from '../stretch/form/measure'
-import { FORM_MOTIONS } from '../stretch/form/motions'
 import type {
   Baseline,
   FormMotion,
-  FormMotionId,
   FormResult,
   FormStep,
   JointIndex,
@@ -191,7 +189,8 @@ function highlightOf(r: FormResult | null): Highlight {
 export function createFormPlayback(
   input: PlaybackInput,
   options: Readonly<{
-    motion: FormMotionId
+    /** 세트 수를 적용한 동작. 단계 ID가 세션 계획과 같아야 프레임이 세어진다 (FR-S-02) */
+    motion: FormMotion
     camera(context: ResourceContext): Promise<HTMLCanvasElement>
     stage(context: ResourceContext): Promise<HTMLCanvasElement>
     session(): Readonly<{ getSnapshot(): SessionSnapshot }> | null
@@ -200,7 +199,7 @@ export function createFormPlayback(
     cover?(): number
   }>,
 ) {
-  const motion = FORM_MOTIONS[options.motion]
+  const motion = options.motion
   const observer = createFormObserver(motion)
   let video: HTMLVideoElement | null = null
   let latest: CoachingState | undefined
