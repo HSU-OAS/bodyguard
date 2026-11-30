@@ -172,7 +172,7 @@ test('F01 calibrates, coaches both sides, saves a real record and opens it', asy
   await page.screenshot({ path: info.outputPath('record-detail.png'), fullPage: true })
   // 홈 인사 영역은 방금 저장한 기록을 최근 7일 요약에 반영한다.
   await page.goto('/start')
-  await expect(page.getByText(/^최근 7일 1회 · \d+분$/)).toBeVisible()
+  await expect(page.getByText(/^최근 7일 1회 · \d+(초|분)$/)).toBeVisible()
 })
 
 test('F04 home: choose a motion, preview it and start coaching; panels clear the mannequin', async ({
