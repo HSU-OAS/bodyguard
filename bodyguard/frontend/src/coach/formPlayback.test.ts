@@ -128,6 +128,29 @@ describe('createFormObserver', () => {
     expect(out?.classification).toBe('unobservable')
   })
 
+  it('says why calibration is not counting', () => {
+    const o = createFormObserver(FORM_MOTIONS.neck)
+    const waiting = state({ phase: 'waiting-start' })
+    const empty = { ...frame({}), result: { landmarks: [], worldLandmarks: [] } }
+    o.observe(empty, waiting)
+    expect(o.view().hint).toBe('no-person')
+    const two = frame({})
+    o.observe(
+      {
+        ...two,
+        result: { ...two.result, landmarks: [two.result.landmarks[0], two.result.landmarks[0]] },
+      },
+      waiting,
+    )
+    expect(o.view().hint).toBe('many-people')
+    for (let i = 0; i < 12; i++) o.observe(frame({ armL: 60 }), waiting)
+    expect(o.view().hint).toBe('arms')
+    for (let i = 0; i < 12; i++) o.observe(frame({ tilt: 25 }), waiting)
+    expect(o.view().hint).toBe('head')
+    for (let i = 0; i < 12; i++) o.observe(frame({}), waiting)
+    expect(o.view().hint).toBe('steady')
+  })
+
   it('recalibrates on demand', () => {
     const o = createFormObserver(FORM_MOTIONS.neck)
     calibrate(o)
