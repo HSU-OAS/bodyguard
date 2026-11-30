@@ -5,7 +5,12 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { useAuth } from '../auth'
 import { createMannequinStage } from '../avatar/mannequinStage'
-import { createFormPlayback, demoAmount, type FormView } from '../coach/formPlayback'
+import {
+  type CalibrationHint,
+  createFormPlayback,
+  demoAmount,
+  type FormView,
+} from '../coach/formPlayback'
 import type { ResourceContext } from '../coaching/resources'
 import type { SessionSnapshot } from '../coaching/session'
 import { useRecordedPlayback } from '../coaching/useRecordedPlayback'
@@ -41,6 +46,25 @@ function planOf(id: FormMotionId, motion: FormMotion): CoachingPlan {
       targetMs: FORM_THRESHOLDS.holdMs,
     })),
   }
+}
+
+// FR-M-03 기준 맞추기 안내 (사용자 보고 2026-12-01: 무엇이 막는지 보이지 않아 계속 기다리게 됨)
+const CALIBRATION_HINT: Record<CalibrationHint, { main: string; sub: string }> = {
+  steady: {
+    main: '정면을 보고 잠시 그대로 있어 주세요',
+    sub: '지금 자세를 기준으로 맞추는 중이에요',
+  },
+  'no-person': { main: '화면에 사람이 보이지 않아요', sub: '카메라 앞에 서거나 앉아 주세요' },
+  'many-people': {
+    main: '한 사람만 화면에 보이게 해 주세요',
+    sub: '뒤에 사람이나 사진이 있으면 치워 주세요',
+  },
+  'not-visible': {
+    main: '얼굴과 양쪽 어깨가 보이게 해 주세요',
+    sub: '조금 뒤로 가거나 밝은 곳으로 옮겨 주세요',
+  },
+  head: { main: '고개를 똑바로 들어 주세요', sub: '정면을 보고 잠시 그대로 있어요' },
+  arms: { main: '팔을 편하게 내려 주세요', sub: '기준은 팔을 내린 자세로 맞춰요' },
 }
 
 export function FormCoachPage() {
@@ -348,11 +372,7 @@ function FormCoachRun({ motionId, sets }: { motionId: FormMotionId; sets: number
           }
         : { kind: 'idle' as const, main: motion.title, sub: motion.frame }
     : !view || view.phase === 'calibrate'
-      ? {
-          kind: 'warn' as const,
-          main: '정면을 보고 잠시 그대로 있어 주세요',
-          sub: '지금 자세를 기준으로 맞추는 중이에요',
-        }
+      ? { kind: 'warn' as const, ...CALIBRATION_HINT[view?.hint ?? 'steady'] }
       : view.phase === 'return'
         ? {
             kind: 'ok' as const,

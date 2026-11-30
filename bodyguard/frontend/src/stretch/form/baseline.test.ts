@@ -58,3 +58,18 @@ describe('createBaselineCollector', () => {
     expect(c.progress()).toBe(0)
   })
 })
+
+describe('기준 맞추기가 안 되는 이유', () => {
+  it('세는 중이면 steady, 고개가 기울면 head, 팔을 들면 arms', () => {
+    const c = createBaselineCollector()
+    expect(c.blocker()).toBe('none')
+    c.push(frontal())
+    expect(c.blocker()).toBe('none')
+    c.push(measure(screenFrame({ tilt: 20 })) as Measure)
+    expect(c.blocker()).toBe('head')
+    c.push(measure(screenFrame({ armL: 90 })) as Measure)
+    expect(c.blocker()).toBe('arms')
+    c.push(frontal())
+    expect(c.blocker()).toBe('none')
+  })
+})
