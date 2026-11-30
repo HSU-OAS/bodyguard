@@ -34,9 +34,19 @@ export type FormView = Readonly<{
   phase: 'calibrate' | 'hold' | 'return'
   /** 기준 측정 진행(0~1). 유지 진행은 세션 스냅숏에서 읽는다 */
   calibration: number
+  /** 기준 맞추기 중 무엇이 막고 있는지(사용자 보고 2026-12-01). steady면 세는 중 */
+  hint: CalibrationHint
   result: FormResult | null
   step: FormStep
 }>
+
+export type CalibrationHint =
+  | 'steady'
+  | 'no-person'
+  | 'many-people'
+  | 'not-visible'
+  | 'head'
+  | 'arms'
 
 const USED: JointIndex[] = [0, 7, 8, 11, 12, 13, 14, 15, 16]
 const ARM_POINTS = new Set<JointIndex>([13, 14, 15, 16])
@@ -82,6 +92,7 @@ export function createFormObserver(motion: FormMotion) {
   let baseline: Baseline | null = null
   let latest: Measure | null = null
   let result: FormResult | null = null
+  let hint: CalibrationHint = 'steady'
   let phase: CoachingState['phase'] = 'waiting-start'
   let stepIndex = 0
   const stepOf = (i: number) => motion.steps[Math.min(Math.max(0, i), motion.steps.length - 1)]
@@ -112,15 +123,21 @@ export function createFormObserver(motion: FormMotion) {
         return { ...base, classification: 'unobservable' }
       }
       if (personCount !== 1 || !frame.image) {
+        hint = personCount > 1 ? 'many-people' : 'no-person'
         smooth(null)
         return lost()
       }
       const screen = smooth(landmarksToScreen(frame.result.landmarks[0], frame.image))
       const m = screen ? measure(screen) : null
-      if (!m) return lost()
+      if (!m) {
+        hint = 'not-visible'
+        return lost()
+      }
       latest = m
       if (!baseline) {
         baseline = collector.push(m)
+        const blocker = collector.blocker()
+        hint = blocker === 'none' ? 'steady' : blocker
         result = null
         return { ...base, classification: 'unobservable' }
       }
@@ -131,6 +148,7 @@ export function createFormObserver(motion: FormMotion) {
       return {
         phase: !baseline ? 'calibrate' : phase === 'waiting-return' ? 'return' : 'hold',
         calibration: baseline ? 1 : collector.progress(),
+        hint,
         result,
         step: stepOf(stepIndex),
       }
@@ -139,6 +157,7 @@ export function createFormObserver(motion: FormMotion) {
     recalibrate() {
       baseline = null
       result = null
+      hint = 'steady'
       collector.reset()
     },
     /** 새 카메라 세대: 부드럽게 하기만 새로 시작하고, 기준은 그대로 둔다 */
@@ -266,7 +285,7 @@ export function createFormPlayback(
           stage.render()
           const view = observer.view()
           if (paint) drawCamera(paint, cameraCanvas, view, now)
-          const key = `${view.phase}:${Math.round(view.calibration * 10)}:${view.step.id}:${view.result?.coach.main ?? ''}:${view.result?.checks.join() ?? ''}:${view.result?.values.join() ?? ''}`
+          const key = `${view.phase}:${view.hint}:${Math.round(view.calibration * 10)}:${view.step.id}:${view.result?.coach.main ?? ''}:${view.result?.checks.join() ?? ''}:${view.result?.values.join() ?? ''}`
           if (key !== lastKey) {
             lastKey = key
             options.onView(view)

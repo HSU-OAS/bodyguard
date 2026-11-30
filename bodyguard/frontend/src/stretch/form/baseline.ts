@@ -15,9 +15,14 @@ const hyp = (a: { x: number; y: number }, b: { x: number; y: number }) =>
 
 export function createBaselineCollector(frames: number = FORM_THRESHOLDS.baselineFrames) {
   let samples: Sample[] = []
-  const steady = (m: Measure) =>
-    Math.abs(m.tiltDeg) < FORM_THRESHOLDS.neutralDeg &&
-    [m.arms.left, m.arms.right].every((a) => !a || a.upDeg >= FORM_THRESHOLDS.armDownDeg)
+  // 마지막 프레임이 세어지지 않은 이유. 화면 안내에 쓴다(사용자 보고 2026-12-01: 기준 맞추기에서 멈춤).
+  let lastBlocker: 'none' | 'head' | 'arms' = 'none'
+  const blockerOf = (m: Measure): 'none' | 'head' | 'arms' =>
+    Math.abs(m.tiltDeg) >= FORM_THRESHOLDS.neutralDeg
+      ? 'head'
+      : [m.arms.left, m.arms.right].every((a) => !a || a.upDeg >= FORM_THRESHOLDS.armDownDeg)
+        ? 'none'
+        : 'arms'
   const seg = (a: Measure['arms']['left']): SegmentLengths | null =>
     a ? { upper: hyp(a.s, a.e), lower: hyp(a.e, a.w) } : null
   const mean = (xs: number[]) => xs.reduce((t, x) => t + x, 0) / xs.length
@@ -29,7 +34,8 @@ export function createBaselineCollector(frames: number = FORM_THRESHOLDS.baselin
   }
   return {
     push(m: Measure): Baseline | null {
-      if (!steady(m)) {
+      lastBlocker = blockerOf(m)
+      if (lastBlocker !== 'none') {
         samples = []
         return null
       }
@@ -54,6 +60,10 @@ export function createBaselineCollector(frames: number = FORM_THRESHOLDS.baselin
     },
     reset() {
       samples = []
+      lastBlocker = 'none'
+    },
+    blocker() {
+      return lastBlocker
     },
     progress() {
       return Math.min(1, samples.length / frames)
