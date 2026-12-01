@@ -262,22 +262,6 @@ export function createFormPlayback(
       context.signal.throwIfAborted()
       const stage: MannequinStage = createMannequinStage(stageCanvas, { mode: 'pair' })
       const paint = cameraCanvas.getContext('2d')
-      // 사용자 보고(2026-12-02) "캠이 렉 걸린다": 영상을 3D와 같은 루프에서 캔버스에 다시 그리면
-      // 3D가 느릴 때 카메라도 끊긴다. 영상은 브라우저가 직접 재생하고, 캔버스에는 안내선만 그린다.
-      const shown = video
-      if (shown && cameraCanvas.parentElement) {
-        Object.assign(shown.style, {
-          position: 'absolute',
-          inset: '0',
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          transform: 'scaleX(-1)',
-          pointerEvents: 'none',
-        })
-        shown.setAttribute('aria-hidden', 'true')
-        cameraCanvas.parentElement.insertBefore(shown, cameraCanvas)
-      }
       observer.restartTracking()
       let demoFrom = performance.now()
       let shownStep = -1
@@ -345,6 +329,20 @@ export function createFormPlayback(
     onFailure: input.onFailure,
   })
 
+  function showVideo(element: HTMLVideoElement, canvas: HTMLCanvasElement) {
+    Object.assign(element.style, {
+      position: 'absolute',
+      inset: '0',
+      width: '100%',
+      height: '100%',
+      objectFit: 'cover',
+      transform: 'scaleX(-1)',
+      pointerEvents: 'none',
+    })
+    element.setAttribute('aria-hidden', 'true')
+    canvas.parentElement?.insertBefore(element, canvas)
+  }
+
   function drawCamera(
     paint: CanvasRenderingContext2D,
     canvas: HTMLCanvasElement,
@@ -352,7 +350,12 @@ export function createFormPlayback(
     now: number,
   ) {
     const source = video
-    if (!source?.videoWidth || !source.videoHeight) return
+    if (!source) return
+    // 사용자 보고(2026-12-02) "캠이 렉 걸린다": 영상을 3D와 같은 루프에서 캔버스에 다시 그리면
+    // 3D가 느릴 때 카메라도 끊긴다. 영상은 브라우저가 <video>로 직접 재생하고 캔버스에는 안내선만.
+    // 카메라와 무대가 준비되는 순서가 정해져 있지 않으므로 그릴 때마다 붙어 있는지 확인한다.
+    if (canvas.parentElement && source.parentElement !== canvas.parentElement) showVideo(source, canvas)
+    if (!source.videoWidth || !source.videoHeight) return
     if (canvas.width !== source.videoWidth) canvas.width = source.videoWidth
     if (canvas.height !== source.videoHeight) canvas.height = source.videoHeight
     // 영상은 아래 <video>가 보여 준다(거울). 여기서는 지난 안내선만 지운다.
