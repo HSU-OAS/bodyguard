@@ -187,6 +187,6 @@ def test_downgrade_waits_for_concurrent_profile_and_preserves_it(harness: Harnes
     with h.engine.connect() as connection:
         assert (
             connection.scalar(text("SELECT version_num FROM alembic_version"))
-            == "0009_optional_profile"
+            == "0010_stretch_form_summaries"
         )
     assert h.client.get(PATH, headers=own).json()["age"] == 28

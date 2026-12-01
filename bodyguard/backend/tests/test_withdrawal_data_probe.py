@@ -67,6 +67,7 @@ def test_private_sql_counts_and_server_readonly(harness):
             "users": 1,
             "sessions": 1,
             "stretch_records": 0,
+            "stretch_form_summaries": 0,
             "baselines": 0,
             "minute_summaries": 0,
             "notification_preferences": 0,

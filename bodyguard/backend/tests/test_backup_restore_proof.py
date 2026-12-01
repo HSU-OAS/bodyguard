@@ -17,7 +17,7 @@ def test_native_owned_backup_restore_and_limits(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setenv("PGDATABASE", "refuse_external_database")
     monkeypatch.setenv("BODYGUARD_DATABASE_URL", "refuse_external_database")
     result = run_isolated_proof()
-    assert result["revision"] == "0009_optional_profile"
+    assert result["revision"] == "0010_stretch_form_summaries"
     assert result["source_counts"] == {"users": 2, "stretch_records": 3}
     assert result["restored_counts"] == result["source_counts"]
     assert result["record_contents_match"] is True

@@ -14,7 +14,7 @@ from sqlalchemy import Engine, false, select
 
 from app.db import metadata
 
-EXPECTED_REVISION = "0009_optional_profile"
+EXPECTED_REVISION = "0010_stretch_form_summaries"
 PROBE_TIMEOUT_SECONDS = 3
 
 # FR-U-04/05: required ownership/cascade semantics, not constraint names or user rows.

@@ -819,6 +819,7 @@ def test_h21_migrated_constraints_and_restart(harness: Harness) -> None:
         "password_resets",
         "google_flows",
         "stretch_records",
+        "stretch_form_summaries",
         "account_withdrawals",
         "notification_preferences",
         "baselines",
@@ -828,7 +829,7 @@ def test_h21_migrated_constraints_and_restart(harness: Harness) -> None:
     with h.engine.connect() as connection:
         assert (
             connection.scalar(text("SELECT version_num FROM alembic_version"))
-            == "0009_optional_profile"
+            == "0010_stretch_form_summaries"
         )
     user_id = h.account()
     cookie = h.client.cookies.get(h.settings.cookie_name)

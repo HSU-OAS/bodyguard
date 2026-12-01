@@ -434,7 +434,8 @@ def test_r05_actual_migration_preserves_old_users_and_sessions(harness: Harness)
             )
         with h.engine.connect() as c:
             assert (
-                c.scalar(text("SELECT version_num FROM alembic_version")) == "0009_optional_profile"
+                c.scalar(text("SELECT version_num FROM alembic_version"))
+                == "0010_stretch_form_summaries"
             )
     finally:
         command.upgrade(config, "head")
