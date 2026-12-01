@@ -3,7 +3,9 @@
 import { FORM_THRESHOLDS as T } from '../../posture/thresholds'
 import { leanDeg, riseOf } from './measure'
 import type {
+  Amount,
   Arm,
+  Baseline,
   Check,
   FormMotion,
   FormMotionId,
@@ -587,6 +589,59 @@ export const FORM_MOTIONS: Record<FormMotionId, FormMotion> = {
 }
 
 /** 기록에 남길 동작 ID. 기존 동작 이름 목록(catalog/motionLabels)과 같은 ID를 쓴다 */
+// FR-R-03 자세 요약(사용자 요청 2026-12-02): 판정과 같은 식으로 "얼마나 도달했나"를 숫자로 낸다.
+// 좌표가 아니라 각도·비율 하나다. 관절이 안 보이면 null(지어내지 않는다).
+export const FORM_AMOUNT: Record<
+  FormMotionId,
+  (m: Measure, step: FormStep, b: Baseline) => Amount | null
+> = {
+  neck: (m, step) => ({
+    value: Math.max(0, m.tiltDeg * (sideOf(step) === 'left' ? 1 : -1)),
+    unit: '°',
+    goal: T.neck.minDeg,
+    label: '머리 기울기',
+  }),
+  shrug: (m, _step, b) => {
+    const r = riseOf(m, b)
+    return {
+      value: Math.max(0, (Math.min(r.left, r.right) / T.shrug.target) * 100),
+      unit: '%',
+      goal: 100,
+      label: '어깨 올린 정도',
+    }
+  },
+  overhead: (m, step) => {
+    const a = m.arms[sideOf(step)]
+    return a
+      ? { value: 180 - a.upDeg, unit: '°', goal: 180 - T.overhead.upDeg, label: '팔 올린 각도' }
+      : null
+  },
+  side: (m, step, b) => ({
+    value: Math.max(0, leanDeg(m, b) * (sideOf(step) === 'left' ? 1 : -1)),
+    unit: '°',
+    goal: T.side.minDeg,
+    label: '옆으로 기울기',
+  }),
+  cross: (m, step) =>
+    m.arms[sideOf(step)]
+      ? {
+          value: Math.max(0, (acrossOf(m, sideOf(step)) / T.cross.across) * 100),
+          unit: '%',
+          goal: 100,
+          label: '가슴 앞으로 당긴 정도',
+        }
+      : null,
+  clasp: (m) =>
+    m.arms.left && m.arms.right
+      ? {
+          value: 180 - Math.max(m.arms.left.upDeg, m.arms.right.upDeg),
+          unit: '°',
+          goal: 180 - T.clasp.upDeg,
+          label: '팔 올린 각도',
+        }
+      : null,
+}
+
 export const FORM_RECORD_IDS: Record<FormMotionId, string> = {
   neck: 'neck-side',
   shrug: 'shoulder-shrug',

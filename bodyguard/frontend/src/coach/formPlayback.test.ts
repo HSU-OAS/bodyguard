@@ -147,6 +147,18 @@ describe('createFormObserver', () => {
     expect(s.progress[0].holdMs).toBeGreaterThan(before + 500)
   })
 
+  it('collects a coordinate-free posture summary while coaching', () => {
+    const o = createFormObserver(FORM_MOTIONS.neck)
+    calibrate(o)
+    expect(o.insights()).toBeNull()
+    for (let i = 0; i < 20; i++) o.observe(frame({ tilt: 25 }), state({ phase: 'holding' }))
+    const s = o.insights()
+    expect(s?.steps[0]).toMatchObject({ label: '왼쪽', unit: '°', goal: 18 })
+    expect(s?.steps[0].peak).toBeGreaterThan(20)
+    expect(s?.steps[0].peak).toBeLessThan(30)
+    expect(JSON.stringify(s)).not.toMatch(/"x"|"y"|"v"/)
+  })
+
   it('never reports target for an arm motion with the arms off-frame', () => {
     const o = createFormObserver(FORM_MOTIONS.overhead)
     calibrate(o)
