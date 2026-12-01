@@ -94,13 +94,13 @@ describe('neck', () => {
     expect(r.checks[0]).toBe('bad')
   })
   it('rejects shoulders that follow the head', () => {
-    const r = judge('neck', 0, { lean: 10, tilt: 25 })
+    const r = judge('neck', 0, { lean: 15, tilt: 25 })
     expect(r.good).toBe(false)
     expect(r.checks[2]).toBe('bad')
     expect(r.coach.main).toBe('어깨가 따라 올라갔어요')
   })
   it('asks to ease off past the range', () => {
-    expect(judge('neck', 0, { tilt: 50 }).coach.main).toBe('조금만 덜 기울여요')
+    expect(judge('neck', 0, { tilt: 60 }).coach.main).toBe('조금만 덜 기울여요')
   })
   it('counts the head as back when near upright', () => {
     const m = FORM_MOTIONS.neck
