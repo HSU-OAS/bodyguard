@@ -33,6 +33,8 @@ type StepAcc = {
   unit: Amount['unit']
   goal: number
   peak: number
+  /** 최근 3개 유효 값. 이 중 가장 작은 값만 최대로 인정한다(한 프레임 튐 무시) */
+  recent: number[]
   held: number[]
   holdMs: number
 }
@@ -57,12 +59,23 @@ export function createFormInsights() {
         cues.set(sample.cue.main, (cues.get(sample.cue.main) ?? 0) + dt)
       const a = sample.amount
       if (!a || !Number.isFinite(a.value)) return
+      // 사용자 보고(2026-12-02): 목 기울기 최대가 170°로 저장됐다. 몸으로 불가능한 값은 버린다.
+      if (a.limit !== undefined && a.value > a.limit) return
       let acc = steps.get(stepIndex)
       if (!acc) {
-        acc = { label: step.label, unit: a.unit, goal: a.goal, peak: 0, held: [], holdMs: 0 }
+        acc = {
+          label: step.label,
+          unit: a.unit,
+          goal: a.goal,
+          peak: 0,
+          recent: [],
+          held: [],
+          holdMs: 0,
+        }
         steps.set(stepIndex, acc)
       }
-      acc.peak = Math.max(acc.peak, a.value)
+      acc.recent = [...acc.recent.slice(-2), a.value]
+      if (acc.recent.length === 3) acc.peak = Math.max(acc.peak, Math.min(...acc.recent))
       if (sample.good) {
         acc.held.push(a.value)
         acc.holdMs += dt
@@ -83,7 +96,8 @@ export function createFormInsights() {
               label: s.label,
               unit: s.unit,
               goal: round1(s.goal),
-              peak: round1(s.peak),
+              // 값이 3개가 안 되는 짧은 단계는 그중 가장 작은 값을 쓴다(튐을 키우지 않게).
+              peak: round1(s.recent.length < 3 ? Math.min(...s.recent) : s.peak),
               hold_avg: mean === null ? null : round1(mean),
               wobble: sd === null ? null : round1(sd),
               hold_ms: Math.round(s.holdMs),

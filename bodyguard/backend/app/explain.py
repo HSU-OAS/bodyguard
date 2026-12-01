@@ -144,9 +144,22 @@ def _side(label: str) -> str:
     return re.sub(r"^\d+세트\s*", "", label).strip() or "전체"
 
 
-def _best_per_side(form: Facts) -> dict[str, Facts]:
+# 몸으로 불가능한 최대값. 예전에 저장된 튄 값(2026-12-02 목 170°)은 설명에 쓰지 않는다.
+PEAK_LIMIT = {
+    "neck-side": 70,
+    "lateral-trunk": 70,
+    "arm-overhead": 200,
+    "overhead-clasp": 200,
+    "shoulder-shrug": 400,
+    "cross-body-shoulder": 400,
+}
+
+
+def _best_per_side(form: Facts, motion_id: str = "") -> dict[str, Facts]:
     best: dict[str, Facts] = {}
     for step in form["steps"]:
+        if step["peak"] > PEAK_LIMIT.get(motion_id, float("inf")):
+            continue
         side = _side(step["label"])
         if side not in best or step["peak"] > best[side]["peak"]:
             best[side] = step
@@ -171,7 +184,7 @@ def record_facts(row: Facts, recent: list[Facts], form: Facts | None = None) -> 
         PERIOD: "최근 7일",
         SAME: f"{same}번",
     }
-    if form:
+    if form and _best_per_side(form, row["motion_id"]):
         # FR-R-03: 이번 기록의 방향별 최대 도달과 목표. 좌표가 아닌 각도·비율이다.
         facts[FORM] = [
             {
@@ -179,7 +192,7 @@ def record_facts(row: Facts, recent: list[Facts], form: Facts | None = None) -> 
                 "최대 도달": _amount(s["peak"], s["unit"]),
                 "목표": f"{_amount(s['goal'], s['unit'])} 이상",
             }
-            for side, s in _best_per_side(form).items()
+            for side, s in _best_per_side(form, row["motion_id"]).items()
         ]
         cues = _cue_facts(form["cues"])
         if cues:
@@ -209,12 +222,14 @@ def form_trends(forms: list[tuple[str, Facts]]) -> list[Facts]:
     for motion_id, items in sorted(by_motion.items(), key=lambda kv: -len(kv[1])):
         sides: dict[str, list[Facts]] = {}
         for form in items:
-            for side, step in _best_per_side(form).items():
+            for side, step in _best_per_side(form, motion_id).items():
                 sides.setdefault(side, []).append(step)
         avg = {
             side: (sum(s["peak"] for s in steps) / len(steps), steps[0]["unit"], steps[0]["goal"])
             for side, steps in sides.items()
         }
+        if not avg:
+            continue
         entry: Facts = {
             MOTION: MOTIONS.get(motion_id, "스트레칭"),
             "자세 요약이 있는 기록": f"{len(items)}번",
