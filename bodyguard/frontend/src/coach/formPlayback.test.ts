@@ -110,7 +110,7 @@ describe('createFormObserver', () => {
     }
     expect(hold({}, 'waiting-start')).toBe('start')
     expect(hold({ tilt: 25 }, 'seeking-target')).toBe('target')
-    expect(hold({ tilt: 50 }, 'holding')).toBe('moving')
+    expect(hold({ tilt: 60 }, 'holding')).toBe('moving')
     expect(hold({}, 'waiting-return')).toBe('returned')
   })
 
@@ -153,7 +153,7 @@ describe('createFormObserver', () => {
     expect(o.insights()).toBeNull()
     for (let i = 0; i < 20; i++) o.observe(frame({ tilt: 25 }), state({ phase: 'holding' }))
     const s = o.insights()
-    expect(s?.steps[0]).toMatchObject({ label: '왼쪽', unit: '°', goal: 18 })
+    expect(s?.steps[0]).toMatchObject({ label: '왼쪽', unit: '°', goal: 15 })
     expect(s?.steps[0].peak).toBeGreaterThan(20)
     expect(s?.steps[0].peak).toBeLessThan(30)
     expect(JSON.stringify(s)).not.toMatch(/"x"|"y"|"v"/)
