@@ -100,6 +100,7 @@ class ExplainOut(BaseModel):
 
 def _josa(word: str, pair: tuple[str, str]) -> str:
     last = word[-1]
+    # '°'(도)·'%'(퍼센트)는 받침 없이 읽는다: '17°예요', '90%예요'
     batchim = "가" <= last <= "힣" and (ord(last) - 0xAC00) % 28 != 0
     return word + (pair[0] if batchim else pair[1])
 
@@ -207,7 +208,7 @@ def record_basic(f: Facts) -> str:
     text += f" 최근 7일 동안 이 동작을 {f[SAME]} 했어요."
     if f.get(FORM):
         parts = ", ".join(f"{p['방향']} 최대 {p['최대 도달']}" for p in f[FORM])
-        text += f" 자세 요약은 {parts}이에요(검증 중인 측정값)."
+        text += f" 자세 요약은 {_josa(parts, ('이에요', '예요'))}(검증 중인 측정값)."
     if f.get(CUES):
         text += f" 자주 나온 안내는 '{f[CUES][0]['안내']}'예요."
     return text
