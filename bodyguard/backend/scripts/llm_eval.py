@@ -14,6 +14,7 @@ import httpx2
 
 from app.explain import (
     MOTIONS,
+    RETRY,
     SYSTEM,
     acceptable,
     recent_basic,
@@ -62,7 +63,7 @@ def recent_cases() -> list[dict]:
     return cases
 
 
-def ask(facts: dict) -> tuple[float, str]:
+def ask(facts: dict, previous: str | None = None) -> tuple[float, str]:
     body = {
         "model": MODEL,
         "stream": False,
@@ -79,6 +80,11 @@ def ask(facts: dict) -> tuple[float, str]:
             {"role": "user", "content": json.dumps(facts, ensure_ascii=False)},
         ],
     }
+    if previous is not None:
+        body["messages"] += [
+            {"role": "assistant", "content": json.dumps({"text": previous}, ensure_ascii=False)},
+            {"role": "user", "content": RETRY},
+        ]
     started = time.monotonic()
     reply = httpx2.post(BASE + "/api/chat", json=body, timeout=60).json()
     return time.monotonic() - started, str(json.loads(reply["message"]["content"])["text"])
@@ -91,11 +97,18 @@ for kind, cases, basic in (
 ):
     for facts in cases:
         seconds, text = ask(facts)
-        reason = acceptable(text, facts)
+        first, first_reason = text, acceptable(text, facts)
+        reason = first_reason
+        if reason is not None:  # 서비스와 같이 한 번 다시 쓰게 한다.
+            more, text = ask(facts, text)
+            seconds += more
+            reason = acceptable(text, facts)
         results.append(
             {
                 "kind": kind,
                 "facts": facts,
+                "first": first,
+                "first_reason": first_reason,
                 "text": text,
                 "passed": reason is None,
                 "reason": reason,
@@ -103,7 +116,10 @@ for kind, cases, basic in (
                 "basic": basic(facts),
             }
         )
-        print(f"{kind} {'통과' if reason is None else '거부:' + reason} {seconds:.1f}s | {text}")
+        mark = "통과" if reason is None else "거부:" + reason
+        if first_reason:
+            mark += f"(처음 거부:{first_reason})"
+        print(f"{kind} {mark} {seconds:.1f}s | {text}")
 
 with open(OUT, "w", encoding="utf-8") as f:
     json.dump(results, f, ensure_ascii=False, indent=1)
@@ -119,3 +135,6 @@ for r in results:
     if r["reason"]:
         reasons[r["reason"]] = reasons.get(r["reason"], 0) + 1
 print("거부 사유:", reasons)
+retried = [r for r in results if r["first_reason"]]
+recovered = sum(1 for r in retried if r["passed"])
+print(f"처음 거부 {len(retried)}개, 다시 쓴 뒤 통과 {recovered}개")
