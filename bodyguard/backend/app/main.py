@@ -31,6 +31,7 @@ from app.baselines import register_baselines
 from app.config import Settings
 from app.db import challenges, google_flows, limits, resets, sessions, users
 from app.db_engine import make_engine
+from app.explain import QUOTA_PER_HOUR, register_explain
 from app.notification_preferences import register_notification_preferences
 from app.profiles import register_profiles
 from app.readiness import register_readiness
@@ -165,10 +166,12 @@ def create_app(
     reset_mail: Callable[[str, str], None] | None = None,
     withdraw_mail: Callable[[str, str], None] | None = None,
     google_transport: httpx2.AsyncBaseTransport | None = None,
+    llm_transport: httpx2.BaseTransport | None = None,
 ) -> FastAPI:
     config = settings or Settings.from_environment()
     if config.environment != "test" and any(
-        value is not None for value in (mail, clock, reset_mail, withdraw_mail, google_transport)
+        value is not None
+        for value in (mail, clock, reset_mail, withdraw_mail, google_transport, llm_transport)
     ):
         raise RuntimeError("Test dependencies cannot launch a non-test server")
     db = engine or make_engine(config)
@@ -1014,6 +1017,20 @@ def create_app(
     register_baselines(app, db, now_fn, record_owner, ErrorOut, summary_read_binding)
     register_summaries(
         app, db, now_fn, record_owner, record_deletion_sign, ErrorOut, summary_read_binding
+    )
+
+    def explain_allowed(connection: Connection, user_id: str, now: datetime) -> bool:
+        # FR-21: 계정당 시간당 호출 수를 제한한다. 넘으면 LLM 없이 기본 문구.
+        return not quota(
+            connection,
+            [(keyed(key, "explain", user_id), QUOTA_PER_HOUR)],
+            now,
+            timedelta(hours=1),
+            consume=True,
+        )
+
+    register_explain(
+        app, db, now_fn, record_owner, summary_read_binding, explain_allowed, config, llm_transport
     )
 
     def withdrawal_owner(connection: Connection, request: Request) -> tuple[RowMapping, str]:
