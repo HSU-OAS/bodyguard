@@ -142,13 +142,13 @@ it('explicit observed confirmation waits for cleanup then shows visual candidate
   await act(async () => release())
   const heading = screen.getByRole('heading', { name: '촬영 조건이 맞는 후보' })
   expect(document.activeElement).toBe(heading)
-  expect(screen.getByRole('heading', { name: '어깨 으쓱·이완' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: '어깨 으쓱하기' })).toBeTruthy()
   expect(screen.getByRole('heading', { name: '팔 위로 뻗기' })).toBeTruthy()
   expect(screen.getByRole('link', { name: '팔 위로 뻗기 안내 보기' }).getAttribute('href')).toBe(
     '/dev/select?region=shoulder&motion=arm-overhead',
   )
   fireEvent.change(screen.getByLabelText('후보 미리보기 형태'), { target: { value: 'female' } })
-  expect(screen.getByLabelText('어깨 으쓱·이완 동작 영상').getAttribute('src')).toContain(
+  expect(screen.getByLabelText('어깨 으쓱하기 동작 영상').getAttribute('src')).toContain(
     '/female/',
   )
   expect(screen.queryByText('기준 저장')).toBeNull()

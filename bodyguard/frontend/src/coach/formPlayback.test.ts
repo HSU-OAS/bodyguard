@@ -4,8 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Point } from '../posture/landmarks'
 import { FORM_MOTIONS } from '../stretch/form/motions'
 import { type FrameSpec, screenFrame } from '../stretch/form/testFrames'
-import type { CoachingState } from '../stretch/progression'
+import { advanceCoaching, type CoachingState, createCoaching } from '../stretch/progression'
 import { createFormObserver, createFormPlayback, landmarksToScreen } from './formPlayback'
+
+const gates = {
+  authenticated: true,
+  motionValidated: true,
+  referenceAvatarReady: true,
+  userAvatarReady: true,
+}
 
 const fixture = vi.hoisted(() => ({
   inferenceConfig: null as unknown,
@@ -105,6 +112,39 @@ describe('createFormObserver', () => {
     expect(hold({ tilt: 25 }, 'seeking-target')).toBe('target')
     expect(hold({ tilt: 50 }, 'holding')).toBe('moving')
     expect(hold({}, 'waiting-return')).toBe('returned')
+  })
+
+  // 사용자 보고(2026-12-02): 맞는 자세로 유지하다 잠깐 인식이 끊기고 다시 맞추면 5초가 멈춰 있다.
+  // 한 프레임만 사람을 놓쳐도 엔진이 '처음 자세부터'로 돌아가 처음 자세로 돌아가야만 다시 셌다.
+  it('keeps counting the hold after a brief loss when the pose comes back right', () => {
+    const o = createFormObserver(FORM_MOTIONS.neck)
+    let s = advanceCoaching(
+      createCoaching({
+        motionId: 'neck-side',
+        version: 'fixture',
+        source: 'direct',
+        maxFrameAgeMs: 1000,
+        maxFrameGapMs: 500,
+        steps: [{ id: 'left', kind: 'hold', targetMs: 5000 }],
+      }),
+      { type: 'start', now: at, gates },
+    ).state
+    s = advanceCoaching(s, { type: 'ready', now: at, generation: s.generation }).state
+    const feed = (spec: FrameSpec | null, n: number) => {
+      for (let i = 0; i < n; i++) {
+        const f = frame(spec ?? {})
+        if (spec === null) f.result = { landmarks: [], worldLandmarks: [] }
+        const seen = o.observe(f, s)
+        if (seen) s = advanceCoaching(s, { type: 'frame', now: f.at, ...seen }).state
+      }
+    }
+    feed({}, 40) // 기준 맞추기 + 처음 자세
+    feed({ tilt: 25 }, 30) // 약 1초 유지
+    const before = s.progress[0].holdMs
+    expect(before).toBeGreaterThan(500)
+    feed(null, 1) // 한 프레임 사람을 놓침
+    feed({ tilt: 25 }, 30) // 그대로 다시 맞는 자세
+    expect(s.progress[0].holdMs).toBeGreaterThan(before + 500)
   })
 
   it('never reports target for an arm motion with the arms off-frame', () => {
