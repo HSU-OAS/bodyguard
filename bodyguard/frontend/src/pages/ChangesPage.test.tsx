@@ -34,6 +34,37 @@ it('앞 7일과 최근 7일을 비교한다', () => {
 
 it('날마다 합계를 불러와 막대와 비교 카드를 보여 준다', async () => {
   const fetcher = vi.fn((path: string) => {
+    if (path.startsWith('/api/v1/records/form?')) {
+      const step = (label: string, peak: number) => ({
+        label,
+        unit: '°',
+        goal: 18,
+        peak,
+        hold_avg: peak - 2,
+        wobble: 1,
+        hold_ms: 5000,
+      })
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            items: [
+              {
+                record_id: '22222222-2222-4222-8222-222222222222',
+                motion_id: 'neck-side',
+                ended_at: new Date().toISOString(),
+                form: {
+                  version: 'form-summary-v1',
+                  steps: [step('왼쪽', 24), step('오른쪽', 16)],
+                  cues: [{ text: '어깨가 따라 올라갔어요', ms: 4000 }],
+                  lost_ratio: 0,
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        ),
+      )
+    }
     if (path.startsWith('/api/v1/records/stretch?')) {
       const start = new URL(`http://x${path}`).searchParams.get('start') ?? ''
       const recent = new Date(start) > new Date(Date.now() - 7 * 86400000)
@@ -72,4 +103,10 @@ it('날마다 합계를 불러와 막대와 비교 카드를 보여 준다', asy
   expect(chart.querySelectorAll('li')).toHaveLength(14)
   await waitFor(() => expect(screen.getByText('최근 7일')).toBeTruthy())
   expect(screen.getByText('그 전 7일')).toBeTruthy()
+  // FR-R-03 자세 변화: 동작·방향별 평균과 좌우 차이, 자주 나온 안내
+  const form = await screen.findByRole('region', { name: /자세 변화/ })
+  expect(form.textContent).toContain('목 옆으로 기울이기 · 1회')
+  expect(form.textContent).toContain('왼쪽 평균 최대 24°')
+  expect(form.textContent).toContain('좌우 차이 8°')
+  expect(form.textContent).toContain('"어깨가 따라 올라갔어요" 4초')
 })
