@@ -137,6 +137,39 @@ export type ExplainOut = {
   source: 'ai' | 'basic'
 }
 
+export type FormCueIn = {
+  text: string
+  ms: number
+}
+
+export type FormList = {
+  items: Array<FormListItem>
+}
+
+export type FormListItem = {
+  record_id: string
+  motion_id: string
+  ended_at: string
+  form: FormSummaryIn
+}
+
+export type FormStepIn = {
+  label: string
+  unit: '°' | '%'
+  goal: number
+  peak: number
+  hold_avg?: number | null
+  wobble?: number | null
+  hold_ms: number
+}
+
+export type FormSummaryIn = {
+  version: 'form-summary-v1'
+  steps: Array<FormStepIn>
+  cues: Array<FormCueIn>
+  lost_ratio: number
+}
+
 export type GoogleStatusOut = {
   configured: boolean
 }
@@ -777,6 +810,105 @@ export type DetailApiV1RecordsStretchRecordIdGetResponses = {
 
 export type DetailApiV1RecordsStretchRecordIdGetResponse =
   DetailApiV1RecordsStretchRecordIdGetResponses[keyof DetailApiV1RecordsStretchRecordIdGetResponses]
+
+export type ReadFormApiV1RecordsStretchRecordIdFormGetData = {
+  body?: never
+  headers?: {
+    'X-CSRF-Token'?: string | null
+    'X-Account-ID'?: string | null
+  }
+  path: {
+    record_id: string
+  }
+  query?: never
+  url: '/api/v1/records/stretch/{record_id}/form'
+}
+
+export type ReadFormApiV1RecordsStretchRecordIdFormGetErrors = {
+  400: ErrorOut
+  401: ErrorOut
+  403: ErrorOut
+  422: ErrorOut
+  429: ErrorOut
+  503: ErrorOut
+}
+
+export type ReadFormApiV1RecordsStretchRecordIdFormGetError =
+  ReadFormApiV1RecordsStretchRecordIdFormGetErrors[keyof ReadFormApiV1RecordsStretchRecordIdFormGetErrors]
+
+export type ReadFormApiV1RecordsStretchRecordIdFormGetResponses = {
+  200: FormSummaryIn
+}
+
+export type ReadFormApiV1RecordsStretchRecordIdFormGetResponse =
+  ReadFormApiV1RecordsStretchRecordIdFormGetResponses[keyof ReadFormApiV1RecordsStretchRecordIdFormGetResponses]
+
+export type SaveFormApiV1RecordsStretchRecordIdFormPostData = {
+  body: FormSummaryIn
+  headers?: {
+    'X-CSRF-Token'?: string | null
+    'X-Account-ID'?: string | null
+  }
+  path: {
+    record_id: string
+  }
+  query?: never
+  url: '/api/v1/records/stretch/{record_id}/form'
+}
+
+export type SaveFormApiV1RecordsStretchRecordIdFormPostErrors = {
+  400: ErrorOut
+  401: ErrorOut
+  403: ErrorOut
+  409: unknown
+  422: ErrorOut
+  429: ErrorOut
+  503: ErrorOut
+}
+
+export type SaveFormApiV1RecordsStretchRecordIdFormPostError =
+  SaveFormApiV1RecordsStretchRecordIdFormPostErrors[keyof SaveFormApiV1RecordsStretchRecordIdFormPostErrors]
+
+export type SaveFormApiV1RecordsStretchRecordIdFormPostResponses = {
+  200: FormSummaryIn
+}
+
+export type SaveFormApiV1RecordsStretchRecordIdFormPostResponse =
+  SaveFormApiV1RecordsStretchRecordIdFormPostResponses[keyof SaveFormApiV1RecordsStretchRecordIdFormPostResponses]
+
+export type ListFormsApiV1RecordsFormGetData = {
+  body?: never
+  headers?: {
+    'X-CSRF-Token'?: string | null
+    'X-Account-ID'?: string | null
+  }
+  path?: never
+  query: {
+    start: string
+    end?: string | null
+    limit?: number
+  }
+  url: '/api/v1/records/form'
+}
+
+export type ListFormsApiV1RecordsFormGetErrors = {
+  400: ErrorOut
+  401: ErrorOut
+  403: ErrorOut
+  422: ErrorOut
+  429: ErrorOut
+  503: ErrorOut
+}
+
+export type ListFormsApiV1RecordsFormGetError =
+  ListFormsApiV1RecordsFormGetErrors[keyof ListFormsApiV1RecordsFormGetErrors]
+
+export type ListFormsApiV1RecordsFormGetResponses = {
+  200: FormList
+}
+
+export type ListFormsApiV1RecordsFormGetResponse =
+  ListFormsApiV1RecordsFormGetResponses[keyof ListFormsApiV1RecordsFormGetResponses]
 
 export type ReadNotificationsApiV1SettingsNotificationsGetData = {
   body?: never

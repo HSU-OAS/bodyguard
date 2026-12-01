@@ -1,6 +1,6 @@
 # BODYGUARD API
 
-FastAPI 백엔드(`backend/app/`)의 HTTP API 목록이다. 기계가 읽는 원본은 같은 폴더의 [`openapi.json`](openapi.json)이며, 개발 모드 앱에서 그대로 뽑았다(2026-12-01, 경로 32개). 뽑는 명령은 [reproduce.md](reproduce.md#api-타입-다시-만들기)에 있다.
+FastAPI 백엔드(`backend/app/`)의 HTTP API 목록이다. 기계가 읽는 원본은 같은 폴더의 [`openapi.json`](openapi.json)이며, 개발 모드 앱에서 그대로 뽑았다(2026-12-02, 경로 34개). 뽑는 명령은 [reproduce.md](reproduce.md#api-타입-다시-만들기)에 있다.
 
 - 기본 주소: 운영 `https://bodyguard-black.vercel.app/api/v1`, 로컬 `http://127.0.0.1:8000/api/v1` (Vite 개발 서버 `http://localhost:5173/api`로도 접근)
 - **운영(`BODYGUARD_ENVIRONMENT=production`)에서는 `/docs`와 `/openapi.json`을 끈다.** 개발 모드에서만 `http://127.0.0.1:8000/docs`(Swagger UI)가 열린다. ReDoc은 어디서도 켜지 않는다
@@ -104,14 +104,26 @@ Google 로그인은 화면에서 제거했다. 아래 경로는 코드에 남아
 
 `StretchOut`은 위 필드에 `created_at`, `provenance`가 붙는다. 변화 보기(`/changes`)와 홈의 "최근 7일" 요약은 목록 API의 `total_count`·`total_observed_ms`만 쓴다.
 
+### 자세 요약 (FR-R-03)
+
+기록 하나에 붙는 자세 요약이다. 브라우저가 코칭 중 계산한 **단계별 최대 도달(각도 °·비율 %), 유지 중 평균·흔들림, 유지 시간, 교정 안내가 나온 시간, 인식이 끊긴 비율**만 받는다. 관절 좌표·영상·모르는 필드는 422로 거부한다. 값은 검증 중인 측정값이다. 기록에 외래 키(CASCADE)로 매달려 있어 기록 삭제·탈퇴 때 함께 지워진다.
+
+| 메서드 | 경로 | 인증 | 하는 일 | 요청 | 성공 응답 | 주요 오류 |
+|---|---|---|---|---|---|---|
+| POST | `/records/stretch/{record_id}/form` | 세션+CSRF | 자세 요약 저장. 같은 내용 재전송은 200 | `FormSummary` (아래) | 200 `FormSummary` | 404 내 기록 아님, 409 다른 내용, 422 |
+| GET | `/records/stretch/{record_id}/form` | 세션 | 기록 하나의 자세 요약 | — | 200 `FormSummary` | 404 |
+| GET | `/records/form` | 세션 | 기간 안 자세 요약 목록(변화 보기). 종료 시각 최신순 | 쿼리 `start`(필수), `end`, `limit` 1~500(기본 200) | 200 `{items: [{record_id, motion_id, ended_at, form}]}` | 422 |
+
+`FormSummary`: `version`(`form-summary-v1`), `steps`(1~10개: `label` 한글·숫자 20자, `unit` `°`\|`%`, `goal`, `peak`, `hold_avg`, `wobble`, `hold_ms`), `cues`(0~6개: `text` 한글 문구 40자 — 영어·기호 지시문 거부, `ms`), `lost_ratio`(0~1).
+
 ### 기록 설명 (FR-21, AI 요약·AI 코치)
 
 저장된 기록을 쉬운 말로 설명한다. 판정·추천·진단은 하지 않는다. 서버가 DB 기록으로 집계 사실을 만들어 팀 LLM(Ollama 호환 `/api/chat`)에 보내고, 답을 검사한다. LLM이 없거나(`BODYGUARD_LLM_*` 미설정), 8초 안에 답하지 않거나, 검사에 두 번 걸리거나, 계정당 시간당 30회를 넘으면 규칙으로 만든 기본 요약을 준다. 이 경우도 200이다.
 
 | 메서드 | 경로 | 인증 | 하는 일 | 요청 | 성공 응답 | 주요 오류 |
 |---|---|---|---|---|---|---|
-| POST | `/explain/record/{record_id}` | 세션+CSRF | 내 기록 하나 설명 (같은 동작의 최근 7일 횟수 포함) | 본문 없음 (`{}` 허용) | 200 `{text, source}` | 401, 403, 404 (남의 기록도 404) |
-| POST | `/explain/recent` | 세션+CSRF | 최근 14일 설명 (날 수, 횟수, 시간 합계, 이번 주·그 전 주, 동작별 횟수) | 본문 없음 | 200 `{text, source}` | 401, 403 |
+| POST | `/explain/record/{record_id}` | 세션+CSRF | 내 기록 하나 설명 (같은 동작의 최근 7일 횟수, 있으면 방향별 최대 도달과 자주 나온 안내) | 본문 없음 (`{}` 허용) | 200 `{text, source}` | 401, 403, 404 (남의 기록도 404) |
+| POST | `/explain/recent` | 세션+CSRF | 최근 14일 설명 (날 수, 횟수, 시간 합계, 이번 주·그 전 주, 동작별 횟수, 있으면 동작·방향별 평균 최대와 좌우 차이, 자주 나온 안내) | 본문 없음 | 200 `{text, source}` | 401, 403 |
 
 - `source`: `"ai"`(검사를 통과한 LLM 문장) 또는 `"basic"`(기본 요약). 화면은 둘을 구분해 표시한다.
 - LLM으로 가는 값: 동작 이름, 결과, 유지 시간, 횟수·날 수(단위 포함). 이름·이메일·계정 ID·기록 ID는 보내지 않는다. 생성 문장은 저장하지 않고, 로그에는 결과 종류와 걸린 시간만 남긴다.
