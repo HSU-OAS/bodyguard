@@ -17,6 +17,7 @@ from app.db import (
     minute_summaries,
     notification_preferences,
     sessions,
+    stretch_form_summaries,
     stretch_records,
     users,
 )
@@ -116,6 +117,7 @@ def counts(raw: str, value: object) -> dict[str, dict[str, int]]:
         users,
         sessions,
         stretch_records,
+        stretch_form_summaries,
         baselines,
         minute_summaries,
         notification_preferences,

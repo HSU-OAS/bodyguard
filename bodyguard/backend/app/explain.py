@@ -22,7 +22,7 @@ from pydantic import BaseModel
 from sqlalchemy import Connection, Engine, select
 
 from app.config import Settings
-from app.db import stretch_records
+from app.db import stretch_form_summaries, stretch_records
 
 log = logging.getLogger("bodyguard.explain")
 Facts = dict[str, Any]
@@ -79,7 +79,11 @@ SYSTEM = (
     "(2) 동작 이름은 JSON에 나온 것만 그대로 쓴다. (3) 진단·질환·치료·통증·효과를 말하지 않는다. "
     "(4) '~해요' 존댓말로 쓴다. (5) 마크다운·이모지·목록을 쓰지 않는다. "
     "(6) '스트레칭한 날 수'는 반드시 '~일'로, 횟수는 '~번'으로, 시간은 받은 그대로 쓴다. "
-    "날 수와 횟수를 섞지 않는다."
+    "날 수와 횟수를 섞지 않는다. "
+    "(7) 자세 측정값(각도·%)은 검증 중인 값이므로 받은 그대로 옮기고, 좋다·나쁘다 평가나 "
+    "원인 추측을 하지 않는다. "
+    "(8) '자세 요약'이나 '동작별 자세', '자주 나온 안내'가 있으면 반드시 그중 하나를 한 문장으로 "
+    "말한다. 좌우 차이가 있으면 그것을, 없으면 가장 오래 나온 안내를 고른다. 전체는 3~4문장."
 )
 
 
@@ -126,11 +130,40 @@ THIS_WEEK = "이번 주(최근 7일) 횟수"
 LAST_WEEK = "그 전 주(8~14일 전) 횟수"
 BY_MOTION = "동작별 횟수"
 KINDS = "한 동작 종류"
+FORM = "자세 요약(검증 중인 측정값)"
+FORM_TREND = "동작별 자세(검증 중인 측정값)"
+CUES = "자주 나온 안내"
 
 
-def record_facts(row: Facts, recent: list[Facts]) -> Facts:
+def _amount(value: float, unit: str) -> str:
+    return f"{round(value)}{unit}"
+
+
+def _side(label: str) -> str:
+    """'1세트 왼쪽' → '왼쪽', '2세트' → '전체'"""
+    return re.sub(r"^\d+세트\s*", "", label).strip() or "전체"
+
+
+def _best_per_side(form: Facts) -> dict[str, Facts]:
+    best: dict[str, Facts] = {}
+    for step in form["steps"]:
+        side = _side(step["label"])
+        if side not in best or step["peak"] > best[side]["peak"]:
+            best[side] = step
+    return dict(sorted(best.items(), key=lambda kv: _side_order(kv[0])))
+
+
+def _side_order(side: str) -> int:
+    return 0 if "왼" in side else 1 if "오른" in side else 2
+
+
+def _cue_facts(cues: list[Facts]) -> list[Facts]:
+    return [{"안내": c["text"], "시간": _duration(c["ms"])} for c in cues[:3] if c["ms"] >= 500]
+
+
+def record_facts(row: Facts, recent: list[Facts], form: Facts | None = None) -> Facts:
     same = sum(1 for r in recent if r["motion_id"] == row["motion_id"])
-    return {
+    facts: Facts = {
         "설명할 것": "스트레칭 기록 하나",
         MOTION: MOTIONS.get(row["motion_id"], "스트레칭"),
         RESULT: OUTCOME[row["outcome"]],
@@ -138,6 +171,20 @@ def record_facts(row: Facts, recent: list[Facts]) -> Facts:
         PERIOD: "최근 7일",
         SAME: f"{same}번",
     }
+    if form:
+        # FR-R-03: 이번 기록의 방향별 최대 도달과 목표. 좌표가 아닌 각도·비율이다.
+        facts[FORM] = [
+            {
+                "방향": side,
+                "최대 도달": _amount(s["peak"], s["unit"]),
+                "목표": f"{_amount(s['goal'], s['unit'])} 이상",
+            }
+            for side, s in _best_per_side(form).items()
+        ]
+        cues = _cue_facts(form["cues"])
+        if cues:
+            facts[CUES] = cues
+    return facts
 
 
 def record_basic(f: Facts) -> str:
@@ -145,12 +192,62 @@ def record_basic(f: Facts) -> str:
     if f[RESULT] != OUTCOME["skipped"]:
         text += f" 자세를 맞춰 유지한 시간은 {_josa(f[HELD], ('이에요', '예요'))}."
     text += f" 최근 7일 동안 이 동작을 {f[SAME]} 했어요."
+    if f.get(FORM):
+        parts = ", ".join(f"{p['방향']} 최대 {p['최대 도달']}" for p in f[FORM])
+        text += f" 자세 요약은 {parts}이에요(검증 중인 측정값)."
+    if f.get(CUES):
+        text += f" 자주 나온 안내는 '{f[CUES][0]['안내']}'예요."
     return text
 
 
-def recent_facts(rows: list[Facts], now: datetime) -> Facts:
+def form_trends(forms: list[tuple[str, Facts]]) -> list[Facts]:
+    """동작별·방향별 최대 도달 평균과 좌우 차이 (frontend stretch/form/trends.ts와 같은 규칙)."""
+    by_motion: dict[str, list[Facts]] = {}
+    for motion_id, form in forms:
+        by_motion.setdefault(motion_id, []).append(form)
+    out: list[Facts] = []
+    for motion_id, items in sorted(by_motion.items(), key=lambda kv: -len(kv[1])):
+        sides: dict[str, list[Facts]] = {}
+        for form in items:
+            for side, step in _best_per_side(form).items():
+                sides.setdefault(side, []).append(step)
+        avg = {
+            side: (sum(s["peak"] for s in steps) / len(steps), steps[0]["unit"], steps[0]["goal"])
+            for side, steps in sides.items()
+        }
+        entry: Facts = {
+            MOTION: MOTIONS.get(motion_id, "스트레칭"),
+            "자세 요약이 있는 기록": f"{len(items)}번",
+            "방향별 평균 최대": [
+                {"방향": side, "값": _amount(v, u)} for side, (v, u, _) in avg.items()
+            ],
+            "목표": f"{_amount(next(iter(avg.values()))[2], next(iter(avg.values()))[1])} 이상",
+        }
+        left = next((v for k, v in avg.items() if "왼" in k), None)
+        right = next((v for k, v in avg.items() if "오른" in k), None)
+        if left and right and left[1] == right[1]:
+            entry["좌우 차이"] = _amount(abs(left[0] - right[0]), left[1])
+        out.append(entry)
+    return out
+
+
+def recent_facts(
+    rows: list[Facts], now: datetime, forms: list[tuple[str, Facts]] | None = None
+) -> Facts:
     week_ago = now - timedelta(days=7)
     by_motion = Counter(MOTIONS.get(r["motion_id"], "스트레칭") for r in rows)
+    extra: Facts = {}
+    if forms:
+        extra[FORM_TREND] = form_trends(forms)
+        totals: dict[str, int] = {}
+        for _, form in forms:
+            for cue in form["cues"]:
+                totals[cue["text"]] = totals.get(cue["text"], 0) + cue["ms"]
+        cues = _cue_facts(
+            [{"text": t, "ms": ms} for t, ms in sorted(totals.items(), key=lambda kv: -kv[1])]
+        )
+        if cues:
+            extra[CUES] = cues
     return {
         "설명할 것": "최근 14일 스트레칭 기록",
         PERIOD: "최근 14일 (이번 주 = 최근 7일, 그 전 주 = 8~14일 전)",
@@ -161,6 +258,7 @@ def recent_facts(rows: list[Facts], now: datetime) -> Facts:
         LAST_WEEK: f"{sum(1 for r in rows if r['ended_at'] < week_ago)}번",
         KINDS: f"{len(by_motion)}가지",
         BY_MOTION: [{MOTION: m, "횟수": f"{n}번"} for m, n in by_motion.most_common()],
+        **extra,
     }
 
 
@@ -173,12 +271,37 @@ def recent_basic(f: Facts) -> str:
         f"최근 14일 중 {f[DAYS]} 스트레칭했어요. "
         f"모두 {f[COUNT]}, 자세를 맞춰 유지한 시간은 {_josa(f[TOTAL], ('이에요', '예요'))}. "
         f"그 전 주 {f[LAST_WEEK]}, 이번 주 {_josa(f[THIS_WEEK], ('이에요', '예요'))}."
+        + "".join(_trend_sentence(t) for t in f.get(FORM_TREND, [])[:2])
     )
 
 
-UNIT = {"번": "번", "회": "번", "일": "일", "초": "초", "분": "분", "세트": "세트", "가지": "가지"}
+def _trend_sentence(t: Facts) -> str:
+    sides = t["방향별 평균 최대"]
+    title = _josa(t[MOTION], ("은", "는"))
+    if len(sides) >= 2 and "좌우 차이" in t:
+        a, b = sides[0], sides[1]
+        return (
+            f" {title} {a['방향']} 평균 최대 {a['값']}, {b['방향']} {b['값']}로 "
+            f"좌우 차이 {_josa(t['좌우 차이'], ('이에요', '예요'))}(검증 중인 측정값)."
+        )
+    return f" {title} 평균 최대 {_josa(sides[0]['값'], ('이에요', '예요'))}(검증 중인 측정값)."
+
+
+UNIT = {
+    "번": "번",
+    "회": "번",
+    "일": "일",
+    "초": "초",
+    "분": "분",
+    "세트": "세트",
+    "가지": "가지",
+    "°": "°",
+    "도": "°",
+    "%": "%",
+    "퍼센트": "%",
+}
 NUMERAL = "|".join(sorted(NATIVE, key=len, reverse=True))
-PAIR = re.compile(rf"(\d+|(?<![가-힣])(?:{NUMERAL}))\s?(번|회|일|초|분|세트|가지)")
+PAIR = re.compile(rf"(\d+|(?<![가-힣])(?:{NUMERAL}))\s?(번|회|일|초|분|세트|가지|°|도|%|퍼센트)")
 
 
 def _pairs_in(text: str) -> set[tuple[int, str]]:
@@ -373,9 +496,15 @@ def register_explain(
                 .mappings()
                 .all()
             )
+            form = connection.execute(
+                select(stretch_form_summaries.c.data).where(
+                    stretch_form_summaries.c.user_id == user_id,
+                    stretch_form_summaries.c.record_id == record_id,
+                )
+            ).scalar_one_or_none()
             allowed = allow(connection, user_id, clock())
         # LLM 호출은 DB 트랜잭션 밖에서 한다.
-        facts = record_facts(dict(row), [dict(r) for r in recent])
+        facts = record_facts(dict(row), [dict(r) for r in recent], form)
         return answer(facts, record_basic(facts), "record", allowed)
 
     @app.post("/api/v1/explain/recent", response_model=ExplainOut)
@@ -403,8 +532,21 @@ def register_explain(
                 .mappings()
                 .all()
             )
+            forms = connection.execute(
+                select(stretch_records.c.motion_id, stretch_form_summaries.c.data)
+                .join(
+                    stretch_form_summaries,
+                    (stretch_form_summaries.c.user_id == stretch_records.c.user_id)
+                    & (stretch_form_summaries.c.record_id == stretch_records.c.id),
+                )
+                .where(
+                    stretch_records.c.user_id == user_id,
+                    stretch_records.c.ended_at > now - timedelta(days=14),
+                    stretch_records.c.ended_at <= now + timedelta(minutes=5),
+                )
+            ).all()
             allowed = allow(connection, user_id, now)
-        facts = recent_facts([dict(r) for r in rows], now)
+        facts = recent_facts([dict(r) for r in rows], now, [(m, d) for m, d in forms])
         if facts[COUNT] == "0번":
             return ExplainOut(text=recent_basic(facts), source="basic")
         return answer(facts, recent_basic(facts), "recent", allowed)

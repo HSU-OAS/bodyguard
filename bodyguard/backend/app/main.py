@@ -32,6 +32,7 @@ from app.config import Settings
 from app.db import challenges, google_flows, limits, resets, sessions, users
 from app.db_engine import make_engine
 from app.explain import QUOTA_PER_HOUR, register_explain
+from app.form_summaries import register_form_summaries
 from app.notification_preferences import register_notification_preferences
 from app.profiles import register_profiles
 from app.readiness import register_readiness
@@ -1012,6 +1013,7 @@ def create_app(
             raise HTTPException(403, "요청을 확인할 수 없습니다.")
 
     register_records(app, db, now_fn, record_owner, record_deletion_sign, summary_read_binding)
+    register_form_summaries(app, db, now_fn, record_owner, summary_read_binding)
     register_notification_preferences(app, db, record_owner, summary_read_binding)
     register_profiles(app, db, record_owner, summary_read_binding)
     register_baselines(app, db, now_fn, record_owner, ErrorOut, summary_read_binding)

@@ -66,6 +66,9 @@ export type FormResult = {
 
 export type FormStep = { id: string; label: string; demo: string }
 
+/** FR-R-03 자세 요약: 단계에서 얼마나 도달했는지 (검증 중인 측정값) */
+export type Amount = { value: number; unit: '°' | '%'; goal: number; label: string }
+
 export type FormMotion = {
   id: FormMotionId
   title: string

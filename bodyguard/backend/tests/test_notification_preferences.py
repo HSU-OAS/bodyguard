@@ -250,7 +250,7 @@ def test_p05_actual_database_constraints_and_safe_migration(harness: Harness) ->
     with h.engine.begin() as connection:
         assert (
             connection.scalar(text("SELECT version_num FROM alembic_version"))
-            == "0009_optional_profile"
+            == "0010_stretch_form_summaries"
         )
         # Only synthetic preferences in this exclusively guarded test DB are removed.
         connection.execute(delete(notification_preferences))
