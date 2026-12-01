@@ -132,6 +132,11 @@ export type ErrorOut = {
   detail: string
 }
 
+export type ExplainOut = {
+  text: string
+  source: 'ai' | 'basic'
+}
+
 export type GoogleStatusOut = {
   configured: boolean
 }
@@ -1136,6 +1141,68 @@ export type RemoveApiV1SummariesDeletePostResponses = {
 
 export type RemoveApiV1SummariesDeletePostResponse =
   RemoveApiV1SummariesDeletePostResponses[keyof RemoveApiV1SummariesDeletePostResponses]
+
+export type ExplainRecordApiV1ExplainRecordRecordIdPostData = {
+  body?: never
+  headers?: {
+    'X-CSRF-Token'?: string | null
+    'X-Account-ID'?: string | null
+  }
+  path: {
+    record_id: string
+  }
+  query?: never
+  url: '/api/v1/explain/record/{record_id}'
+}
+
+export type ExplainRecordApiV1ExplainRecordRecordIdPostErrors = {
+  400: ErrorOut
+  401: ErrorOut
+  403: ErrorOut
+  422: ErrorOut
+  429: ErrorOut
+  503: ErrorOut
+}
+
+export type ExplainRecordApiV1ExplainRecordRecordIdPostError =
+  ExplainRecordApiV1ExplainRecordRecordIdPostErrors[keyof ExplainRecordApiV1ExplainRecordRecordIdPostErrors]
+
+export type ExplainRecordApiV1ExplainRecordRecordIdPostResponses = {
+  200: ExplainOut
+}
+
+export type ExplainRecordApiV1ExplainRecordRecordIdPostResponse =
+  ExplainRecordApiV1ExplainRecordRecordIdPostResponses[keyof ExplainRecordApiV1ExplainRecordRecordIdPostResponses]
+
+export type ExplainRecentApiV1ExplainRecentPostData = {
+  body?: never
+  headers?: {
+    'X-CSRF-Token'?: string | null
+    'X-Account-ID'?: string | null
+  }
+  path?: never
+  query?: never
+  url: '/api/v1/explain/recent'
+}
+
+export type ExplainRecentApiV1ExplainRecentPostErrors = {
+  400: ErrorOut
+  401: ErrorOut
+  403: ErrorOut
+  422: ErrorOut
+  429: ErrorOut
+  503: ErrorOut
+}
+
+export type ExplainRecentApiV1ExplainRecentPostError =
+  ExplainRecentApiV1ExplainRecentPostErrors[keyof ExplainRecentApiV1ExplainRecentPostErrors]
+
+export type ExplainRecentApiV1ExplainRecentPostResponses = {
+  200: ExplainOut
+}
+
+export type ExplainRecentApiV1ExplainRecentPostResponse =
+  ExplainRecentApiV1ExplainRecentPostResponses[keyof ExplainRecentApiV1ExplainRecentPostResponses]
 
 export type StartApiV1MeDeleteStartPostData = {
   body: WithdrawalStartWritable
