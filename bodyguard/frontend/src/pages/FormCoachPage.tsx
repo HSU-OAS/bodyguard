@@ -144,6 +144,8 @@ function FormCoachRun({ motionId, sets }: { motionId: FormMotionId; sets: number
   const [snapshot, setSnapshot] = useState<SessionSnapshot | null>(null)
   const [view, setView] = useState<FormView | null>(null)
   const [recordState, setRecordState] = useState<RecordState | null>(null)
+  // 사용자 요청(2026-12-02): 결과 카드를 닫고 무대를 볼 수 있게 한다. 새로 시작하면 다시 연다.
+  const [resultHidden, setResultHidden] = useState(false)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -230,6 +232,7 @@ function FormCoachRun({ motionId, sets }: { motionId: FormMotionId; sets: number
     const id = ++runId.current
     recordRun.current = null
     setRecordState(null)
+    setResultHidden(false)
     setAttempt(id)
     try {
       await retirement
@@ -509,6 +512,11 @@ function FormCoachRun({ motionId, sets }: { motionId: FormMotionId; sets: number
 
       {/* 사용자 요청: 조작은 최소한만, 무대를 가리지 않게 내 카메라 창 바로 위에 둔다 */}
       <div className="fc-actions fc-dock">
+        {result && resultHidden && (
+          <button type="button" className="fc-btn primary" onClick={() => setResultHidden(false)}>
+            결과 다시 보기
+          </button>
+        )}
         {running && (
           <button
             type="button"
@@ -568,9 +576,17 @@ function FormCoachRun({ motionId, sets }: { motionId: FormMotionId; sets: number
         </div>
       )}
 
-      {result && (
-        <div className="fc-intro">
-          <section className="fc-card" aria-labelledby="fc-result-title">
+      {result && !resultHidden && (
+        <div className="fc-intro fc-result-layer">
+          <section className="fc-card fc-result-card" aria-labelledby="fc-result-title">
+            <button
+              type="button"
+              className="fc-close"
+              aria-label="결과 닫기"
+              onClick={() => setResultHidden(true)}
+            >
+              ×
+            </button>
             <h2 id="fc-result-title" ref={resultHeading} tabIndex={-1}>
               {result.outcome === 'completed'
                 ? '스트레칭을 마쳤어요'

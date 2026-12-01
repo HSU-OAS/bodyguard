@@ -290,6 +290,7 @@ def test_record_explanation_uses_posture_summary(harness: Harness) -> None:
     attach(h, record)
     basic = explain(h, client(h, None), f"/api/v1/explain/record/{record}").json()
     assert "왼쪽 최대 24°" in basic["text"] and "오른쪽 최대 16°" in basic["text"]
+    assert "16°예요" in basic["text"]  # '°'는 '도'로 읽어 받침이 없다
     assert "어깨가 따라 올라갔어요" in basic["text"]
     llm = FakeLlm()
     llm.reply = (
@@ -316,3 +317,17 @@ def test_recent_explanation_reports_side_averages_and_gap(harness: Harness) -> N
     llm = FakeLlm()
     llm.reply = "목 옆으로 기울이기에서 왼쪽 평균은 24°, 오른쪽은 16°로 좌우 차이가 8°예요."
     assert explain(h, client(h, llm), "/api/v1/explain/recent").json()["source"] == "ai"
+
+
+def test_impossible_saved_peak_is_left_out(harness: Harness) -> None:
+    # 2026-12-02 운영: 목 기울기 최대 170°가 저장되어 AI 요약이 그대로 말했다.
+    h = harness
+    h.account()
+    record = save(h)
+    bad = {**FORM, "steps": [{**FORM["steps"][0], "peak": 170.0}, FORM["steps"][1]]}
+    response = h.client.post(f"/api/v1/records/stretch/{record}/form", headers=h.csrf(), json=bad)
+    assert response.status_code == 200
+    text = explain(h, client(h, None), f"/api/v1/explain/record/{record}").json()["text"]
+    assert "170" not in text and "오른쪽 최대 16°" in text
+    recent = explain(h, client(h, None), "/api/v1/explain/recent").json()["text"]
+    assert "170" not in recent

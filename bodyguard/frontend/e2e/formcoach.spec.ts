@@ -154,7 +154,7 @@ test('F01 calibrates, coaches both sides, saves a real record and opens it', asy
   )
   expect(row).toMatchObject({
     motion_id: 'neck-side',
-    protocol_version: 'form-candidate-v1',
+    protocol_version: 'form-candidate-v2',
     outcome: 'completed',
   })
   expect(row.observed_ms).toBeGreaterThanOrEqual(10_000)

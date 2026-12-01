@@ -67,7 +67,14 @@ export type FormResult = {
 export type FormStep = { id: string; label: string; demo: string }
 
 /** FR-R-03 자세 요약: 단계에서 얼마나 도달했는지 (검증 중인 측정값) */
-export type Amount = { value: number; unit: '°' | '%'; goal: number; label: string }
+export type Amount = {
+  value: number
+  unit: '°' | '%'
+  goal: number
+  label: string
+  /** 몸으로 불가능한 값의 경계. 넘으면 인식이 튄 것으로 보고 버린다 */
+  limit?: number
+}
 
 export type FormMotion = {
   id: FormMotionId

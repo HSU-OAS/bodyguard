@@ -224,7 +224,8 @@ export function createMannequinStage(
 ): MannequinStage {
   const single = opts.mode === 'single'
   const renderer = new WebGLRenderer({ canvas, antialias: true })
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
+  // 전체 화면 무대를 레티나 2배로 그리면 노트북에서 카메라·판정이 같이 느려진다(사용자 보고 2026-12-02).
+  renderer.setPixelRatio(Math.min(1.25, window.devicePixelRatio || 1))
   renderer.outputColorSpace = SRGBColorSpace
   renderer.toneMapping = ACESFilmicToneMapping
   renderer.toneMappingExposure = 0.95
