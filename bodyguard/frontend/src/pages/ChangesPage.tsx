@@ -26,17 +26,21 @@ export function recentDays(now: Date, n = CHANGE_DAYS): string[] {
 /** 앞 7일과 뒤 7일의 합을 비교한다 */
 export function compareWeeks(days: DayTotal[]) {
   const half = Math.floor(days.length / 2)
-  const sum = (part: DayTotal[]) =>
-    part.reduce((a, d) => ({ count: a.count + d.count, minutes: a.minutes + d.minutes }), {
-      count: 0,
-      minutes: 0,
-    })
+  // 소수 더하기 오차("4.8999999999999995분")가 화면에 나오지 않게 0.1분 단위로 맞춘다.
+  const tenth = (v: number) => Math.round(v * 10) / 10
+  const sum = (part: DayTotal[]) => {
+    const total = part.reduce(
+      (a, d) => ({ count: a.count + d.count, minutes: a.minutes + d.minutes }),
+      { count: 0, minutes: 0 },
+    )
+    return { count: total.count, minutes: tenth(total.minutes) }
+  }
   const before = sum(days.slice(0, half))
   const recent = sum(days.slice(half))
   return {
     before,
     recent,
-    minutes: recent.minutes - before.minutes,
+    minutes: tenth(recent.minutes - before.minutes),
     count: recent.count - before.count,
   }
 }
