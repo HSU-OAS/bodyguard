@@ -55,6 +55,7 @@ BODYGUARD는 노트북 웹캠 하나로 스트레칭 동작을 코칭하는 웹 
 
 | 항목 | 상태 | 근거 |
 |---|---|---|
+| 자세 요약·자세 변화(FR-R-03 확장, 2026-12-02) | 구현함. 코칭 중 단계별 최대 도달(각도·%)·흔들림·교정 안내 시간을 기록에 저장(좌표 아님), 결과 카드·변화 보기·AI 설명에 표시. 실제 사람 측정 정확도는 미검증 | `docs/api.md` 자세 요약, `docs/final/llm-evaluation.md` 3-1 |
 | 로컬 LLM 코칭 설명(FR-21) | 구현함(결과 카드 AI 요약, AI 코치 화면). 합성 40개 검사 통과 98%, p95 1.5초. 운영 연결 통로는 미설정 | `docs/llm-plan.md`, `docs/final/llm-evaluation.md` |
 | 자세 알림, PDF 리포트, 변화 탐지(PyOD) | 첫 출시에서 제외(2026-10-11 결정). 원래 요구와 일부 코드는 보존 | `docs/release-plan.md` |
 | Google 로그인 | 화면에서 제거(PR #216). 서버 경로는 Google 설정이 없으면 꺼진 상태로 남음 | `backend/app/config.py` `google_configured` |
