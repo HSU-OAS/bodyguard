@@ -11,8 +11,12 @@ describe('createFormInsights', () => {
   it('summarises peak, held average, wobble and correction time per step without coordinates', () => {
     const i = createFormInsights()
     let at = 1000
+    const tick = () => {
+      at += 100
+      return at
+    }
     const add = (step: FormStep, k: number, v: number, good: boolean, cue: string | null = null) =>
-      i.add(k, step, (at += 100), {
+      i.add(k, step, tick(), {
         amount: deg(v),
         good,
         cue: cue ? bad(cue) : { kind: 'ok', main: '좋아요' },
@@ -23,7 +27,7 @@ describe('createFormInsights', () => {
     add(left, 0, 26, true)
     add(left, 0, 30, false, '어깨가 따라 올라갔어요')
     add(left, 0, 30, false, '어깨가 따라 올라갔어요')
-    i.add(0, left, (at += 100), 'lost')
+    i.add(0, left, tick(), 'lost')
     add(right, 1, 15, true)
     add(right, 1, 16, true)
     const s = i.summary()
