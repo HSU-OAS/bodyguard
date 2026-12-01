@@ -60,10 +60,12 @@ let now = 100
 let sequence = 0
 let fetcher: ReturnType<typeof vi.fn<(path: string, init?: RequestInit) => Promise<Response>>>
 const posted: string[] = []
+const explained: string[] = []
 beforeEach(() => {
   now = 100
   sequence = 0
   posted.length = 0
+  explained.length = 0
   Object.assign(fixture, {
     input: null,
     motion: null,
@@ -77,6 +79,17 @@ beforeEach(() => {
   vi.stubGlobal('requestAnimationFrame', () => 1)
   vi.stubGlobal('cancelAnimationFrame', () => {})
   fetcher = vi.fn((path: string, init?: RequestInit) => {
+    if (path.startsWith('/api/v1/explain/record/') && init?.method === 'POST') {
+      explained.push(path)
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({ text: '목 옆으로 기울이기를 끝까지 마쳤어요.', source: 'ai' }),
+          {
+            status: 200,
+          },
+        ),
+      )
+    }
     if (path === '/api/v1/records/stretch' && init?.method === 'POST') {
       posted.push(String(init.body))
       return Promise.resolve(
@@ -229,6 +242,10 @@ it('saves a completed run as a real record and links to it', async () => {
   )
   const link = screen.getByRole('link', { name: '저장한 기록 보기' })
   expect(link.getAttribute('href')).toBe(`/records/${body.id}`)
+  // FR-21: 저장한 뒤에만, 그 기록 ID로 설명을 요청한다.
+  expect(await screen.findByText('AI 요약')).toBeTruthy()
+  expect(screen.getByText('목 옆으로 기울이기를 끝까지 마쳤어요.')).toBeTruthy()
+  expect(explained).toEqual([`/api/v1/explain/record/${body.id}`])
 })
 
 it('keeps a finished, unsaved result when the tab is hidden and shown again', async () => {
