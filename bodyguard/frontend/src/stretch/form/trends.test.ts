@@ -61,3 +61,11 @@ it('averages each side per record, reports the left-right gap and top correction
     { text: '반대 방향이에요', ms: 500, records: 1 },
   ])
 })
+
+it('drops impossible saved peaks such as a 170° neck tilt', () => {
+  const t = formTrends([
+    { motionId: 'neck-side', endedAt: 'x', form: form([step('왼쪽', 170), step('오른쪽', 20)]) },
+    { motionId: 'neck-side', endedAt: 'y', form: form([step('왼쪽', 30)]) },
+  ])
+  expect(t.motions[0].sides.find((s) => s.side === '왼쪽')?.peakAvg).toBe(30)
+})

@@ -28,6 +28,15 @@ export type MotionTrend = {
 export type CueTrend = { text: string; ms: number; records: number }
 
 const round1 = (v: number) => Math.round(v * 10) / 10
+/** 몸으로 불가능한 최대값(기록 ID별). 예전에 저장된 튄 값(예: 목 170°)을 평균에 넣지 않는다 */
+export const PEAK_LIMIT: Readonly<Record<string, number>> = {
+  'neck-side': 70,
+  'lateral-trunk': 70,
+  'arm-overhead': 200,
+  'overhead-clasp': 200,
+  'shoulder-shrug': 400,
+  'cross-body-shoulder': 400,
+}
 /** "1세트 왼쪽" → "왼쪽", "2세트" → "전체" */
 export const sideOfLabel = (label: string) => label.replace(/^\d+세트\s*/, '').trim() || '전체'
 
@@ -44,6 +53,7 @@ export function formTrends(records: FormRecord[]): { motions: MotionTrend[]; cue
     for (const r of rs) {
       const best = new Map<string, FormSummary['steps'][number]>()
       for (const s of r.form.steps) {
+        if (s.peak > (PEAK_LIMIT[r.motionId] ?? Number.POSITIVE_INFINITY)) continue
         const side = sideOfLabel(s.label)
         const prev = best.get(side)
         if (!prev || s.peak > prev.peak) best.set(side, s)

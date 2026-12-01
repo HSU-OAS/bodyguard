@@ -34,8 +34,9 @@ describe('createFormInsights', () => {
     expect(s).not.toBeNull()
     expect(s?.version).toBe('form-summary-v1')
     expect(s?.steps).toEqual([
-      { label: '왼쪽', unit: '°', goal: 18, peak: 30, hold_avg: 24, wobble: 1.6, hold_ms: 300 },
-      { label: '오른쪽', unit: '°', goal: 18, peak: 16, hold_avg: 15.5, wobble: 0.5, hold_ms: 200 },
+      // 최대는 연속 3개 값의 최소 중 가장 큰 값(26), 값이 2개뿐인 오른쪽은 작은 값(15)
+      { label: '왼쪽', unit: '°', goal: 18, peak: 26, hold_avg: 24, wobble: 1.6, hold_ms: 300 },
+      { label: '오른쪽', unit: '°', goal: 18, peak: 15, hold_avg: 15.5, wobble: 0.5, hold_ms: 200 },
     ])
     expect(s?.cues).toEqual([{ text: '어깨가 따라 올라갔어요', ms: 200 }])
     expect(s?.lost_ratio).toBeCloseTo(1 / 9, 3)
@@ -50,7 +51,25 @@ describe('createFormInsights', () => {
     i.add(0, left, 5100, { amount: null, good: false, cue: null })
     const s = i.summary()
     expect(s?.steps[0].hold_ms).toBeLessThanOrEqual(200)
-    expect(s?.steps[0].peak).toBe(21)
+    expect(s?.steps[0].peak).toBe(20)
+  })
+
+  // 사용자 보고(2026-12-02): 목 기울기 최대가 170°로 저장됐다(인식이 한 프레임 튐).
+  it('ignores one-frame spikes and impossible values for the peak', () => {
+    const i = createFormInsights()
+    let at = 0
+    const add = (value: number) => {
+      at += 33
+      i.add(0, left, at, {
+        amount: { value, unit: '°', goal: 18, label: '머리 기울기', limit: 70 },
+        good: value >= 18 && value <= 45,
+        cue: null,
+      })
+    }
+    for (const v of [10, 20, 30, 31, 32, 170, 31, 30, 95, 96, 97, 30]) add(v)
+    const s = i.summary()
+    expect(s?.steps[0].peak).toBe(31)
+    expect(s?.steps[0].hold_avg).toBeLessThan(40)
   })
 
   it('returns null when nothing was measured and forgets everything on reset', () => {
