@@ -12,7 +12,9 @@ import { createVideoPoseSource } from '../pose/videoPoseSource'
 import { createWorkerPoseInference } from '../pose/workerInference'
 import type { Point } from '../posture/landmarks'
 import { createBaselineCollector } from '../stretch/form/baseline'
+import { createFormInsights } from '../stretch/form/insights'
 import { createSmoother, leanDeg, measure, riseOf } from '../stretch/form/measure'
+import { FORM_AMOUNT } from '../stretch/form/motions'
 import type {
   Baseline,
   FormMotion,
@@ -96,6 +98,7 @@ export function createFormObserver(motion: FormMotion) {
   const stepOf = (i: number) => motion.steps[Math.min(Math.max(0, i), motion.steps.length - 1)]
 
   let resumable = false
+  const insights = createFormInsights()
   function classify(m: Measure, step: FormStep, b: Baseline, r: FormResult): ObservationClass {
     // FR-S-02 (사용자 보고 2026-12-02): 이미 시작한 단계에서 인식이 잠깐 끊겨 엔진이 '처음 자세부터'로
     // 돌아갔다면, 맞는 자세로 돌아온 순간 다시 센다. 끊긴 동안의 시간은 세지 않는다(엔진이 lastTargetAt을 비움).
@@ -123,6 +126,7 @@ export function createFormObserver(motion: FormMotion) {
       const lost = (): Observation => {
         latest = null
         result = null
+        if (baseline) insights.add(stepIndex, step, frame.at, 'lost')
         return { ...base, classification: 'unobservable' }
       }
       if (personCount !== 1 || !frame.image) {
@@ -145,6 +149,12 @@ export function createFormObserver(motion: FormMotion) {
         return { ...base, classification: 'unobservable' }
       }
       result = motion.evaluate(m, step, baseline)
+      // FR-R-03 자세 요약: 각도·비율 하나와 교정 안내만 모은다(좌표 아님).
+      insights.add(stepIndex, step, frame.at, {
+        amount: FORM_AMOUNT[motion.id](m, step, baseline),
+        good: result.good,
+        cue: result.coach,
+      })
       return { ...base, classification: classify(m, step, baseline, result) }
     },
     view(): FormView {
@@ -157,6 +167,8 @@ export function createFormObserver(motion: FormMotion) {
       }
     },
     current: () => ({ m: latest, b: baseline, result }),
+    /** 이번 스트레칭의 자세 요약. 측정한 것이 없으면 null */
+    insights: () => insights.summary(),
     recalibrate() {
       baseline = null
       result = null
@@ -363,5 +375,7 @@ export function createFormPlayback(
       closed = true
       await bridge.close()
     },
+    /** FR-R-03: 이번 스트레칭의 자세 요약(닫은 뒤에도 읽을 수 있다) */
+    insights: () => observer.insights(),
   })
 }

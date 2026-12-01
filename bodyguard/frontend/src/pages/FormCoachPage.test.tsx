@@ -37,6 +37,22 @@ vi.mock('../coach/formPlayback', () => ({
       synchronize: () => true,
       align: () => true,
       close: () => {},
+      insights: () => ({
+        version: 'form-summary-v1',
+        steps: [
+          {
+            label: '왼쪽',
+            unit: '°',
+            goal: 18,
+            peak: 24,
+            hold_avg: 22,
+            wobble: 1.5,
+            hold_ms: 5000,
+          },
+        ],
+        cues: [{ text: '어깨가 따라 올라갔어요', ms: 3000 }],
+        lost_ratio: 0,
+      }),
     }
   },
   demoAmount: () => 0,
@@ -79,6 +95,10 @@ beforeEach(() => {
   vi.stubGlobal('requestAnimationFrame', () => 1)
   vi.stubGlobal('cancelAnimationFrame', () => {})
   fetcher = vi.fn((path: string, init?: RequestInit) => {
+    if (/^\/api\/v1\/records\/stretch\/[0-9a-f-]+\/form$/.test(path) && init?.method === 'POST') {
+      explained.push(path)
+      return Promise.resolve(new Response(String(init.body), { status: 200 }))
+    }
     if (path.startsWith('/api/v1/explain/record/') && init?.method === 'POST') {
       explained.push(path)
       return Promise.resolve(
@@ -245,7 +265,15 @@ it('saves a completed run as a real record and links to it', async () => {
   // FR-21: 저장한 뒤에만, 그 기록 ID로 설명을 요청한다.
   expect(await screen.findByText('AI 요약')).toBeTruthy()
   expect(screen.getByText('목 옆으로 기울이기를 끝까지 마쳤어요.')).toBeTruthy()
-  expect(explained).toEqual([`/api/v1/explain/record/${body.id}`])
+  // FR-R-03: 자세 요약을 먼저 붙이고 설명을 요청한다. 좌표는 보내지 않는다.
+  expect(explained).toEqual([
+    `/api/v1/records/stretch/${body.id}/form`,
+    `/api/v1/explain/record/${body.id}`,
+  ])
+  expect(screen.getByText('자세 요약')).toBeTruthy()
+  expect(screen.getByText(/최대 24°/)).toBeTruthy()
+  const formBody = fetcher.mock.calls.find(([p]) => String(p).endsWith('/form'))?.[1]?.body
+  expect(String(formBody)).not.toMatch(/"x"|"y"|landmark/)
 })
 
 it('keeps a finished, unsaved result when the tab is hidden and shown again', async () => {

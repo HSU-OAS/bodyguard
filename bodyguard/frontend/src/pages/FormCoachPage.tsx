@@ -4,6 +4,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { explainRecord } from '../api/explain'
+import { saveFormSummary } from '../api/formSummaries'
 import { useAuth } from '../auth'
 import { createMannequinStage } from '../avatar/mannequinStage'
 import {
@@ -16,6 +17,7 @@ import type { ResourceContext } from '../coaching/resources'
 import type { SessionSnapshot } from '../coaching/session'
 import { useRecordedPlayback } from '../coaching/useRecordedPlayback'
 import { AiSummary } from '../components/AiSummary'
+import { FormInsightList } from '../components/FormInsightList'
 import { FORM_THRESHOLDS } from '../posture/thresholds'
 import { FORM_MOTIONS, FORM_RECORD_IDS, isFormMotionId } from '../stretch/form/motions'
 import { clampSets, withSets } from '../stretch/form/sets'
@@ -591,6 +593,7 @@ function FormCoachRun({ motionId, sets }: { motionId: FormMotionId; sets: number
                 </li>
               ))}
             </ul>
+            <FormInsightList summary={recordRun.current?.playback.insights() ?? null} />
             {recordRun.current ? (
               <div className="fc-save">
                 <p role={recordState?.status === 'failed' ? 'alert' : 'status'}>
@@ -616,15 +619,19 @@ function FormCoachRun({ motionId, sets }: { motionId: FormMotionId; sets: number
                     {/* FR-21: 저장된 기록만 설명한다. LLM이 없으면 서버의 기본 요약. */}
                     <AiSummary
                       reloadKey={recordRun.current.id}
-                      load={(signal) => {
+                      load={async (signal) => {
                         const run = recordRun.current
-                        if (run?.auth.status !== 'ready')
-                          return Promise.reject(new Error('no record'))
-                        return explainRecord(run.id, signal, {
+                        if (run?.auth.status !== 'ready') throw new Error('no record')
+                        const binding = {
                           authority: run.auth,
                           readAuthority: () =>
                             account.current.status === 'ready' ? account.current : null,
-                        })
+                        }
+                        // FR-R-03: 자세 요약을 먼저 붙여 두면 설명에도 쓰인다. 실패해도 설명은 계속.
+                        const form = run.playback.insights()
+                        if (form)
+                          await saveFormSummary(run.id, form, signal, binding).catch(() => {})
+                        return explainRecord(run.id, signal, binding)
                       }}
                     />
                   </>

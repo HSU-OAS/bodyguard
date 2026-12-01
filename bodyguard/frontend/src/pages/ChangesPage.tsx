@@ -2,9 +2,12 @@
 // 기존 기록 목록 API의 하루 합계(total_count·total_observed_ms)만 쓴다. 진단·효과 판단은 하지 않는다.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { listFormSummaries } from '../api/formSummaries'
 import type { RecordBinding } from '../api/recordBinding'
 import { dateRange, listRecords, localDay } from '../api/records'
 import { useAuth } from '../auth'
+import { motionLabel } from '../catalog/motionLabels'
+import { formTrends } from '../stretch/form/trends'
 import './ChangesPage.css'
 
 export const CHANGE_DAYS = 14
@@ -23,17 +26,21 @@ export function recentDays(now: Date, n = CHANGE_DAYS): string[] {
 /** 앞 7일과 뒤 7일의 합을 비교한다 */
 export function compareWeeks(days: DayTotal[]) {
   const half = Math.floor(days.length / 2)
-  const sum = (part: DayTotal[]) =>
-    part.reduce((a, d) => ({ count: a.count + d.count, minutes: a.minutes + d.minutes }), {
-      count: 0,
-      minutes: 0,
-    })
+  // 소수 더하기 오차("4.8999999999999995분")가 화면에 나오지 않게 0.1분 단위로 맞춘다.
+  const tenth = (v: number) => Math.round(v * 10) / 10
+  const sum = (part: DayTotal[]) => {
+    const total = part.reduce(
+      (a, d) => ({ count: a.count + d.count, minutes: a.minutes + d.minutes }),
+      { count: 0, minutes: 0 },
+    )
+    return { count: total.count, minutes: tenth(total.minutes) }
+  }
   const before = sum(days.slice(0, half))
   const recent = sum(days.slice(half))
   return {
     before,
     recent,
-    minutes: recent.minutes - before.minutes,
+    minutes: tenth(recent.minutes - before.minutes),
     count: recent.count - before.count,
   }
 }
@@ -57,6 +64,24 @@ export function ChangesPage() {
   const [days, setDays] = useState<DayTotal[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const [trends, setTrends] = useState<ReturnType<typeof formTrends> | null>(null)
+
+  useEffect(() => {
+    if (!binding) return
+    const controller = new AbortController()
+    const since = new Date()
+    since.setDate(since.getDate() - CHANGE_DAYS)
+    // FR-R-03 자세 변화: 실패해도 날짜별 시간 그래프는 그대로 보여 준다.
+    listFormSummaries(since, controller.signal, binding).then(
+      (records) => {
+        if (!controller.signal.aborted) setTrends(formTrends(records))
+      },
+      () => {
+        if (!controller.signal.aborted) setTrends(null)
+      },
+    )
+    return () => controller.abort()
+  }, [binding])
 
   useEffect(() => {
     if (!binding) return
@@ -163,6 +188,58 @@ export function ChangesPage() {
             </ol>
           )}
         </>
+      )}
+      {trends && (
+        <section className="changes-form" aria-labelledby="changes-form-title">
+          <h2 id="changes-form-title">
+            자세 변화 <small>최근 {CHANGE_DAYS}일 · 검증 중인 측정값</small>
+          </h2>
+          {trends.motions.length === 0 ? (
+            <p className="muted">
+              아직 자세 요약이 저장된 기록이 없어요. 스트레칭을 마치고 기록을 저장하면 여기에
+              쌓여요.
+            </p>
+          ) : (
+            <div className="changes-form-grid">
+              {trends.motions.map((t) => (
+                <div className="changes-card" key={t.motionId}>
+                  <span>
+                    {motionLabel(t.motionId)} · {t.records}회
+                  </span>
+                  <ul>
+                    {t.sides.map((side) => (
+                      <li key={side.side}>
+                        {side.side} 평균 최대{' '}
+                        <b>
+                          {Math.round(side.peakAvg)}
+                          {side.unit}
+                        </b>{' '}
+                        <small>
+                          (목표 {Math.round(side.goal)}
+                          {side.unit} 이상 도달 {Math.round(side.reachedShare * 100)}%)
+                        </small>
+                      </li>
+                    ))}
+                  </ul>
+                  {t.gap !== null && t.gap >= 1 && (
+                    <small>
+                      좌우 차이 {Math.round(t.gap)}
+                      {t.sides[0].unit}
+                    </small>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+          {trends.cues.length > 0 && (
+            <p className="muted">
+              자주 나온 안내:{' '}
+              {trends.cues
+                .map((c) => `"${c.text}" ${Math.max(1, Math.round(c.ms / 1000))}초`)
+                .join(', ')}
+            </p>
+          )}
+        </section>
       )}
       <p className="changes-links">
         <Link to="/records">스트레칭 기록 자세히 보기</Link>
