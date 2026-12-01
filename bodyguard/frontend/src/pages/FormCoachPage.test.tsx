@@ -245,7 +245,7 @@ it('saves a completed run as a real record and links to it', async () => {
   const body = JSON.parse(posted[0])
   expect(body).toMatchObject({
     motion_id: 'neck-side',
-    protocol_version: 'form-candidate-v1',
+    protocol_version: 'form-candidate-v2',
     outcome: 'completed',
   })
   expect(Object.keys(body).sort()).toEqual(
@@ -274,6 +274,19 @@ it('saves a completed run as a real record and links to it', async () => {
   expect(screen.getByText(/최대 24°/)).toBeTruthy()
   const formBody = fetcher.mock.calls.find(([p]) => String(p).endsWith('/form'))?.[1]?.body
   expect(String(formBody)).not.toMatch(/"x"|"y"|landmark/)
+})
+
+// 사용자 요청(2026-12-02): 결과 카드를 닫아 무대를 보고, 다시 열 수 있다.
+it('closes the result card and reopens it from the dock', async () => {
+  await open('/coach/neck')
+  await start()
+  await doStep('left')
+  await doStep('right')
+  await screen.findByRole('heading', { name: '스트레칭을 마쳤어요' })
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: '결과 닫기' })))
+  expect(screen.queryByRole('heading', { name: '스트레칭을 마쳤어요' })).toBeNull()
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: '결과 다시 보기' })))
+  expect(screen.getByRole('heading', { name: '스트레칭을 마쳤어요' })).toBeTruthy()
 })
 
 it('keeps a finished, unsaved result when the tab is hidden and shown again', async () => {

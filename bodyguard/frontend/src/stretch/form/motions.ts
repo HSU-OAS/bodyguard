@@ -600,6 +600,7 @@ export const FORM_AMOUNT: Record<
     unit: '°',
     goal: T.neck.minDeg,
     label: '머리 기울기',
+    limit: 70,
   }),
   shrug: (m, _step, b) => {
     const r = riseOf(m, b)
@@ -608,12 +609,19 @@ export const FORM_AMOUNT: Record<
       unit: '%',
       goal: 100,
       label: '어깨 올린 정도',
+      limit: 400,
     }
   },
   overhead: (m, step) => {
     const a = m.arms[sideOf(step)]
     return a
-      ? { value: 180 - a.upDeg, unit: '°', goal: 180 - T.overhead.upDeg, label: '팔 올린 각도' }
+      ? {
+          value: 180 - a.upDeg,
+          unit: '°',
+          goal: 180 - T.overhead.upDeg,
+          label: '팔 올린 각도',
+          limit: 200,
+        }
       : null
   },
   side: (m, step, b) => ({
@@ -621,6 +629,7 @@ export const FORM_AMOUNT: Record<
     unit: '°',
     goal: T.side.minDeg,
     label: '옆으로 기울기',
+    limit: 70,
   }),
   cross: (m, step) =>
     m.arms[sideOf(step)]
@@ -629,6 +638,7 @@ export const FORM_AMOUNT: Record<
           unit: '%',
           goal: 100,
           label: '가슴 앞으로 당긴 정도',
+          limit: 400,
         }
       : null,
   clasp: (m) =>
@@ -638,6 +648,7 @@ export const FORM_AMOUNT: Record<
           unit: '°',
           goal: 180 - T.clasp.upDeg,
           label: '팔 올린 각도',
+          limit: 200,
         }
       : null,
 }
