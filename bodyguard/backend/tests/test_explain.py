@@ -118,6 +118,12 @@ def test_ai_summary_passes_checks_and_sends_only_facts(harness: Harness) -> None
     # ADR-0013: 이메일·계정·기록 ID는 LLM으로 가지 않는다.
     assert "private.person" not in raw and record not in raw
     assert "목 옆으로 기울이기" in raw
+    # 2026-12-01 로컬 시험: 영어 키의 "전체 기록 수"를 "6가지 동작"으로 잘못 읽었다.
+    # 한국어 이름표만 보내고, 같은 동작 횟수 말고 다른 횟수는 보내지 않는다.
+    facts = json.loads(sent["messages"][1]["content"])  # type: ignore[index]
+    assert facts["동작"] == "목 옆으로 기울이기"
+    assert facts["이 기간에 같은 동작을 한 횟수(이번 포함)"] == 1
+    assert all(not key.isascii() for key in facts)
 
 
 @pytest.mark.parametrize(
@@ -125,6 +131,7 @@ def test_ai_summary_passes_checks_and_sends_only_facts(harness: Harness) -> None
     [
         "목 옆으로 기울이기를 5번 했어요.",  # 입력에 없는 숫자
         "목 옆으로 기울이기를 세 번 했어요.",  # 입력에 없는 한글 수
+        "목 옆으로 기울이기를 20번 했어요.",  # 20은 '초'로만 들어왔다
         "목 통증이 줄어들 거예요.",  # 금지어
         "팔 위로 뻗기도 잘했어요.",  # 하지 않은 동작
         "**잘했어요** 목 옆으로 기울이기",  # 마크다운
@@ -188,6 +195,12 @@ def test_recent_summary_counts_last_14_days(harness: Harness) -> None:
     llm.reply = "최근 14일 중 3일 스트레칭했어요. 목 옆으로 기울이기를 2번 했어요."
     ai = explain(h, client(h, llm), "/api/v1/explain/recent").json()
     assert ai == {"text": llm.reply, "source": "ai"}
+    # 실제로 본 오류: 스트레칭한 날 수(3일)를 횟수로 씀
+    llm.reply = "최근 14일 동안 스트레칭을 3일 하셨고, 이번 주에 두 번 했어요."
+    ok = explain(h, client(h, llm), "/api/v1/explain/recent").json()
+    assert ok["source"] == "ai"
+    llm.reply = "최근 14일 동안 스트레칭을 1일 하셨어요. 모두 3번 했어요."
+    assert explain(h, client(h, llm), "/api/v1/explain/recent").json()["source"] == "basic"
 
 
 def test_quota_stops_calling_llm(harness: Harness) -> None:
