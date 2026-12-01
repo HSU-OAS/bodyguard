@@ -151,9 +151,13 @@ it('links records from the menu and marks unbuilt features as coming soon', asyn
       .getByRole('link', { name: /변화 보기/ })
       .getAttribute('href'),
   ).toBe('/changes')
-  const coach = within(menu).getByText('AI 코치').closest('li')
-  expect(coach?.textContent).toContain('준비 중')
-  expect(coach?.querySelector('a')).toBeNull()
+  // FR-21: AI 코치는 최근 기록 설명 화면으로 간다.
+  expect(
+    within(menu)
+      .getByRole('link', { name: /AI 코치/ })
+      .getAttribute('href'),
+  ).toBe('/coach-notes')
+  expect(within(menu).queryByText('준비 중')).toBeNull()
 })
 
 it('greets with the nickname and shows the last seven days from real records', async () => {

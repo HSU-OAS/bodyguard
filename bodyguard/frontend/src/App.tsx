@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './auth'
 import { personalDestination } from './authDestination'
 import { AccountPage } from './pages/AccountPage'
 import { ChangesPage } from './pages/ChangesPage'
+import { CoachNotesPage } from './pages/CoachNotesPage'
 import { DataPage, HelpPage } from './pages/DataHelpPage'
 import { ExplorePage } from './pages/ExplorePage'
 import { MemberPage } from './pages/MemberPage'
@@ -403,6 +404,14 @@ function Shell() {
             element={
               <SessionGate>
                 <ChangesPage />
+              </SessionGate>
+            }
+          />
+          <Route
+            path="/coach-notes"
+            element={
+              <SessionGate>
+                <CoachNotesPage />
               </SessionGate>
             }
           />

@@ -331,14 +331,16 @@ export function StageHomePage() {
               </div>
             </Link>
           </li>
-          <li className="soon ai">
-            <span className="ic">
-              <Icon d="M12 3v3M4 9h16v11H4zM9 14.5h.01M15 14.5h.01" />
-            </span>
-            <div>
-              AI 코치<small>내 기록을 보고 조언</small>
-            </div>
-            <em>준비 중</em>
+          {/* FR-21: 최근 14일 기록 설명 (로컬 LLM, 없으면 기본 요약) */}
+          <li className="ai">
+            <Link to="/coach-notes">
+              <span className="ic">
+                <Icon d="M12 3v3M4 9h16v11H4zM9 14.5h.01M15 14.5h.01" />
+              </span>
+              <div>
+                AI 코치<small>최근 기록을 쉬운 말로 정리</small>
+              </div>
+            </Link>
           </li>
           {/* 사용자 요청(2026-11-29): 자세 기록 대신 이미 있는 계정·도움말 화면을 메뉴에 둔다 */}
           <li>

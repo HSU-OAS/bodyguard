@@ -7,6 +7,7 @@ const pages = new Set([
   '/explore',
   '/records',
   '/changes',
+  '/coach-notes',
   '/posture-records',
   '/account',
   '/account/notifications',
