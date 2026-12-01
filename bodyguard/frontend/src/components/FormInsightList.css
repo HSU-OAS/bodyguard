@@ -1,0 +1,42 @@
+.form-insights {
+  width: 100%;
+  margin: 12px 0;
+  text-align: left;
+}
+.form-insights h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.form-insights h3 small,
+.form-insights li small,
+.form-insights li em {
+  color: var(--muted);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+}
+.form-insights ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.form-insights li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.form-insights li > span {
+  min-width: 88px;
+  color: var(--muted);
+}
+.form-insights-cues {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}

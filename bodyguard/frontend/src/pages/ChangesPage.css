@@ -86,3 +86,32 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* FR-R-03 자세 변화 */
+.changes-form {
+  margin-top: 32px;
+}
+.changes-form h2 {
+  font-size: 20px;
+  margin: 0 0 12px;
+}
+.changes-form h2 small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.changes-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.changes-form ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.changes-form li b {
+  font-size: 18px;
+}
