@@ -290,6 +290,7 @@ def test_record_explanation_uses_posture_summary(harness: Harness) -> None:
     attach(h, record)
     basic = explain(h, client(h, None), f"/api/v1/explain/record/{record}").json()
     assert "왼쪽 최대 24°" in basic["text"] and "오른쪽 최대 16°" in basic["text"]
+    assert "16°예요" in basic["text"]  # '°'는 '도'로 읽어 받침이 없다
     assert "어깨가 따라 올라갔어요" in basic["text"]
     llm = FakeLlm()
     llm.reply = (
