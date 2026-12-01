@@ -842,7 +842,7 @@ def run_isolated_proof(*, _interrupt_before_restore: bool = False) -> dict[str, 
             )
             result["proof_completed"] = all(
                 (
-                    result["revision"] == "0009_optional_profile",
+                    result["revision"] == "0010_stretch_form_summaries",
                     result["restored_counts"] == result["source_counts"],
                     result["record_contents_match"],
                     result["notification_preferences_restored"],

@@ -15,6 +15,7 @@ from sqlalchemy import (
     Table,
     Text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 
 metadata = MetaData()
 minute_summaries = Table(
@@ -205,6 +206,22 @@ Index(
     stretch_records.c.user_id,
     stretch_records.c.ended_at,
     stretch_records.c.id,
+)
+# FR-R-03: 기록 하나의 자세 요약(각도·비율·교정 안내 시간). 좌표·영상은 없다.
+stretch_form_summaries = Table(
+    "stretch_form_summaries",
+    metadata,
+    Column("user_id", String(36), primary_key=True),
+    Column("record_id", String(36), primary_key=True),
+    Column("data", JSONB, nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    ForeignKeyConstraint(
+        ["user_id", "record_id"],
+        ["stretch_records.user_id", "stretch_records.id"],
+        ondelete="CASCADE",
+        name="form_summary_record",
+    ),
+    CheckConstraint("octet_length(data::text) <= 8192", name="form_summary_size"),
 )
 users = Table(
     "users",
