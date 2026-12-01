@@ -204,8 +204,8 @@ test('N-W01 실제 가입→내 계정→설정 저장→새로고침·키보드
   await expect(page.getByRole('heading', { name: '이메일을 확인해 주세요' })).toBeVisible()
   await page.getByLabel('인증 코드', { exact: true }).fill(await code(email))
   await page.getByRole('button', { name: '인증하고 시작하기' }).click()
-  await page.getByRole('link', { name: '내 계정', exact: true }).click()
-  await page.getByRole('link', { name: '알림 설정 관리' }).click()
+  // 내 계정 화면에서 알림 칸을 뺐으므로(2026-12-01) 주소로 직접 연다.
+  await page.goto('/account/notifications')
   await expect(page.getByRole('button', { name: '설정 저장', exact: true })).toBeEnabled()
   await expect(page.getByRole('heading', { level: 1, name: '알림 설정' })).toBeFocused()
   await expect(page).toHaveTitle('알림 설정 · BODYGUARD')

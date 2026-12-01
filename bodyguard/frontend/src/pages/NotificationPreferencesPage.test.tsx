@@ -44,12 +44,14 @@ afterEach(() => {
   history.replaceState(null, '', '/')
 })
 
-it('W01 account entry links to the protected settings page', async () => {
+// 사용자 요청(2026-12-01): 실제 알림을 보내지 않으므로 내 계정에서 진입 링크를 뺐다. 주소로는 열린다.
+it('W01 account page no longer links to the settings page, which still opens by address', async () => {
   network(async () => json(defaults))
   open('/account')
-  const entry = await screen.findByRole('link', { name: '알림 설정 관리' })
-  expect(entry.getAttribute('href')).toBe('/account/notifications')
-  fireEvent.click(entry)
+  await screen.findByRole('heading', { name: '내 계정' })
+  expect(screen.queryByRole('link', { name: '알림 설정 관리' })).toBeNull()
+  cleanup()
+  open()
   await loaded()
   expect(document.title).toBe('알림 설정 · BODYGUARD')
   expect(screen.getByRole('heading', { level: 1, name: '알림 설정' })).toBe(document.activeElement)
