@@ -262,6 +262,22 @@ export function createFormPlayback(
       context.signal.throwIfAborted()
       const stage: MannequinStage = createMannequinStage(stageCanvas, { mode: 'pair' })
       const paint = cameraCanvas.getContext('2d')
+      // 사용자 보고(2026-12-02) "캠이 렉 걸린다": 영상을 3D와 같은 루프에서 캔버스에 다시 그리면
+      // 3D가 느릴 때 카메라도 끊긴다. 영상은 브라우저가 직접 재생하고, 캔버스에는 안내선만 그린다.
+      const shown = video
+      if (shown && cameraCanvas.parentElement) {
+        Object.assign(shown.style, {
+          position: 'absolute',
+          inset: '0',
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          transform: 'scaleX(-1)',
+          pointerEvents: 'none',
+        })
+        shown.setAttribute('aria-hidden', 'true')
+        cameraCanvas.parentElement.insertBefore(shown, cameraCanvas)
+      }
       observer.restartTracking()
       let demoFrom = performance.now()
       let shownStep = -1
@@ -339,11 +355,8 @@ export function createFormPlayback(
     if (!source?.videoWidth || !source.videoHeight) return
     if (canvas.width !== source.videoWidth) canvas.width = source.videoWidth
     if (canvas.height !== source.videoHeight) canvas.height = source.videoHeight
-    paint.save()
-    paint.translate(canvas.width, 0)
-    paint.scale(-1, 1)
-    paint.drawImage(source, 0, 0, canvas.width, canvas.height)
-    paint.restore()
+    // 영상은 아래 <video>가 보여 준다(거울). 여기서는 지난 안내선만 지운다.
+    paint.clearRect(0, 0, canvas.width, canvas.height)
     const { m, b, result } = observer.current()
     if (!m || !b || !result || view.phase === 'calibrate') return
     drawOverlay(paint, {
