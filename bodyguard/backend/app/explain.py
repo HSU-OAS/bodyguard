@@ -77,7 +77,9 @@ SYSTEM = (
     "판정하거나 평가하지 않고, 사용자가 준 JSON에 있는 사실만 "
     "2~3문장의 쉬운 한국어로 설명한다. 규칙: (1) JSON에 없는 숫자를 쓰지 않는다. "
     "(2) 동작 이름은 JSON에 나온 것만 그대로 쓴다. (3) 진단·질환·치료·통증·효과를 말하지 않는다. "
-    "(4) '~해요' 존댓말로 쓴다. (5) 마크다운·이모지·목록을 쓰지 않는다."
+    "(4) '~해요' 존댓말로 쓴다. (5) 마크다운·이모지·목록을 쓰지 않는다. "
+    "(6) '스트레칭한 날 수'는 반드시 '~일'로, 횟수는 '~번'으로, 시간은 받은 그대로 쓴다. "
+    "날 수와 횟수를 섞지 않는다."
 )
 
 
@@ -104,54 +106,104 @@ def _day(at: datetime) -> str:
     return at.astimezone(KST).date().isoformat()
 
 
+# LLM에 보내는 사실은 한국어 이름표로 쓴다. 영어 키("all_motions_in_period")를
+# "6가지 동작"으로 잘못 읽은 사례가 있었다(2026-12-01 로컬 시험). 헷갈리는 항목은 넣지 않는다.
+MOTION = "동작"
+RESULT = "결과"
+HELD = "자세를 맞춰 유지한 시간"
+PERIOD = "기간"
+SAME = "이 기간에 같은 동작을 한 횟수(이번 포함)"
+DAYS = "스트레칭한 날 수"
+COUNT = "모두 한 횟수"
+TOTAL = "자세를 맞춰 유지한 시간 합계"
+THIS_WEEK = "이번 주(최근 7일) 횟수"
+LAST_WEEK = "그 전 주(8~14일 전) 횟수"
+BY_MOTION = "동작별 횟수"
+KINDS = "한 동작 종류 수"
+
+
 def record_facts(row: Facts, recent: list[Facts]) -> Facts:
-    title = MOTIONS.get(row["motion_id"], "스트레칭")
     return {
-        "purpose": "record-summary",
-        "motion": title,
-        "result": OUTCOME[row["outcome"]],
-        "held_time": _duration(row["observed_ms"]),
-        "period_days": 7,
-        "same_motion_in_period": sum(1 for r in recent if r["motion_id"] == row["motion_id"]),
-        "all_motions_in_period": len(recent),
+        "설명할 것": "스트레칭 기록 하나",
+        MOTION: MOTIONS.get(row["motion_id"], "스트레칭"),
+        RESULT: OUTCOME[row["outcome"]],
+        HELD: _duration(row["observed_ms"]),
+        PERIOD: "최근 7일",
+        SAME: sum(1 for r in recent if r["motion_id"] == row["motion_id"]),
     }
 
 
 def record_basic(f: Facts) -> str:
-    text = f"{_josa(f['motion'], ('을', '를'))} {f['result']}."
-    if f["result"] != OUTCOME["skipped"]:
-        text += f" 자세를 맞춰 유지한 시간은 {f['held_time']}이에요."
-    text += f" 최근 7일 동안 이 동작을 {f['same_motion_in_period']}번 했어요."
+    text = f"{_josa(f[MOTION], ('을', '를'))} {f[RESULT]}."
+    if f[RESULT] != OUTCOME["skipped"]:
+        text += f" 자세를 맞춰 유지한 시간은 {_josa(f[HELD], ('이에요', '예요'))}."
+    text += f" 최근 7일 동안 이 동작을 {f[SAME]}번 했어요."
     return text
 
 
 def recent_facts(rows: list[Facts], now: datetime) -> Facts:
     week_ago = now - timedelta(days=7)
-    this_week = [r for r in rows if r["ended_at"] >= week_ago]
-    before = [r for r in rows if r["ended_at"] < week_ago]
     by_motion = Counter(MOTIONS.get(r["motion_id"], "스트레칭") for r in rows)
     return {
-        "purpose": "recent-14-days",
-        "days": 14,
-        "days_with_stretching": len({_day(r["ended_at"]) for r in rows}),
-        "total_count": len(rows),
-        "total_time": _duration(sum(r["observed_ms"] for r in rows)),
-        "this_week_count": len(this_week),
-        "previous_week_count": len(before),
-        "by_motion": [{"motion": m, "count": n} for m, n in by_motion.most_common()],
+        "설명할 것": "최근 14일 스트레칭 기록",
+        PERIOD: "최근 14일 (이번 주 = 최근 7일, 그 전 주 = 8~14일 전)",
+        DAYS: len({_day(r["ended_at"]) for r in rows}),
+        COUNT: len(rows),
+        TOTAL: _duration(sum(r["observed_ms"] for r in rows)),
+        THIS_WEEK: sum(1 for r in rows if r["ended_at"] >= week_ago),
+        LAST_WEEK: sum(1 for r in rows if r["ended_at"] < week_ago),
+        KINDS: len(by_motion),
+        BY_MOTION: [{MOTION: m, "횟수": n} for m, n in by_motion.most_common()],
     }
 
 
 def recent_basic(f: Facts) -> str:
-    if not f["total_count"]:
+    if not f[COUNT]:
         return (
             "최근 14일 동안 저장한 스트레칭 기록이 없어요. 홈에서 동작 하나를 골라 시작해 보세요."
         )
     return (
-        f"최근 14일 중 {f['days_with_stretching']}일 스트레칭했어요. "
-        f"모두 {f['total_count']}번, 자세를 유지한 시간은 {f['total_time']}이에요. "
-        f"그 전 주 {f['previous_week_count']}번, 이번 주 {f['this_week_count']}번이에요."
+        f"최근 14일 중 {f[DAYS]}일 스트레칭했어요. "
+        f"모두 {f[COUNT]}번, 자세를 맞춰 유지한 시간은 {_josa(f[TOTAL], ('이에요', '예요'))}. "
+        f"그 전 주 {f[LAST_WEEK]}번, 이번 주 {f[THIS_WEEK]}번이에요."
     )
+
+
+UNIT = {"번": "번", "회": "번", "일": "일", "초": "초", "분": "분", "세트": "세트", "가지": "가지"}
+NUMERAL = "|".join(sorted(NATIVE, key=len, reverse=True))
+PAIR = re.compile(rf"(\d+|(?<![가-힣])(?:{NUMERAL}))\s?(번|회|일|초|분|세트|가지)")
+COUNT_KEYS = {SAME, COUNT, THIS_WEEK, LAST_WEEK, "횟수"}
+
+
+def _pairs_in(text: str) -> set[tuple[int, str]]:
+    return {
+        (int(n) if n.isdigit() else NATIVE[n], UNIT[unit])
+        for n, unit in PAIR.findall(text)
+        if n.isdigit() or n in NATIVE
+    }
+
+
+def _fact_pairs(value: object, key: str = "") -> set[tuple[int, str]]:
+    """사실에 들어 있는 (숫자, 단위).
+
+    2026-12-01 로컬 시험에서 '스트레칭한 날 5일'을 '다섯 번'으로 쓴 사례가 있어 단위까지 본다.
+    """
+    if isinstance(value, dict):
+        return set().union(set(), *(_fact_pairs(v, k) for k, v in value.items()))
+    if isinstance(value, list):
+        return set().union(set(), *(_fact_pairs(v, key) for v in value))
+    if isinstance(value, bool):
+        return set()
+    if isinstance(value, int):
+        unit = (
+            "일" if key == DAYS else "가지" if key == KINDS else "번" if key in COUNT_KEYS else ""
+        )
+        return {(value, unit)}
+    pairs = _pairs_in(str(value))
+    # "8~14일" 같은 범위의 앞 숫자도 같은 단위로 본다.
+    for first in re.findall(r"(\d+)~\d+일", str(value)):
+        pairs.add((int(first), "일"))
+    return pairs
 
 
 def _numbers(text: str) -> set[int]:
@@ -196,6 +248,8 @@ def acceptable(text: str, facts: Facts) -> str | None:
     allowed = _values(facts)
     if not _numbers(text) <= allowed:
         return "number"
+    if not _pairs_in(text) <= _fact_pairs(facts):
+        return "unit"
     return None
 
 
@@ -226,6 +280,8 @@ def register_explain(
                 "required": ["text"],
             },
             "options": {"temperature": 0.2, "num_predict": 300},
+            # 모델을 내리면 다시 올리는 데 10초 넘게 걸려 제한 시간을 넘긴다.
+            "keep_alive": -1,
             "messages": [
                 {"role": "system", "content": SYSTEM},
                 {"role": "user", "content": json.dumps(facts, ensure_ascii=False)},
@@ -334,6 +390,6 @@ def register_explain(
             )
             allowed = allow(connection, user_id, now)
         facts = recent_facts([dict(r) for r in rows], now)
-        if not facts["total_count"]:
+        if not facts[COUNT]:
             return ExplainOut(text=recent_basic(facts), source="basic")
         return answer(facts, recent_basic(facts), "recent", allowed)
