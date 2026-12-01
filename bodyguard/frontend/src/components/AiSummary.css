@@ -1,0 +1,33 @@
+.ai-summary {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--control-line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  text-align: left;
+}
+.ai-summary p {
+  margin: 0;
+  line-height: 1.6;
+}
+.ai-summary small {
+  color: var(--muted, #9aa6bd);
+  font-size: 12px;
+}
+.ai-summary-wait {
+  color: var(--muted, #9aa6bd);
+}
+.ai-summary-tag {
+  justify-self: start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  border: 1px solid currentColor;
+}
+.ai-summary-tag.basic {
+  color: var(--muted, #9aa6bd);
+}

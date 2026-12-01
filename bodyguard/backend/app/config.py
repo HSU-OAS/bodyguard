@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     smtp_password: SecretStr | None = None
     google_client_id: str | None = None
     google_client_secret: SecretStr | None = None
+    # FR-21/IF-06: 팀이 띄운 LLM(Ollama 호환). 없으면 설명은 기본 문구로만 나간다.
+    llm_url: str | None = None
+    llm_token: SecretStr | None = None
+    llm_model: str | None = None
 
     @model_validator(mode="after")
     def safe_configuration(self) -> Settings:
@@ -49,6 +53,23 @@ class Settings(BaseSettings):
             or not all(char.isalnum() or char in ".-_" for char in self.google_client_id)
         ):
             raise ValueError("Invalid Google client ID")
+        if self.llm_url is not None or self.llm_model is not None:
+            llm = urlsplit(self.llm_url or "")
+            if (
+                not self.llm_model
+                or len(self.llm_model) > 100
+                or not all(ch.isalnum() or ch in ".:-_/" for ch in self.llm_model)
+                or llm.scheme not in {"http", "https"}
+                or not llm.hostname
+                or llm.username
+                or llm.password
+                or llm.query
+                or llm.fragment
+            ):
+                raise ValueError("Invalid LLM configuration")
+            token = self.llm_token.get_secret_value() if self.llm_token else ""
+            if self.environment == "production" and (llm.scheme != "https" or len(token) < 32):
+                raise ValueError("Production LLM needs HTTPS and a service token")
         if self.environment == "production":
             if parsed.scheme != "https" or parsed.hostname in {"localhost", "127.0.0.1", "::1"}:
                 raise ValueError("Production HTTPS origin required")
@@ -92,6 +113,10 @@ class Settings(BaseSettings):
     @property
     def google_configured(self) -> bool:
         return bool(self.google_client_id and self.google_client_secret)
+
+    @property
+    def llm_configured(self) -> bool:
+        return bool(self.llm_url and self.llm_model)
 
     @property
     def secure_cookie(self) -> bool:
