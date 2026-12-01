@@ -28,6 +28,31 @@ NOW = datetime(2026, 12, 1, 12, tzinfo=UTC)
 IDS = list(MOTIONS)
 
 
+def synthetic_form(motion: str, k: int) -> dict:
+    """합성 자세 요약(실제 측정 아님). 좌우가 있는 동작은 오른쪽을 조금 덜 도달하게 만든다."""
+    unit, goal, base = (
+        ("%", 100, 90 + 7 * k)
+        if motion in ("shoulder-shrug", "cross-body-shoulder")
+        else ("°", 18, 15 + 3 * k)
+    )
+    sides = ["전체"] if motion in ("shoulder-shrug", "overhead-clasp") else ["왼쪽", "오른쪽"]
+    return {
+        "steps": [
+            {
+                "label": s,
+                "unit": unit,
+                "goal": goal,
+                "peak": base - 4 * i,
+                "hold_avg": None,
+                "wobble": None,
+                "hold_ms": 0,
+            }
+            for i, s in enumerate(sides)
+        ],
+        "cues": [{"text": "어깨가 따라 올라갔어요", "ms": 1000 * (k + 1)}] if k % 2 else [],
+    }
+
+
 def record_cases() -> list[dict]:
     cases = []
     variants = [
@@ -41,7 +66,8 @@ def record_cases() -> list[dict]:
         for outcome, ms, same in variants:
             row = {"motion_id": motion, "outcome": outcome, "observed_ms": ms}
             recent = [{"motion_id": motion}] * same + [{"motion_id": IDS[0]}] * 2
-            cases.append(record_facts(row, recent))
+            form = None if outcome == "skipped" else synthetic_form(motion, same)
+            cases.append(record_facts(row, recent, form))
     return cases
 
 
@@ -59,7 +85,11 @@ def recent_cases() -> list[dict]:
                     "observed_ms": 10000 + 5000 * i,
                 }
             )
-        cases.append(recent_facts(rows, NOW))
+        forms = [
+            (row["motion_id"], synthetic_form(row["motion_id"], j % 4))
+            for j, row in enumerate(rows)
+        ]
+        cases.append(recent_facts(rows, NOW, forms))
     return cases
 
 
@@ -135,6 +165,13 @@ for r in results:
     if r["reason"]:
         reasons[r["reason"]] = reasons.get(r["reason"], 0) + 1
 print("거부 사유:", reasons)
+with_form = [r for r in results if any(k.endswith("(검증 중인 측정값)") for k in r["facts"])]
+mentioned = sum(
+    1
+    for r in with_form
+    if r["passed"] and ("°" in r["text"] or "%" in r["text"] or "안내" in r["text"])
+)
+print(f"자세 정보가 있는 사례 {len(with_form)}개 중 통과 문장에 자세 언급 {mentioned}개")
 retried = [r for r in results if r["first_reason"]]
 recovered = sum(1 for r in retried if r["passed"])
 print(f"처음 거부 {len(retried)}개, 다시 쓴 뒤 통과 {recovered}개")
