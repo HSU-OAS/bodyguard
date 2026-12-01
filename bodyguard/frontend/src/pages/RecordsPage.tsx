@@ -14,6 +14,7 @@ import {
 import recordsIcon from '../assets/figma-home/38cc0.svg'
 import changesIcon from '../assets/figma-home/b943c.svg'
 import { type ReadyAccount, useAuth } from '../auth'
+import { motionLabel } from '../catalog/motionLabels'
 import { RecordDeletion } from './RecordDeletion'
 import './RecordsPage.css'
 
@@ -53,9 +54,8 @@ type Result = {
 )
 
 export function RecordsPage() {
-  const [recordMotionLabel, setRecordMotionLabel] = useState<(id: string) => string>(
-    () => (id: string) => id,
-  )
+  // FR-R-03 (사용자 보고 2026-12-02): 운영에서 이름 목록을 늦게 불러오지 못해 'lateral-trunk'처럼 보였다.
+  const recordMotionLabel = motionLabel
   const { recordId: id } = useParams()
   const [params, setParams] = useSearchParams()
   const [initial] = useState(() => defaultPeriod())
@@ -115,23 +115,20 @@ export function RecordsPage() {
             }
           : null
   const listQuery = new URLSearchParams({ from, to }).toString()
-  const days = range ? Array.from({ length: 7 }, (_, index) => shiftDay(to, index - 6)) : []
-
-  useEffect(() => {
-    // FR-S-06: candidate names are loaded only for the private development review.
-    if (!import.meta.env.DEV) return
-    let active = true
-    void import('../catalog/motionLabels')
-      .then(({ motionLabel }) => {
-        if (active) setRecordMotionLabel(() => motionLabel)
-      })
-      .catch(() => {
-        // An unavailable development catalog leaves the original record identifier visible.
-      })
-    return () => {
-      active = false
-    }
-  }, [])
+  // FR-R-03 (사용자 보고 2026-12-02): 날짜를 눌러도 띠는 그대로 두고, 주 단위로만 옮긴다.
+  const today = localDay(new Date())
+  const [anchor, setAnchor] = useState(() => (validDay(to) && to < today ? to : today))
+  // 기간 직접 선택처럼 띠 밖의 날짜로 바뀌었을 때만 띠를 그 날짜로 옮긴다.
+  const seenTo = useRef(to)
+  if (seenTo.current !== to) {
+    seenTo.current = to
+    if (validDay(to) && (to > anchor || to <= shiftDay(anchor, -7)))
+      setAnchor(to > today ? today : to)
+  }
+  const visibleAnchor = anchor
+  const days = range
+    ? Array.from({ length: 7 }, (_, index) => shiftDay(visibleAnchor, index - 6))
+    : []
 
   useEffect(() => {
     // NFR-08: keyboard paging must not lose focus when the old table is removed.
@@ -261,6 +258,30 @@ export function RecordsPage() {
                   주간
                 </button>
               </fieldset>
+            </div>
+            <div className="figma-records-weeknav">
+              <button type="button" onClick={() => setAnchor(shiftDay(visibleAnchor, -7))}>
+                이전 주
+              </button>
+              <button
+                type="button"
+                disabled={visibleAnchor >= today}
+                onClick={() => {
+                  const next = shiftDay(visibleAnchor, 7)
+                  setAnchor(next > today ? today : next)
+                }}
+              >
+                다음 주
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAnchor(today)
+                  selectRange(view === 'day' ? today : shiftDay(today, -6), today)
+                }}
+              >
+                오늘
+              </button>
             </div>
             <fieldset className="figma-records-days" aria-label="날짜 선택">
               {days.map((day) => (
