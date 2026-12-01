@@ -52,4 +52,13 @@ FastAPI → Neon PostgreSQL (DATABASE_URL, pooler)
 
 - Preview 배포 주소는 `BODYGUARD_ORIGIN`과 달라 로그인이 막힌다. 확인은 운영 주소로 한다.
 - Vercel 가져오기 화면은 `/`가 든 브랜치 이름을 폴더로 읽는다. 첫 가져오기에 같은 커밋의 `vercel-deploy` 브랜치를 썼다.
-- Google 로그인은 화면에서 제거했다(이메일 회원가입만). 로컬 LLM은 `docs/llm-plan.md`의 계획 단계다.
+- Google 로그인은 화면에서 제거했다(이메일 회원가입만).
+- 로컬 LLM 설명(FR-21)은 아래 세 변수를 넣어야 켜진다. 없으면 "기본 요약"만 나간다(오류 아님).
+
+| 변수 | 값 | 비고 |
+|---|---|---|
+| `BODYGUARD_LLM_URL` | 팀 노트북 Ollama 앞의 HTTPS 주소 (예: Cloudflare Tunnel 또는 Tailscale Funnel) | 운영은 HTTPS만 허용 |
+| `BODYGUARD_LLM_TOKEN` | 32자 이상 임의 값 (Sensitive) | 서버가 `Authorization: Bearer`로 보낸다. 통로 앞에서 이 값을 검사해야 한다 |
+| `BODYGUARD_LLM_MODEL` | `gemma4:e4b-it-qat` | |
+
+  Ollama(포트 11434)를 인증 없이 인터넷에 그대로 열지 않는다. 자세한 구성은 `docs/llm-plan.md` 3장, 평가는 `docs/final/llm-evaluation.md`.
