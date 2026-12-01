@@ -3,6 +3,7 @@
 // 영상·관절 좌표는 브라우저 밖으로 나가지 않고, 기록에는 결과 요약값만 저장한다(ADR-0003).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
+import { explainRecord } from '../api/explain'
 import { useAuth } from '../auth'
 import { createMannequinStage } from '../avatar/mannequinStage'
 import {
@@ -14,6 +15,7 @@ import {
 import type { ResourceContext } from '../coaching/resources'
 import type { SessionSnapshot } from '../coaching/session'
 import { useRecordedPlayback } from '../coaching/useRecordedPlayback'
+import { AiSummary } from '../components/AiSummary'
 import { FORM_THRESHOLDS } from '../posture/thresholds'
 import { FORM_MOTIONS, FORM_RECORD_IDS, isFormMotionId } from '../stretch/form/motions'
 import { clampSets, withSets } from '../stretch/form/sets'
@@ -607,9 +609,25 @@ function FormCoachRun({ motionId, sets }: { motionId: FormMotionId; sets: number
                         : '저장하면 내 계정의 수행 기록에서 볼 수 있어요. 영상과 관절 좌표는 저장하지 않아요.'}
                 </p>
                 {recordState?.status === 'saved' ? (
-                  <Link className="fc-btn primary" to={`/records/${recordRun.current.id}`}>
-                    저장한 기록 보기
-                  </Link>
+                  <>
+                    <Link className="fc-btn primary" to={`/records/${recordRun.current.id}`}>
+                      저장한 기록 보기
+                    </Link>
+                    {/* FR-21: 저장된 기록만 설명한다. LLM이 없으면 서버의 기본 요약. */}
+                    <AiSummary
+                      reloadKey={recordRun.current.id}
+                      load={(signal) => {
+                        const run = recordRun.current
+                        if (run?.auth.status !== 'ready')
+                          return Promise.reject(new Error('no record'))
+                        return explainRecord(run.id, signal, {
+                          authority: run.auth,
+                          readAuthority: () =>
+                            account.current.status === 'ready' ? account.current : null,
+                        })
+                      }}
+                    />
+                  </>
                 ) : recordState?.status === 'failed' ? (
                   recordState.failure === 'network' ||
                   recordState.failure === 'invalid-response' ? (
