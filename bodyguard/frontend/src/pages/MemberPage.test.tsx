@@ -53,13 +53,13 @@ it('MC-01 keeps essential account meaning within a compact description budget', 
   expect(screen.getByText('기간별로 조회·삭제합니다.')).toBeTruthy()
   expect(screen.queryByText(/1분별 측정 시간/)).toBeNull()
   expect(screen.queryByRole('link', { name: '자세 기록 관리' })).toBeNull()
-  expect(screen.getByText(/실제 알림은 연결 전입니다/)).toBeTruthy()
+  expect(screen.queryByText(/실제 알림은 연결 전입니다/)).toBeNull()
+  expect(screen.queryByRole('link', { name: '알림 설정 관리' })).toBeNull()
   expect(
     screen.getByText('본인 확인 후 계정과 기본 정보·자세·수행 기록을 삭제합니다.'),
   ).toBeTruthy()
   for (const [name, href] of [
     ['수행 기록 관리', '/records'],
-    ['알림 설정 관리', '/account/notifications'],
     ['회원 탈퇴 안내', '/account/delete'],
   ]) {
     expect(screen.getByRole('link', { name }).getAttribute('href')).toBe(href)
