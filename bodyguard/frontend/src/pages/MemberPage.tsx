@@ -39,14 +39,7 @@ export function MemberPage() {
           수행 기록 관리
         </Link>
       </section>
-      {/* 사용자 요청(2026-12-01): 자세 측정 화면이 메뉴에 없어 자세 기록이 늘 비므로 내 계정에서도 뺀다 */}
-      <section className="member-section" aria-labelledby="member-notifications">
-        <h2 id="member-notifications">알림 설정</h2>
-        <p>시간·소리를 저장합니다. 실제 알림은 연결 전입니다.</p>
-        <Link className="button secondary" to="/account/notifications">
-          알림 설정 관리
-        </Link>
-      </section>
+      {/* 사용자 요청(2026-12-01): 자세 기록은 늘 비고 알림은 실제로 보내지 않으므로 내 계정에서 뺀다 */}
       <section className="member-section" aria-labelledby="member-withdrawal">
         <h2 id="member-withdrawal">회원 탈퇴</h2>
         <p>본인 확인 후 계정과 기본 정보·자세·수행 기록을 삭제합니다.</p>
