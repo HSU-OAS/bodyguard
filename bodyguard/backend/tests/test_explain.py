@@ -249,3 +249,70 @@ def test_production_llm_needs_https_and_token(harness: Harness) -> None:
         Settings(**base, llm_url="http://llm.example.test", llm_token=TOKEN)
     with pytest.raises(ValidationError):
         Settings(**base, llm_url=LLM_URL)
+
+
+FORM = {
+    "version": "form-summary-v1",
+    "steps": [
+        {
+            "label": "왼쪽",
+            "unit": "°",
+            "goal": 18,
+            "peak": 24.4,
+            "hold_avg": 22,
+            "wobble": 1.5,
+            "hold_ms": 5000,
+        },
+        {
+            "label": "오른쪽",
+            "unit": "°",
+            "goal": 18,
+            "peak": 16.2,
+            "hold_avg": None,
+            "wobble": None,
+            "hold_ms": 0,
+        },
+    ],
+    "cues": [{"text": "어깨가 따라 올라갔어요", "ms": 3400}],
+    "lost_ratio": 0.02,
+}
+
+
+def attach(h: Harness, record: str) -> None:
+    response = h.client.post(f"/api/v1/records/stretch/{record}/form", headers=h.csrf(), json=FORM)
+    assert response.status_code == 200, response.text
+
+
+def test_record_explanation_uses_posture_summary(harness: Harness) -> None:
+    h = harness
+    h.account()
+    record = save(h)
+    attach(h, record)
+    basic = explain(h, client(h, None), f"/api/v1/explain/record/{record}").json()
+    assert "왼쪽 최대 24°" in basic["text"] and "오른쪽 최대 16°" in basic["text"]
+    assert "어깨가 따라 올라갔어요" in basic["text"]
+    llm = FakeLlm()
+    llm.reply = (
+        "왼쪽은 최대 24°, 오른쪽은 16°까지 기울였어요. "
+        "'어깨가 따라 올라갔어요' 안내가 3초 나왔어요."
+    )
+    assert explain(h, client(h, llm), f"/api/v1/explain/record/{record}").json()["source"] == "ai"
+    facts = json.loads(llm.sent()["messages"][1]["content"])  # type: ignore[index]
+    assert "자세 요약(검증 중인 측정값)" in facts
+    # 입력에 없는 각도는 거부한다(숫자·단위 짝).
+    llm.reply = ["오른쪽은 30°까지 기울였어요.", "오른쪽은 30°까지 기울였어요."]
+    assert (
+        explain(h, client(h, llm), f"/api/v1/explain/record/{record}").json()["source"] == "basic"
+    )
+
+
+def test_recent_explanation_reports_side_averages_and_gap(harness: Harness) -> None:
+    h = harness
+    h.account()
+    for ago in (0, 2):
+        attach(h, save(h, ago=ago))
+    basic = explain(h, client(h, None), "/api/v1/explain/recent").json()["text"]
+    assert "왼쪽 평균 최대 24°" in basic and "오른쪽 16°" in basic and "좌우 차이 8°" in basic
+    llm = FakeLlm()
+    llm.reply = "목 옆으로 기울이기에서 왼쪽 평균은 24°, 오른쪽은 16°로 좌우 차이가 8°예요."
+    assert explain(h, client(h, llm), "/api/v1/explain/recent").json()["source"] == "ai"
