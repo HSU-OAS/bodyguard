@@ -22,7 +22,7 @@ class FakeLlm:
 
     def __init__(self) -> None:
         self.requests: list[httpx2.Request] = []
-        self.reply: str | Exception | int = "목 옆으로 기울이기를 끝까지 마쳤어요."
+        self.reply: str | Exception | int | list[str] = "목 옆으로 기울이기를 끝까지 마쳤어요."
 
     def __call__(self, request: httpx2.Request) -> httpx2.Response:
         self.requests.append(request)
@@ -30,9 +30,10 @@ class FakeLlm:
             raise self.reply
         if isinstance(self.reply, int):
             return httpx2.Response(self.reply, json={"error": "fail"})
+        text = self.reply.pop(0) if isinstance(self.reply, list) else self.reply
         return httpx2.Response(
             200,
-            json={"message": {"role": "assistant", "content": json.dumps({"text": self.reply})}},
+            json={"message": {"role": "assistant", "content": json.dumps({"text": text})}},
         )
 
     def sent(self) -> dict[str, object]:
@@ -122,7 +123,7 @@ def test_ai_summary_passes_checks_and_sends_only_facts(harness: Harness) -> None
     # 한국어 이름표만 보내고, 같은 동작 횟수 말고 다른 횟수는 보내지 않는다.
     facts = json.loads(sent["messages"][1]["content"])  # type: ignore[index]
     assert facts["동작"] == "목 옆으로 기울이기"
-    assert facts["이 기간에 같은 동작을 한 횟수(이번 포함)"] == 1
+    assert facts["이 기간에 같은 동작을 한 횟수(이번 포함)"] == "1번"
     assert all(not key.isascii() for key in facts)
 
 
@@ -149,6 +150,23 @@ def test_rejected_ai_text_falls_back(harness: Harness, reply: str) -> None:
     body = explain(h, client(h, llm), f"/api/v1/explain/record/{record}").json()
     assert body["source"] == "basic"
     assert reply not in body["text"]
+
+
+def test_one_retry_with_feedback_after_a_rejected_answer(harness: Harness) -> None:
+    h = harness
+    h.account()
+    save(h, ago=1)
+    save(h, ago=1)
+    save(h)
+    llm = FakeLlm()
+    # 실제로 본 오류: '스트레칭한 날 2일'을 '두 번'으로 씀
+    good = "최근 14일 동안 스트레칭한 날은 2일이에요. 모두 3번 하셨어요."
+    llm.reply = ["최근 14일 동안 스트레칭을 두 번 하셨어요.", good]
+    body = explain(h, client(h, llm), "/api/v1/explain/recent").json()
+    assert body == {"text": good, "source": "ai"}
+    assert len(llm.requests) == 2
+    retry = llm.sent()["messages"]
+    assert retry[-2]["role"] == "assistant" and "단위" in retry[-1]["content"]  # type: ignore[index]
 
 
 @pytest.mark.parametrize("failure", [httpx2.TimeoutException("slow"), 500])

@@ -83,6 +83,12 @@ SYSTEM = (
 )
 
 
+RETRY = (
+    "앞 답에 JSON에 없는 숫자나 단위가 있어요. JSON 값을 단위까지 그대로 옮겨 다시 써 주세요. "
+    "'스트레칭한 날'은 '~일', 횟수는 '~번'이에요."
+)
+
+
 class ExplainOut(BaseModel):
     text: str
     source: Literal["ai", "basic"]
@@ -106,30 +112,31 @@ def _day(at: datetime) -> str:
     return at.astimezone(KST).date().isoformat()
 
 
-# LLM에 보내는 사실은 한국어 이름표로 쓴다. 영어 키("all_motions_in_period")를
-# "6가지 동작"으로 잘못 읽은 사례가 있었다(2026-12-01 로컬 시험). 헷갈리는 항목은 넣지 않는다.
+# LLM에 보내는 사실은 한국어 이름표와 단위가 붙은 값으로 쓴다(2026-12-01 로컬 시험).
+# 영어 키에서는 '기록 6개'를 '6가지 동작'으로, 단위 없는 숫자에서는 '5일'을 '다섯 번'으로 잘못 썼다.
 MOTION = "동작"
 RESULT = "결과"
 HELD = "자세를 맞춰 유지한 시간"
 PERIOD = "기간"
 SAME = "이 기간에 같은 동작을 한 횟수(이번 포함)"
-DAYS = "스트레칭한 날 수"
+DAYS = "스트레칭한 날"
 COUNT = "모두 한 횟수"
 TOTAL = "자세를 맞춰 유지한 시간 합계"
 THIS_WEEK = "이번 주(최근 7일) 횟수"
 LAST_WEEK = "그 전 주(8~14일 전) 횟수"
 BY_MOTION = "동작별 횟수"
-KINDS = "한 동작 종류 수"
+KINDS = "한 동작 종류"
 
 
 def record_facts(row: Facts, recent: list[Facts]) -> Facts:
+    same = sum(1 for r in recent if r["motion_id"] == row["motion_id"])
     return {
         "설명할 것": "스트레칭 기록 하나",
         MOTION: MOTIONS.get(row["motion_id"], "스트레칭"),
         RESULT: OUTCOME[row["outcome"]],
         HELD: _duration(row["observed_ms"]),
         PERIOD: "최근 7일",
-        SAME: sum(1 for r in recent if r["motion_id"] == row["motion_id"]),
+        SAME: f"{same}번",
     }
 
 
@@ -137,7 +144,7 @@ def record_basic(f: Facts) -> str:
     text = f"{_josa(f[MOTION], ('을', '를'))} {f[RESULT]}."
     if f[RESULT] != OUTCOME["skipped"]:
         text += f" 자세를 맞춰 유지한 시간은 {_josa(f[HELD], ('이에요', '예요'))}."
-    text += f" 최근 7일 동안 이 동작을 {f[SAME]}번 했어요."
+    text += f" 최근 7일 동안 이 동작을 {f[SAME]} 했어요."
     return text
 
 
@@ -147,32 +154,31 @@ def recent_facts(rows: list[Facts], now: datetime) -> Facts:
     return {
         "설명할 것": "최근 14일 스트레칭 기록",
         PERIOD: "최근 14일 (이번 주 = 최근 7일, 그 전 주 = 8~14일 전)",
-        DAYS: len({_day(r["ended_at"]) for r in rows}),
-        COUNT: len(rows),
+        DAYS: f"{len({_day(r['ended_at']) for r in rows})}일",
+        COUNT: f"{len(rows)}번",
         TOTAL: _duration(sum(r["observed_ms"] for r in rows)),
-        THIS_WEEK: sum(1 for r in rows if r["ended_at"] >= week_ago),
-        LAST_WEEK: sum(1 for r in rows if r["ended_at"] < week_ago),
-        KINDS: len(by_motion),
-        BY_MOTION: [{MOTION: m, "횟수": n} for m, n in by_motion.most_common()],
+        THIS_WEEK: f"{sum(1 for r in rows if r['ended_at'] >= week_ago)}번",
+        LAST_WEEK: f"{sum(1 for r in rows if r['ended_at'] < week_ago)}번",
+        KINDS: f"{len(by_motion)}가지",
+        BY_MOTION: [{MOTION: m, "횟수": f"{n}번"} for m, n in by_motion.most_common()],
     }
 
 
 def recent_basic(f: Facts) -> str:
-    if not f[COUNT]:
+    if f[COUNT] == "0번":
         return (
             "최근 14일 동안 저장한 스트레칭 기록이 없어요. 홈에서 동작 하나를 골라 시작해 보세요."
         )
     return (
-        f"최근 14일 중 {f[DAYS]}일 스트레칭했어요. "
-        f"모두 {f[COUNT]}번, 자세를 맞춰 유지한 시간은 {_josa(f[TOTAL], ('이에요', '예요'))}. "
-        f"그 전 주 {f[LAST_WEEK]}번, 이번 주 {f[THIS_WEEK]}번이에요."
+        f"최근 14일 중 {f[DAYS]} 스트레칭했어요. "
+        f"모두 {f[COUNT]}, 자세를 맞춰 유지한 시간은 {_josa(f[TOTAL], ('이에요', '예요'))}. "
+        f"그 전 주 {f[LAST_WEEK]}, 이번 주 {_josa(f[THIS_WEEK], ('이에요', '예요'))}."
     )
 
 
 UNIT = {"번": "번", "회": "번", "일": "일", "초": "초", "분": "분", "세트": "세트", "가지": "가지"}
 NUMERAL = "|".join(sorted(NATIVE, key=len, reverse=True))
 PAIR = re.compile(rf"(\d+|(?<![가-힣])(?:{NUMERAL}))\s?(번|회|일|초|분|세트|가지)")
-COUNT_KEYS = {SAME, COUNT, THIS_WEEK, LAST_WEEK, "횟수"}
 
 
 def _pairs_in(text: str) -> set[tuple[int, str]]:
@@ -183,22 +189,19 @@ def _pairs_in(text: str) -> set[tuple[int, str]]:
     }
 
 
-def _fact_pairs(value: object, key: str = "") -> set[tuple[int, str]]:
+def _fact_pairs(value: object) -> set[tuple[int, str]]:
     """사실에 들어 있는 (숫자, 단위).
 
     2026-12-01 로컬 시험에서 '스트레칭한 날 5일'을 '다섯 번'으로 쓴 사례가 있어 단위까지 본다.
     """
     if isinstance(value, dict):
-        return set().union(set(), *(_fact_pairs(v, k) for k, v in value.items()))
+        return set().union(set(), *(_fact_pairs(v) for v in value.values()))
     if isinstance(value, list):
-        return set().union(set(), *(_fact_pairs(v, key) for v in value))
+        return set().union(set(), *(_fact_pairs(v) for v in value))
     if isinstance(value, bool):
         return set()
     if isinstance(value, int):
-        unit = (
-            "일" if key == DAYS else "가지" if key == KINDS else "번" if key in COUNT_KEYS else ""
-        )
-        return {(value, unit)}
+        return {(value, "")}
     pairs = _pairs_in(str(value))
     # "8~14일" 같은 범위의 앞 숫자도 같은 단위로 본다.
     for first in re.findall(r"(\d+)~\d+일", str(value)):
@@ -270,7 +273,7 @@ def register_explain(
         headers = {"Content-Type": "application/json"}
         if config.llm_token is not None:
             headers["Authorization"] = "Bearer " + config.llm_token.get_secret_value()
-        body = {
+        body: dict[str, Any] = {
             "model": config.llm_model,
             "stream": False,
             "think": False,
@@ -289,22 +292,34 @@ def register_explain(
         }
         started = time.monotonic()
         outcome = "ai"
+        url = config.llm_url.rstrip("/") + "/api/chat"
         try:
             with httpx2.Client(
                 timeout=TIMEOUT_S, trust_env=False, follow_redirects=False, transport=transport
             ) as http:
-                response = http.post(
-                    config.llm_url.rstrip("/") + "/api/chat", json=body, headers=headers
-                )
-            if response.status_code != 200:
-                outcome = f"http-{response.status_code}"
-                return None
-            text = str(json.loads(response.json()["message"]["content"])["text"]).strip()
-            reason = acceptable(text, facts)
-            if reason:
-                outcome = "rejected-" + reason
-                return None
-            return text
+                for attempt in range(2):
+                    response = http.post(url, json=body, headers=headers)
+                    if response.status_code != 200:
+                        outcome = f"http-{response.status_code}"
+                        return None
+                    text = str(json.loads(response.json()["message"]["content"])["text"]).strip()
+                    reason = acceptable(text, facts)
+                    if reason is None:
+                        outcome = "ai" if attempt == 0 else "ai-retry"
+                        return text
+                    outcome = "rejected-" + reason
+                    # 한 번만 다시 쓰게 한다. 시간이 모자라면 기본 문구.
+                    if time.monotonic() - started > TIMEOUT_S / 2:
+                        return None
+                    body["messages"] = [
+                        *body["messages"],
+                        {
+                            "role": "assistant",
+                            "content": json.dumps({"text": text}, ensure_ascii=False),
+                        },
+                        {"role": "user", "content": RETRY},
+                    ]
+            return None
         except httpx2.TimeoutException:
             outcome = "timeout"
             return None
@@ -390,6 +405,6 @@ def register_explain(
             )
             allowed = allow(connection, user_id, now)
         facts = recent_facts([dict(r) for r in rows], now)
-        if not facts[COUNT]:
+        if facts[COUNT] == "0번":
             return ExplainOut(text=recent_basic(facts), source="basic")
         return answer(facts, recent_basic(facts), "recent", allowed)
