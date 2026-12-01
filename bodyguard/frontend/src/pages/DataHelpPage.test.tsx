@@ -59,3 +59,20 @@ it.each(['guest', 'member', 'offline'])('DH-02 public navigation while %s', asyn
   expect(screen.getByRole('link', { name: '계정 관리·탈퇴' }).getAttribute('href')).toBe('/account')
   expect(fetcher.mock.calls.every((call) => call[0] === '/api/v1/me')).toBe(true)
 })
+
+// FR-R-03/FR-21 (2026-12-02): 자세 요약과 AI 설명에 무엇이 저장·전송되는지 알린다.
+it('DH-05 discloses posture summaries and AI explanations', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(null, { status: 401 })),
+  )
+  window.history.replaceState(null, '', '/data')
+  render(<App />)
+  await screen.findByRole('heading', { level: 1, name: '카메라와 데이터 안내' })
+  const posture = screen.getByText('자세 요약').closest('div')
+  expect(posture?.textContent).toMatch(/영상이나 관절\s*좌표가 아닙니다/)
+  expect(posture?.textContent).toContain('함께 삭제됩니다')
+  expect(screen.getByText('AI 설명').closest('div')?.textContent).toContain(
+    '이름·이메일·계정 ID는 보내지 않고',
+  )
+})
