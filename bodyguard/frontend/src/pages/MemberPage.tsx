@@ -39,13 +39,7 @@ export function MemberPage() {
           수행 기록 관리
         </Link>
       </section>
-      <section className="member-section" aria-labelledby="member-posture-records">
-        <h2 id="member-posture-records">자세 기록</h2>
-        <p>1분별 측정 시간·부위별 편차 조회와 기간별 삭제.</p>
-        <Link className="button secondary" to="/posture-records">
-          자세 기록 관리
-        </Link>
-      </section>
+      {/* 사용자 요청(2026-12-01): 자세 측정 화면이 메뉴에 없어 자세 기록이 늘 비므로 내 계정에서도 뺀다 */}
       <section className="member-section" aria-labelledby="member-notifications">
         <h2 id="member-notifications">알림 설정</h2>
         <p>시간·소리를 저장합니다. 실제 알림은 연결 전입니다.</p>
