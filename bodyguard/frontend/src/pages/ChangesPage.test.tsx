@@ -32,6 +32,15 @@ it('앞 7일과 최근 7일을 비교한다', () => {
   })
 })
 
+it('0.1분 단위로 더해 소수 오차가 보이지 않는다', () => {
+  const days = [0.1, 0.2, 0.7, 1.3, 1.5, 0.8, 0.3, 0.1, 0.2, 0.7, 1.3, 1.5, 0.8, 0.3].map(
+    (minutes, k) => ({ day: `d${k}`, count: 1, minutes }),
+  )
+  const c = compareWeeks(days)
+  expect(c.recent.minutes).toBe(4.9)
+  expect(c.minutes).toBe(0)
+})
+
 it('날마다 합계를 불러와 막대와 비교 카드를 보여 준다', async () => {
   const fetcher = vi.fn((path: string) => {
     if (path.startsWith('/api/v1/records/form?')) {
