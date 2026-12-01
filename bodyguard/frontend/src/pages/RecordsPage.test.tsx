@@ -151,6 +151,40 @@ it('a selected calendar day queries that day without retaining a prior week', as
   await waitFor(() => expect(new URLSearchParams(location.search).get('to')).toBe(day))
   expect(new URLSearchParams(location.search).get('from')).toBe(day)
 })
+// 사용자 보고(2026-12-02): 이전 날짜를 누르면 날짜 띠가 그 날짜에서 끝나 오늘로 돌아올 수 없었다.
+it('keeps today reachable after picking an earlier day and moves by week', async () => {
+  stub(async () => json({ items: [], has_more: false }))
+  open()
+  await screen.findByRole('heading', { name: '이 기간에는 수행 기록이 없습니다' })
+  const shift = (n: number) => {
+    const d = new Date()
+    d.setDate(d.getDate() + n)
+    return localDay(d)
+  }
+  const today = shift(0)
+  fireEvent.click(screen.getByRole('button', { name: '일간' }))
+  fireEvent.click(screen.getByRole('button', { name: `${shift(-3)} 선택` }))
+  await waitFor(() => expect(new URLSearchParams(location.search).get('to')).toBe(shift(-3)))
+  // 띠는 그대로라 오늘을 다시 누를 수 있다.
+  fireEvent.click(screen.getByRole('button', { name: `${today} 선택` }))
+  await waitFor(() => expect(new URLSearchParams(location.search).get('to')).toBe(today))
+  // 이전 주로 가서 고른 뒤 '오늘'로 돌아온다.
+  expect(
+    (screen.getByRole('button', { name: '다음 주' }) as HTMLButtonElement).disabled,
+  ).toBe(true)
+  fireEvent.click(screen.getByRole('button', { name: '이전 주' }))
+  expect(screen.queryByRole('button', { name: `${today} 선택` })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: `${shift(-9)} 선택` }))
+  await waitFor(() => expect(new URLSearchParams(location.search).get('to')).toBe(shift(-9)))
+  fireEvent.click(screen.getByRole('button', { name: '다음 주' }))
+  expect(screen.getByRole('button', { name: `${today} 선택` })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: '이전 주' }))
+  fireEvent.click(screen.getByRole('button', { name: '오늘' }))
+  await waitFor(() => expect(new URLSearchParams(location.search).get('to')).toBe(today))
+  expect(screen.getByRole('button', { name: `${today} 선택` }).getAttribute('aria-pressed')).toBe(
+    'true',
+  )
+})
 it('renders server totals even when the first page is incomplete', async () => {
   stub(async () =>
     json({ items: [row()], has_more: true, total_count: 23, total_observed_ms: 276000 }),

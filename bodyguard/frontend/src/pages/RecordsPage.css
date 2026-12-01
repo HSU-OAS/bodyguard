@@ -298,3 +298,25 @@
     grid-template-columns: 130px minmax(0, 1fr);
   }
 }
+
+/* FR-R-03: 날짜 띠를 주 단위로 옮기는 버튼 (사용자 보고 2026-12-02) */
+.figma-records-weeknav {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+.figma-records-weeknav button {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-height: 40px;
+  padding: 6px 14px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.figma-records-weeknav button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
