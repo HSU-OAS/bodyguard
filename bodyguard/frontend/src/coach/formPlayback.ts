@@ -1,5 +1,7 @@
 // FR-M-01/02/07·FR-S-02/03·FR-A-01/03: 목각 인형 코칭의 카메라·추론·무대 묶음.
 // 카메라 영상과 관절 좌표는 이 브라우저 메모리 안에서만 쓰고 버린다(ADR-0003). 로그도 남기지 않는다.
+
+import { readFigure } from '../avatar/figurePreference'
 import type { CameraView } from '../avatar/formPose'
 import { createMannequinStage, type Highlight, type MannequinStage } from '../avatar/mannequinStage'
 import type { PoseRigFrame } from '../avatar/observedPoseRig'
@@ -260,7 +262,10 @@ export function createFormPlayback(
       const stageCanvas = await options.stage(context)
       const cameraCanvas = await options.camera(context)
       context.signal.throwIfAborted()
-      const stage: MannequinStage = createMannequinStage(stageCanvas, { mode: 'pair' })
+      const stage: MannequinStage = createMannequinStage(stageCanvas, {
+        mode: 'pair',
+        figure: readFigure(),
+      })
       const paint = cameraCanvas.getContext('2d')
       observer.restartTracking()
       let demoFrom = performance.now()
@@ -354,7 +359,8 @@ export function createFormPlayback(
     // 사용자 보고(2026-12-02) "캠이 렉 걸린다": 영상을 3D와 같은 루프에서 캔버스에 다시 그리면
     // 3D가 느릴 때 카메라도 끊긴다. 영상은 브라우저가 <video>로 직접 재생하고 캔버스에는 안내선만.
     // 카메라와 무대가 준비되는 순서가 정해져 있지 않으므로 그릴 때마다 붙어 있는지 확인한다.
-    if (canvas.parentElement && source.parentElement !== canvas.parentElement) showVideo(source, canvas)
+    if (canvas.parentElement && source.parentElement !== canvas.parentElement)
+      showVideo(source, canvas)
     if (!source.videoWidth || !source.videoHeight) return
     if (canvas.width !== source.videoWidth) canvas.width = source.videoWidth
     if (canvas.height !== source.videoHeight) canvas.height = source.videoHeight

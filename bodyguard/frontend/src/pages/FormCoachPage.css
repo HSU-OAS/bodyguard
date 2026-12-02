@@ -231,17 +231,20 @@
   justify-items: center;
   z-index: 3;
 }
+/* 사용자 테스트(2026-12-02) 피드백: "교정할 때 안내 문구가 잘 보이지 않는다", "더 크게".
+   스트레칭할 때는 화면에서 1m쯤 떨어지므로 글자를 키우고 배경을 더 진하게, 상태 색을 굵게 보인다. */
 .fc-caption {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   margin: 0;
-  min-width: min(640px, 100%);
-  max-width: 900px;
-  padding: 14px 20px;
-  border-radius: 16px;
-  background: var(--fc-panel);
-  border: 1px solid var(--fc-line);
+  min-width: min(720px, 100%);
+  max-width: 980px;
+  padding: 16px 24px;
+  border-radius: 18px;
+  background: rgba(6, 11, 28, 0.9);
+  border: 2px solid var(--fc-line);
+  border-left-width: 8px;
   backdrop-filter: blur(12px);
 }
 .fc-caption > span:nth-child(2) {
@@ -250,34 +253,40 @@
   flex: 1;
 }
 .fc-caption b {
-  font-size: 20px;
+  font-size: clamp(24px, 2.6vw, 32px);
+  line-height: 1.25;
 }
 .fc-caption small {
-  color: var(--fc-muted);
-  font-size: 14px;
+  color: #d6e2fa;
+  font-size: clamp(16px, 1.6vw, 19px);
 }
 .fc-icon {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
   border-radius: 50%;
   font-weight: 800;
   background: rgba(255, 255, 255, 0.12);
 }
 .fc-caption.ok {
-  border-color: rgba(34, 227, 154, 0.6);
+  border-color: rgba(34, 227, 154, 0.75);
 }
 .fc-caption.ok .fc-icon {
   background: var(--fc-ok);
   color: #032015;
+}
+.fc-caption.warn {
+  border-color: rgba(255, 176, 32, 0.75);
 }
 .fc-caption.warn .fc-icon {
   background: var(--fc-warn);
   color: #2a1a00;
 }
 .fc-caption.bad {
-  border-color: rgba(255, 90, 95, 0.7);
+  border-color: rgba(255, 90, 95, 0.85);
 }
 .fc-caption.bad .fc-icon {
   background: var(--fc-bad);
@@ -285,7 +294,7 @@
 }
 .fc-phase {
   font-style: normal;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--fc-muted);
   white-space: nowrap;
 }
@@ -414,7 +423,7 @@
     flex-wrap: wrap;
   }
   .fc-caption b {
-    font-size: 17px;
+    font-size: 20px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

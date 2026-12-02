@@ -6,6 +6,7 @@ import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { explainRecord } from '../api/explain'
 import { saveFormSummary } from '../api/formSummaries'
 import { useAuth } from '../auth'
+import { readFigure } from '../avatar/figurePreference'
 import { createMannequinStage } from '../avatar/mannequinStage'
 import {
   type CalibrationHint,
@@ -198,7 +199,7 @@ function FormCoachRun({ motionId, sets }: { motionId: FormMotionId; sets: number
     if (showSession || !canvas) return
     let stage: ReturnType<typeof createMannequinStage>
     try {
-      stage = createMannequinStage(canvas, { mode: 'pair' })
+      stage = createMannequinStage(canvas, { mode: 'pair', figure: readFigure() })
     } catch {
       return
     }

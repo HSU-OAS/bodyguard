@@ -34,7 +34,12 @@ test.beforeEach(async ({ context, page }) => {
 test.afterEach(async ({ page }) => {
   expect(unexpected).toBe(0)
   expect(errors).toEqual([])
-  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0])
+  // 개인 정보는 브라우저 저장소에 남기지 않는다. 세트 수·인형 모양 같은 화면 설정만 허용한다.
+  const kept = await page.evaluate(
+    () => [Object.keys(localStorage), sessionStorage.length] as const,
+  )
+  expect(kept[0].every((k) => /^bodyguard:(sets:[a-z]+|figure)$/.test(k))).toBe(true)
+  expect(kept[1]).toBe(0)
 })
 
 async function join(context: BrowserContext) {
@@ -188,8 +193,8 @@ test('F04 home: choose a motion, preview it and start coaching; panels clear the
     await page.goto('/start')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/form-coach-.+님$/)
     await expect(page.getByRole('navigation', { name: '메뉴' })).toBeVisible()
-    // 썸네일 6개가 그려질 때까지 기다린다.
-    await expect(page.locator('.sh-card .thumb canvas')).toHaveCount(6, { timeout: 10_000 })
+    // 썸네일 5개가 그려질 때까지 기다린다(팔 교차 어깨 늘이기는 2026-12-02에 뺐다).
+    await expect(page.locator('.sh-card .thumb canvas')).toHaveCount(5, { timeout: 10_000 })
     const left = await page.locator('.sh-panel.left').boundingBox()
     const right = await page.locator('.sh-panel.right').boundingBox()
     expect(left && right).toBeTruthy()
@@ -209,7 +214,7 @@ test('F04 home: choose a motion, preview it and start coaching; panels clear the
   await page.waitForTimeout(1500)
   await page.screenshot({ path: info.outputPath('home-selected.png') })
   await page.getByRole('button', { name: '옆구리 늘이기 시작하기' }).click()
-  await expect(page).toHaveURL(/\/coach\/side$/)
+  await expect(page).toHaveURL(/\/coach\/side(\?sets=[1-5])?$/)
   await expect(page.getByRole('heading', { name: '옆구리 늘이기', level: 1 })).toBeVisible()
   await page.getByRole('link', { name: '홈으로' }).click()
   await expect(page).toHaveURL(/\/start$/)

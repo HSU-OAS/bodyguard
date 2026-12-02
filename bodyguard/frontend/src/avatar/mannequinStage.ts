@@ -32,6 +32,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+import type { Figure } from './figurePreference'
 import {
   type CameraView,
   cameraPose,
@@ -220,7 +221,7 @@ const addLights = (scene: Scene, strong = false) => {
 
 export function createMannequinStage(
   canvas: HTMLCanvasElement,
-  opts: { mode: 'pair' | 'single'; sway?: boolean },
+  opts: { mode: 'pair' | 'single'; sway?: boolean; figure?: Figure },
 ): MannequinStage {
   const single = opts.mode === 'single'
   const renderer = new WebGLRenderer({ canvas, antialias: true })
@@ -283,10 +284,10 @@ export function createMannequinStage(
   observer.observe(canvas)
   resize()
 
-  const demo = loadMannequinRig()
+  const demo = loadMannequinRig(opts.figure)
   demo.root.position.x = X
   scene.add(demo.root)
-  const me = single ? null : loadMannequinRig()
+  const me = single ? null : loadMannequinRig(opts.figure)
   const meMarks = me ? addMarkers(me) : null
   const demoMarks = single ? null : addMarkers(demo)
   if (me && meMarks && demoMarks) {
