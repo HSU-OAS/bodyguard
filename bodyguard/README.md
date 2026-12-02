@@ -12,7 +12,7 @@
 ## 무엇을 하나
 
 1. 이메일로 가입하고(6자리 인증 코드) 로그인합니다. 처음 가입하면 기본 정보 화면이 한 번 나옵니다(모두 선택, 건너뛸 수 있음)
-2. 홈 `/start`에서 동작 6개 중 하나와 세트 수(1~5)를 고릅니다. 가운데 목각 인형이 동작을 미리 보여 줍니다
+2. 홈 `/start`에서 동작 5개 중 하나와 세트 수(1~5)를 고릅니다. 가운데 목각 인형이 동작을 미리 보여 줍니다
 3. 코칭 `/coach/:motion?sets=n`에서 카메라를 켜면 왼쪽 인형("나")이 내 움직임을 따라 하고 오른쪽 인형이 시범을 보입니다. 먼저 정면 자세로 기준을 맞춘 뒤 단계마다 5초 유지합니다
 4. 끝나면 단계별 결과를 보고 **기록 저장**을 누릅니다. 저장한 기록은 `/records/:id`에서 다시 볼 수 있습니다
 5. 스트레칭 기록(`/records`), 변화 보기(`/changes`, 최근 14일)에서 쌓인 기록을 확인하고, 홈의 이어서 하기로 최근 동작을 다시 시작합니다
@@ -23,8 +23,9 @@
 | `shrug` | 어깨 으쓱하기 | 세트(기본 2) |
 | `overhead` | 팔 위로 뻗기 | 왼팔·오른팔 |
 | `side` | 옆구리 늘이기 | 왼쪽·오른쪽 |
-| `cross` | 팔 교차 어깨 늘이기 | 왼팔·오른팔 |
 | `clasp` | (양손) 깍지 끼고 위로 뻗기 | 세트(기본 2) |
+
+팔 교차 어깨 늘이기(`cross`)는 2026-12-02에 서비스에서 뺐습니다. 판정 코드와 기록 ID(`cross-body-shoulder`)는 남겨 예전 기록은 그대로 보입니다.
 
 판정 기준은 `frontend/src/posture/thresholds.ts`의 `FORM_THRESHOLDS`(버전 `form-candidate-v1`)에 모여 있고, 화면에 "검증 중 후보 판정"으로 표시합니다. 보이지 않는 관절로는 통과시키지 않습니다.
 
@@ -76,7 +77,7 @@
 ```
 frontend/
   src/pages/         화면 (StageHomePage, FormCoachPage, RecordsPage, ChangesPage …)
-  src/stretch/form/  동작 6개 정의·판정·세트 반복 — 순수 TS
+  src/stretch/form/  동작 정의(서비스 5개 + 뺀 1개)·판정·세트 반복 — 순수 TS
   src/posture/       판정 수치(thresholds.ts) — 순수 TS
   src/pose/          카메라·MediaPipe·Web Worker 추론
   src/avatar/        목각 인형 무대 (Three.js)

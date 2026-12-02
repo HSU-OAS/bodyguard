@@ -43,13 +43,13 @@ BODYGUARD는 노트북 웹캠 하나로 스트레칭 동작을 코칭하는 웹 
 | 영역 | 기능 | 주요 코드 |
 |---|---|---|
 | 계정 | 이메일 가입(6자리 코드 메일 인증, 팀 Gmail SMTP), 로그인, 비밀번호 재설정, 프로필, 알림 설정, 회원 탈퇴(메일 확인 후 계정·기록 삭제) | `backend/app/main.py`, `profiles.py`, `notification_preferences.py`, `withdrawal.py` |
-| 홈 `/start` | 마네킹 무대에서 6개 동작 미리보기, 세트 수 1~5 선택 | `frontend/src/pages/StageHomePage.tsx`, `stretch/form/sets.ts` |
+| 홈 `/start` | 마네킹 무대에서 5개 동작 미리보기, 세트 수 1~5 선택 | `frontend/src/pages/StageHomePage.tsx`, `stretch/form/sets.ts` |
 | 코칭 `/coach/:motion` | 카메라 → Web Worker 안의 MediaPipe 자세 추정 → 판정 → 두 마네킹·카메라 창·안내 문구. 중립 자세 기준 맞추기, 단계별 5초 유지, 일시정지·끝내기 | `pages/FormCoachPage.tsx`, `coach/formPlayback.ts`, `pose/workerInference.ts`, `stretch/form/*` |
 | 기록 | 결과 저장(요약 8개 필드), 기록 목록·상세, 기간 삭제 | `backend/app/records.py`, `frontend/src/api/records.ts` |
 | 변화 보기 `/changes` | 최근 14일 날짜별 스트레칭 시간 막대, 최근 7일과 그 전 7일 비교. 기록 목록 API로 받은 요약을 브라우저에서 날짜별로 합산 | `pages/ChangesPage.tsx`, `api/records.ts` |
 | 운영 | Vercel 배포, Neon PostgreSQL, 빌드 시 마이그레이션, 생존·준비 점검 | 루트 `vercel.json`, `backend/app/build_migrate.py`, `readiness.py` |
 
-동작 6개: 목 옆으로 기울이기, 어깨 으쓱하기, 팔 위로 뻗기, 옆구리 늘이기, 팔 교차 어깨 늘이기, 양손 깍지 끼고 위로 뻗기(`frontend/src/stretch/form/motions.ts`).
+동작 5개: 목 옆으로 기울이기, 어깨 으쓱하기, 팔 위로 뻗기, 옆구리 늘이기, 양손 깍지 끼고 위로 뻗기(`frontend/src/stretch/form/motions.ts`). 팔 교차 어깨 늘이기는 2026-12-02에 서비스에서 뺐다(판정 코드와 기록 ID는 예전 기록 표시용으로 남김).
 
 ### 2.2 구현하지 않았거나 화면에서 뺀 것
 
@@ -257,7 +257,7 @@ BODYGUARD는 노트북 웹캠 하나로 스트레칭 동작을 코칭하는 웹 
 1. **실제 사람 정확도.** 판정 임계값은 후보값이고, 지금까지의 시험 입력은 합성 관절 좌표와 렌더링된 마네킹 영상뿐이다. 옷, 체형, 조명, 가림, 카메라 각도에 따라 결과가 달라질 수 있다. 관찰자 일치율 80%(NFR-04)와 위험한 오통과 집계가 다음 할 일이다.
 2. **사용자 평가.** 10명 이상, 만족도 4.0/5, Critical 0건(NFR-05) — 미실시. 절차는 [사용자평가서](user-evaluation.md)에 있다.
 3. **일반 노트북 성능.** 성능 측정은 Apple M4 한 대, 개발 서버, 합성 입력이다. 30fps 입력·저부하에서 포즈 입력 15.00회/초로 NFR-01 경계값에 닿았지만, 고부하에서는 6.7~14.9회/초였다. 종단 피드백 지연(NFR-02)과 CPU·배터리(NFR-06)는 측정하지 않았다.
-4. **2D 추정의 한계.** 앞뒤(깊이) 움직임은 부정확하다는 시제품 관찰이 있다(`docs/tasks.md` 347행). 그래서 6개 동작은 정면에서 보이는 좌우·위아래 움직임 위주로 골랐다.
+4. **2D 추정의 한계.** 앞뒤(깊이) 움직임은 부정확하다는 시제품 관찰이 있다(`docs/tasks.md` 347행). 그래서 동작은 정면에서 보이는 좌우·위아래 움직임 위주로 골랐다.
 
 ### 11.2 로컬 LLM 설명 (FR-21)
 
