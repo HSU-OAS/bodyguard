@@ -19,6 +19,11 @@ type Options = Readonly<{
   }>
   render(): unknown
   onFailure?(reason: Failure): void | Promise<void>
+  /**
+   * NFR-01 실측(2026-12-02): 결과가 오면 화면 갱신을 기다리지 않고 바로 다음 카메라 프레임을 읽는다.
+   * 다음 읽기는 카메라 프레임을 기다리므로 헛돌지 않으며, 빈 결과(null)에서는 화면 갱신 때 다시 읽는다.
+   */
+  continuous?: boolean
 }>
 type Failure = 'inference-error' | 'callback-error' | 'ownership-error' | 'cleanup-error'
 const consumed = new WeakSet<object>()
@@ -34,10 +39,15 @@ export function createOwnedPosePlayback(options: Options) {
   let request: Options['scheduler']['request'], cancel: Options['scheduler']['cancel']
   let render: Options['render']
   let onFailure: Options['onFailure']
+  let continuous = false
+  /** 화면 갱신 한 번 사이에 이어서 읽은 횟수. 기다림 없이 결과가 계속 와도 페이지가 멈추지 않게 막는다 */
+  let chained = 0
+  const MAX_CHAIN = 8
   try {
     ;({ generation, signal } = options.context)
     ;({ source, avatars, render } = options)
     onFailure = options.onFailure
+    continuous = options.continuous === true
     if (
       !Number.isSafeInteger(generation) ||
       generation <= 0 ||
@@ -150,6 +160,7 @@ export function createOwnedPosePlayback(options: Options) {
   }
   function acquire() {
     if (!active() || reading) return
+    let observed = false
     reading = Promise.resolve()
       .then(() => (active() ? read() : null))
       .then((frame) => {
@@ -157,7 +168,10 @@ export function createOwnedPosePlayback(options: Options) {
         if (frame.generation !== generation) fail('ownership-error')
         // A rig rejects stale/duplicate observations without inventing freshness.
         // Rendering/expiry must continue; this is not a resource-ownership failure.
-        else observe(frame)
+        else {
+          observe(frame)
+          observed = true
+        }
       })
       .catch((error) => {
         if (error instanceof ResourceCleanupError) fail('cleanup-error')
@@ -165,6 +179,7 @@ export function createOwnedPosePlayback(options: Options) {
       })
       .finally(() => {
         reading = null
+        if (continuous && observed && ++chained < MAX_CHAIN) acquire()
       })
   }
   function schedule() {
@@ -206,6 +221,7 @@ export function createOwnedPosePlayback(options: Options) {
             void Promise.resolve(result).catch(() => {})
             throw new Error()
           }
+          chained = 0
           acquire()
           schedule()
         } catch {
