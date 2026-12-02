@@ -662,5 +662,14 @@ export const FORM_RECORD_IDS: Record<FormMotionId, string> = {
   clasp: 'overhead-clasp',
 }
 
+// 사용자 요청(2026-12-02): 팔 교차 어깨 늘이기는 서비스에서 뺀다.
+// 판정 코드와 기록 ID는 남겨 예전 기록의 이름·자세 요약은 그대로 보인다.
+export const RETIRED_FORM_MOTIONS: readonly FormMotionId[] = ['cross']
+
+/** 홈에서 고르고 코칭을 시작할 수 있는 동작 */
+export const SELECTABLE_FORM_MOTIONS = (Object.keys(FORM_MOTIONS) as FormMotionId[]).filter(
+  (id) => !RETIRED_FORM_MOTIONS.includes(id),
+)
+
 export const isFormMotionId = (id: string | undefined): id is FormMotionId =>
-  !!id && Object.hasOwn(FORM_MOTIONS, id)
+  !!id && (SELECTABLE_FORM_MOTIONS as readonly string[]).includes(id)

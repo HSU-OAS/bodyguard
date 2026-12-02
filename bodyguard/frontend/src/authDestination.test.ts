@@ -18,6 +18,8 @@ it('아는 동작의 코칭 화면으로만 복귀한다', () => {
   expect(personalDestination('/coach/neck')).toBe('/coach/neck')
   expect(personalDestination('/coach/side?x=1')).toBe('/coach/side')
   expect(personalDestination('/coach/xyz')).toBeNull()
+  // 뺀 동작은 코칭 주소로도 열지 않는다(2026-12-02).
+  expect(personalDestination('/coach/cross')).toBeNull()
   expect(personalDestination('/coach/neck/extra')).toBeNull()
 })
 it('기록 UUID·기간과 자세 기록의 기존 페이지를 보존하며 모르는 query는 버린다', () => {

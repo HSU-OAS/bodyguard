@@ -7,7 +7,7 @@ import { dateRange, defaultPeriod, listRecords } from '../api/records'
 import { useAuth } from '../auth'
 import { createMannequinStage, renderPoseThumbnails } from '../avatar/mannequinStage'
 import { demoAmount } from '../coach/formPlayback'
-import { FORM_MOTIONS, FORM_RECORD_IDS } from '../stretch/form/motions'
+import { FORM_MOTIONS, FORM_RECORD_IDS, SELECTABLE_FORM_MOTIONS } from '../stretch/form/motions'
 import { clampSets, defaultSets, MAX_SETS, withSets } from '../stretch/form/sets'
 
 // 사용자 요청(2026-11-29) '이어서 하기': 기록에는 세트 수가 없어서 마지막으로 고른 세트 수를
@@ -76,7 +76,7 @@ const CARDS: Record<
     desc: '두 손을 깍지 끼고 머리 위로 쭉 뻗어요.',
   },
 }
-const IDS = Object.keys(FORM_MOTIONS) as FormMotionId[]
+const IDS = SELECTABLE_FORM_MOTIONS
 const NOTICES = 'https://github.com/HSU-OAS/bodyguard/blob/main/bodyguard/THIRD_PARTY_NOTICES.md'
 
 function greeting(now = new Date()) {
@@ -229,7 +229,10 @@ export function StageHomePage() {
             observedMs: list.total_observed_ms ?? 0,
           })
           // 목록은 최신순이다. 코칭 동작 기록만 이어서 할 수 있다.
-          const latest = list.items.find((item) => MOTION_OF_RECORD[item.motion_id])
+          // 뺀 동작(팔 교차)의 기록은 이어서 하기에 내놓지 않는다.
+          const latest = list.items.find((item) =>
+            SELECTABLE_FORM_MOTIONS.includes(MOTION_OF_RECORD[item.motion_id]),
+          )
           setLast(
             latest ? { id: MOTION_OF_RECORD[latest.motion_id], endedAt: latest.ended_at } : null,
           )
