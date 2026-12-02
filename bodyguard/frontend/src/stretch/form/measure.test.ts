@@ -72,6 +72,18 @@ describe('wrapDeg', () => {
 })
 
 describe('createSmoother', () => {
+  // NFR-01 실측(2026-12-02): 프레임이 2배로 늘어도 같은 시간에 같은 만큼만 따라간다.
+  it('follows by elapsed time, so 30fps smooths like the 15fps it was tuned at', () => {
+    const at15 = createSmoother()
+    at15(screenFrame(), 0)
+    const a = at15(screenFrame({ lean: 10 }), 1000 / 15)
+    const at30 = createSmoother()
+    at30(screenFrame(), 0)
+    at30(screenFrame({ lean: 10 }), 1000 / 30)
+    const b = at30(screenFrame({ lean: 10 }), 1000 / 15)
+    expect(b?.[11]?.x).toBeCloseTo(a?.[11]?.x ?? Number.NaN, 6)
+    expect(b?.[11]?.y).toBeCloseTo(a?.[11]?.y ?? Number.NaN, 6)
+  })
   it('moves part of the way toward each new frame', () => {
     const smooth = createSmoother(0.5)
     smooth(screenFrame())

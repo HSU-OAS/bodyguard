@@ -62,6 +62,58 @@ function setup() {
   return { ...options, options, abort, callbacks, fire, frame }
 }
 describe('owned continuous pose playback', () => {
+  // 실측(2026-12-02, MacBook M4): 추론은 약 30ms인데 화면 갱신을 기다렸다가 다음 카메라 프레임을
+  // 요청해서 카메라 프레임을 하나씩 놓쳤다(14.8fps). continuous면 결과가 오면 바로 다음 프레임을 읽는다.
+  it('reads the next camera frame right after a result when continuous, without waiting for render', async () => {
+    const f = setup()
+    let n = 0
+    f.source.read.mockImplementation(async () => (++n <= 3 ? f.frame(n) : null))
+    const playback = createOwnedPosePlayback({ ...f.options, continuous: true })
+    playback.start()
+    await f.fire(10)
+    await drain()
+    // 화면 갱신은 한 번뿐인데 결과 3개를 이어서 읽고, 빈 결과(null)에서 멈춘다(헛돌지 않는다).
+    expect(f.source.read).toHaveBeenCalledTimes(4)
+    expect(f.avatars.observe).toHaveBeenCalledTimes(3)
+    await playback.dispose()
+  })
+  it('never spins: a source that answers instantly is read at most a few times per render frame', async () => {
+    const f = setup()
+    let n = 0
+    f.source.read.mockImplementation(async () => f.frame(++n))
+    const playback = createOwnedPosePlayback({ ...f.options, continuous: true })
+    playback.start()
+    await f.fire(10)
+    for (let i = 0; i < 10; i++) await drain()
+    expect(f.source.read.mock.calls.length).toBeLessThanOrEqual(8)
+    await f.fire(26)
+    for (let i = 0; i < 10; i++) await drain()
+    expect(f.source.read.mock.calls.length).toBeLessThanOrEqual(16)
+    await playback.dispose()
+  })
+  it('keeps one read per render frame by default', async () => {
+    const f = setup()
+    f.source.read.mockImplementation(async () => f.frame(1))
+    const playback = createOwnedPosePlayback(f.options)
+    playback.start()
+    await f.fire(10)
+    await drain()
+    expect(f.source.read).toHaveBeenCalledTimes(1)
+    await playback.dispose()
+  })
+  it('stops reading continuously once disposed', async () => {
+    const f = setup()
+    let n = 0
+    f.source.read.mockImplementation(async () => f.frame(++n))
+    const playback = createOwnedPosePlayback({ ...f.options, continuous: true })
+    playback.start()
+    await f.fire(10)
+    await playback.dispose()
+    const reads = f.source.read.mock.calls.length
+    await drain()
+    await drain()
+    expect(f.source.read.mock.calls.length).toBe(reads)
+  })
   it('publishes only the fixed failure and lets its observer await dispose without deadlock', async () => {
     const f = setup(),
       observer = vi.fn<(reason: string) => void | Promise<void>>()
