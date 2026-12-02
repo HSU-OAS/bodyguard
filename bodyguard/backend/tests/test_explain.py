@@ -1,6 +1,7 @@
 """FR-21/IF-06: 기록 설명은 보조 기능이다. LLM이 없거나 틀리면 기본 문구로 대신한다."""
 
 import json
+import re
 from datetime import timedelta
 from uuid import uuid4
 
@@ -137,7 +138,7 @@ def test_ai_summary_passes_checks_and_sends_only_facts(harness: Harness) -> None
         "팔 위로 뻗기도 잘했어요.",  # 하지 않은 동작
         "**잘했어요** 목 옆으로 기울이기",  # 마크다운
         "좋아요",  # 너무 짧음
-        "가" * 301,  # 너무 김
+        "가" * 401,  # 너무 김(화면은 400자까지)
         "Great job on the stretch today!",  # 한국어 아님
     ],
 )
@@ -331,3 +332,42 @@ def test_impossible_saved_peak_is_left_out(harness: Harness) -> None:
     assert "170" not in text and "오른쪽 최대 16°" in text
     recent = explain(h, client(h, None), "/api/v1/explain/recent").json()["text"]
     assert "170" not in recent
+
+
+# 사용자 요청(2026-12-02): 자주 나온 안내로 "이런 모습이 보였으니 이렇게 해 보세요"를 알려 준다.
+def test_every_correction_cue_has_fixed_advice_without_numbers_or_banned_words() -> None:
+    from pathlib import Path
+
+    from app.explain import BANNED, CUE_TIPS
+
+    motions = Path(__file__).resolve().parents[2] / "frontend/src/stretch/form/motions.ts"
+    cues = set(re.findall(r"say\('bad', '([^']+)'", motions.read_text(encoding="utf-8")))
+    assert cues and cues == set(CUE_TIPS)
+    for seen, tip in CUE_TIPS.values():
+        assert not re.search(r"\d", seen + tip)
+        assert not any(word in seen + tip for word in BANNED)
+
+
+def test_advice_follows_the_most_frequent_cue_and_side_gap(harness: Harness) -> None:
+    h = harness
+    h.account()
+    record = save(h)
+    attach(h, record)
+    basic = explain(h, client(h, None), f"/api/v1/explain/record/{record}").json()["text"]
+    assert "어깨에 힘이 들어가 같이 올라가는 편이에요" in basic and "보세요" in basic
+    attach(h, save(h, ago=2))
+    llm = FakeLlm()
+    recent = explain(h, client(h, None), "/api/v1/explain/recent").json()["text"]
+    # 좌우 차이 8°(기준 5° 이상)가 먼저, 덜 움직인 쪽(오른쪽)을 말한다.
+    assert "오른쪽이 왼쪽보다 덜 움직였어요" in recent
+    assert len(recent) <= 400
+    llm.reply = (
+        "최근 14일 중 2일 스트레칭했어요. 오른쪽이 왼쪽보다 덜 움직였어요. "
+        "오른쪽 차례에는 숨을 내쉬며 천천히 조금 더 가 보세요."
+    )
+    assert explain(h, client(h, llm), "/api/v1/explain/recent").json()["source"] == "ai"
+    facts = json.loads(llm.sent()["messages"][1]["content"])  # type: ignore[index]
+    assert [a["보인 모습"] for a in facts["주의할 점"]][0].startswith(
+        "목 옆으로 기울이기에서 오른쪽이"
+    )
+    assert len(facts["주의할 점"]) == 2
