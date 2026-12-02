@@ -19,6 +19,7 @@ type Options<C extends OwnedResource, I extends OwnedResource, A extends Avatars
   // Private readiness work only. No avatar observation, progress or renderer authority.
   prepareSource?(source: Source): void | Promise<void>
   scheduler: PlaybackOptions['scheduler']
+  continuous?: PlaybackOptions['continuous']
   render(avatars: A): unknown
   onFailure(notice: Extract<ResourceNotice, { type: 'error' }>): void | Promise<void>
 }>
@@ -393,6 +394,7 @@ export function createOwnedPlaybackResources<
           },
         },
         scheduler: options.scheduler,
+        continuous: options.continuous,
         render: () => options.render(avatars),
         onFailure: (reason) => {
           poisoned = true
