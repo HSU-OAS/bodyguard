@@ -6,9 +6,10 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { AuthProvider } from '../auth'
 import { StageHomePage } from './StageHomePage'
 
-const fixture = vi.hoisted(() => ({ demos: [] as unknown[], thumbs: 0 }))
+const fixture = vi.hoisted(() => ({ demos: [] as unknown[], thumbs: 0, figures: [] as unknown[] }))
 vi.mock('../avatar/mannequinStage', () => ({
-  createMannequinStage() {
+  createMannequinStage(_canvas: unknown, opts: { figure?: string }) {
+    fixture.figures.push(opts.figure)
     return {
       setMe() {},
       setDemo(p: unknown) {
@@ -238,6 +239,22 @@ it('기록이 없으면 이어서 하기 대신 첫 스트레칭을 안내한다
   await open()
   await waitFor(() => expect(screen.getByText(/첫 스트레칭을 골라 보세요/)).toBeTruthy())
   expect(screen.queryByRole('button', { name: '다시 하기' })).toBeNull()
+})
+
+// 사용자 테스트 피드백(2026-12-02): "캐릭터가 더 다양했으면".
+it('인형 모양을 고르면 저장하고 무대를 그 모양으로 다시 만든다', async () => {
+  window.localStorage.removeItem('bodyguard:figure')
+  await open()
+  const group = screen.getByRole('group', { name: '인형 모양' })
+  const female = within(group).getByRole('button', { name: '여성형' })
+  expect(within(group).getByRole('button', { name: '기본형' }).getAttribute('aria-pressed')).toBe(
+    'true',
+  )
+  await act(async () => fireEvent.click(female))
+  expect(female.getAttribute('aria-pressed')).toBe('true')
+  expect(window.localStorage.getItem('bodyguard:figure')).toBe('female')
+  expect(fixture.figures.at(-1)).toBe('female')
+  window.localStorage.removeItem('bodyguard:figure')
 })
 
 it('메뉴에 내 계정과 도움말이 있고 자세 기록은 없다', async () => {
