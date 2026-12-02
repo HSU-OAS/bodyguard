@@ -1,0 +1,31 @@
+.advice-list {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent, #5aa9e6);
+  border-radius: 10px;
+}
+.advice-list strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.advice-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.advice-list li {
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.advice-list li span {
+  color: var(--muted);
+}
+.advice-list li b {
+  font-weight: 500;
+}

@@ -1,5 +1,7 @@
 // FR-R-03 결과 카드의 자세 요약. 측정값만 보여 주고 판정·진단하지 않는다.
 import type { FormSummary } from '../stretch/form/insights'
+import { formAdvice } from '../stretch/form/tips'
+import { AdviceList } from './AdviceList'
 import './FormInsightList.css'
 
 const num = (v: number, unit: '°' | '%') => `${Math.round(v)}${unit}`
@@ -33,6 +35,7 @@ export function FormInsightList({ summary }: { summary: FormSummary | null }) {
             .join(', ')}
         </p>
       )}
+      <AdviceList advice={formAdvice([], summary.cues, () => '')} />
     </section>
   )
 }
