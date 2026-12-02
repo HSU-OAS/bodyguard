@@ -132,6 +132,8 @@ test('F01 calibrates, coaches both sides, saves a real record and opens it', asy
   })
   await pose(page, {})
   await expect(page.locator('.fc-steps li[aria-current="step"]')).toHaveText('오른쪽')
+  // 단계 표시는 먼저 바뀌고, 정면으로 돌아온 것을 확인해야 오른쪽 수행이 시작된다.
+  await expect(page.locator('.fc-phase')).toHaveText('오른쪽 · 수행')
   await pose(page, { tilt: -25 })
   await expect(caption(page)).toHaveText('좋아요! 천천히 처음 자세로 돌아오세요', {
     timeout: 12_000,
