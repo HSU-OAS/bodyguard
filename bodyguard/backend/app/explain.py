@@ -29,6 +29,8 @@ Facts = dict[str, Any]
 KST = timezone(timedelta(hours=9))
 TIMEOUT_S = 8.0
 QUOTA_PER_HOUR = 30
+# 주의할 점까지 넣으면 300자를 넘는다. 화면(frontend api/explain.ts)은 400자까지 받는다.
+MAX_CHARS = 400
 
 # frontend/src/stretch/form/motions.ts FORM_RECORD_IDS와 같은 이름
 MOTIONS = {
@@ -83,7 +85,10 @@ SYSTEM = (
     "(7) 자세 측정값(각도·%)은 검증 중인 값이므로 받은 그대로 옮기고, 좋다·나쁘다 평가나 "
     "원인 추측을 하지 않는다. "
     "(8) '자세 요약'이나 '동작별 자세', '자주 나온 안내'가 있으면 반드시 그중 하나를 한 문장으로 "
-    "말한다. 좌우 차이가 있으면 그것을, 없으면 가장 오래 나온 안내를 고른다. 전체는 3~4문장."
+    "말한다. 좌우 차이가 있으면 그것을, 없으면 가장 오래 나온 안내를 고른다. "
+    "(9) '주의할 점'이 있으면 마지막에 그 첫 번째의 '보인 모습'과 '해 보면 좋은 것'을 "
+    "뜻을 바꾸지 않고 '~해 보세요'로 부드럽게 권한다. '주의할 점'에 없는 조언은 쓰지 않는다. "
+    "전체는 3~5문장."
 )
 
 
@@ -134,6 +139,52 @@ KINDS = "한 동작 종류"
 FORM = "자세 요약(검증 중인 측정값)"
 FORM_TREND = "동작별 자세(검증 중인 측정값)"
 CUES = "자주 나온 안내"
+ADVICE = "주의할 점"
+
+# 사용자 요청(2026-12-02): 자주 나온 교정 안내로
+# "이런 모습이 자주 보였으니 이렇게 해 보세요"를 알려 준다.
+# 동작 안내 문구(frontend/src/stretch/form/motions.ts의 'bad' 안내)에 미리 정한 문장만 쓴다.
+# LLM이 조언을 지어내지 않게, 진단·원인 추측 없이 자세를 고치는 방법만 말한다. 숫자를 넣지 않는다.
+CUE_TIPS: dict[str, tuple[str, str]] = {
+    "어깨가 따라 올라갔어요": (
+        "동작할 때 어깨에 힘이 들어가 같이 올라가는 편이에요.",
+        "시작 전에 숨을 내쉬며 어깨를 아래로 툭 내려놓고, 머리나 팔만 움직여 보세요.",
+    ),
+    "반대 방향이에요": (
+        "안내와 반대쪽으로 움직인 때가 있었어요.",
+        "화면은 거울처럼 보여요. 시작 전에 이번 차례가 왼쪽인지 오른쪽인지 먼저 확인해 보세요.",
+    ),
+    "조금만 덜 기울여요": (
+        "목표보다 많이 기울이는 편이에요.",
+        "세게 당기기보다 편안하게 당기는 느낌에서 멈추고 그 자리에서 유지해 보세요.",
+    ),
+    "고개는 그대로 두세요": (
+        "어깨를 올릴 때 고개가 같이 움직였어요.",
+        "시선을 화면 정면에 두고 턱을 살짝 당긴 채 어깨만 올려 보세요.",
+    ),
+    "팔은 옆에 내려 두세요": (
+        "어깨를 올릴 때 팔이 몸에서 벌어졌어요.",
+        "팔을 몸 옆에 붙이고 어깨만 귀 쪽으로 올려 보세요.",
+    ),
+    "양쪽 어깨를 같이 올려요": (
+        "한쪽 어깨가 덜 올라가는 편이에요.",
+        "화면에서 양쪽 어깨 높이를 보며 낮은 쪽을 조금 더 올려 맞춰 보세요.",
+    ),
+    "반대쪽 팔은 내려 두세요": (
+        "쉬는 팔도 같이 올라간 때가 있었어요.",
+        "쉬는 팔은 몸 옆에 편하게 내려 두고, 차례인 팔만 올려 보세요.",
+    ),
+    "몸이 옆으로 기울었어요": (
+        "팔을 올릴 때 몸이 옆으로 기우는 편이에요.",
+        "배에 살짝 힘을 주고 허리를 곧게 세운 채 팔만 위로 뻗어 보세요.",
+    ),
+    "몸이 한쪽으로 기울었어요": (
+        "깍지 낀 손이 한쪽으로 쏠리는 편이에요.",
+        "양팔 높이를 똑같이 맞추고 몸 가운데로 곧게 올려 보세요.",
+    ),
+}
+# 좌우 차이가 이 정도 이상이면 덜 움직인 쪽을 알려 준다(검증 중인 기준).
+GAP_TIP = {"°": 5, "%": 10}
 
 
 def _amount(value: float, unit: str) -> str:
@@ -175,6 +226,44 @@ def _cue_facts(cues: list[Facts]) -> list[Facts]:
     return [{"안내": c["text"], "시간": _duration(c["ms"])} for c in cues[:3] if c["ms"] >= 500]
 
 
+def _advice(cues: list[Facts], trends: list[Facts] | None = None) -> list[Facts]:
+    """자주 나온 안내와 좌우 차이로 만든 주의할 점(최대 2개). 정해 둔 문장만 쓴다."""
+    out: list[Facts] = []
+    for trend in trends or []:
+        sides = trend["방향별 평균 최대"]
+        left = next((s for s in sides if "왼" in s["방향"]), None)
+        right = next((s for s in sides if "오른" in s["방향"]), None)
+        gap = trend.get("좌우 차이")
+        if not (left and right and gap):
+            continue
+        unit = "%" if gap.endswith("%") else "°"
+        if int(gap.rstrip("°%")) < GAP_TIP[unit]:
+            continue
+        lv, rv = int(left["값"].rstrip("°%")), int(right["값"].rstrip("°%"))
+        weak, strong = (left, right) if lv < rv else (right, left)
+        out.append(
+            {
+                "보인 모습": f"{trend[MOTION]}에서 {_josa(weak['방향'], ('이', '가'))} "
+                f"{strong['방향']}보다 덜 움직였어요.",
+                "해 보면 좋은 것": f"{weak['방향']} 차례에는 숨을 내쉬며 천천히, "
+                "편안한 만큼만 조금 더 가 보세요.",
+            }
+        )
+        break
+    for cue in cues:
+        tip = CUE_TIPS.get(cue["안내"])
+        if tip and len(out) < 2:
+            out.append({"보인 모습": tip[0], "해 보면 좋은 것": tip[1]})
+    return out[:2]
+
+
+def _advice_sentence(f: Facts) -> str:
+    if not f.get(ADVICE):
+        return ""
+    a = f[ADVICE][0]
+    return f" {a['보인 모습']} {a['해 보면 좋은 것']}"
+
+
 def record_facts(row: Facts, recent: list[Facts], form: Facts | None = None) -> Facts:
     same = sum(1 for r in recent if r["motion_id"] == row["motion_id"])
     facts: Facts = {
@@ -198,6 +287,9 @@ def record_facts(row: Facts, recent: list[Facts], form: Facts | None = None) -> 
         cues = _cue_facts(form["cues"])
         if cues:
             facts[CUES] = cues
+            advice = _advice(cues)
+            if advice:
+                facts[ADVICE] = advice
     return facts
 
 
@@ -211,7 +303,7 @@ def record_basic(f: Facts) -> str:
         text += f" 자세 요약은 {_josa(parts, ('이에요', '예요'))}(검증 중인 측정값)."
     if f.get(CUES):
         text += f" 자주 나온 안내는 '{f[CUES][0]['안내']}'예요."
-    return text
+    return text + _advice_sentence(f)
 
 
 def form_trends(forms: list[tuple[str, Facts]]) -> list[Facts]:
@@ -264,6 +356,9 @@ def recent_facts(
         )
         if cues:
             extra[CUES] = cues
+        advice = _advice(cues, extra[FORM_TREND])
+        if advice:
+            extra[ADVICE] = advice
     return {
         "설명할 것": "최근 14일 스트레칭 기록",
         PERIOD: "최근 14일 (이번 주 = 최근 7일, 그 전 주 = 8~14일 전)",
@@ -288,6 +383,7 @@ def recent_basic(f: Facts) -> str:
         f"모두 {f[COUNT]}, 자세를 맞춰 유지한 시간은 {_josa(f[TOTAL], ('이에요', '예요'))}. "
         f"그 전 주 {f[LAST_WEEK]}, 이번 주 {_josa(f[THIS_WEEK], ('이에요', '예요'))}."
         + "".join(_trend_sentence(t) for t in f.get(FORM_TREND, [])[:2])
+        + _advice_sentence(f)
     )
 
 
@@ -371,7 +467,7 @@ def _values(value: object) -> set[int]:
 
 def acceptable(text: str, facts: Facts) -> str | None:
     """통과하면 None, 버리면 사유."""
-    if not 10 <= len(text) <= 300:
+    if not 10 <= len(text) <= MAX_CHARS:
         return "length"
     if re.search(r"[#*`|<>\[\]_~]|https?:", text):
         return "markup"
@@ -418,10 +514,10 @@ def register_explain(
             "think": False,
             "format": {
                 "type": "object",
-                "properties": {"text": {"type": "string", "maxLength": 300}},
+                "properties": {"text": {"type": "string", "maxLength": MAX_CHARS}},
                 "required": ["text"],
             },
-            "options": {"temperature": 0.2, "num_predict": 300},
+            "options": {"temperature": 0.2, "num_predict": 450},
             # 모델을 내리면 다시 올리는 데 10초 넘게 걸려 제한 시간을 넘긴다.
             "keep_alive": -1,
             "messages": [
