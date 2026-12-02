@@ -14,9 +14,16 @@ export function createVideoPoseSource(
     // FR-M-02/07: an already-used detector stamp; skip, never re-date older input.
     afterAt?: number
     detect(frame: VideoFrame, at: number): OwnedPoseResult | Promise<OwnedPoseResult>
+    /**
+     * NFR-01 실측(2026-12-02, MacBook M4): 결과 뒤 다음 프레임 요청까지 약 31ms를 기다려
+     * 카메라 프레임을 하나씩 놓쳤다(15.7fps). 켜면 추론하는 동안 다음 카메라 프레임을 미리 받아 둔다.
+     * 미리 받은 프레임도 같은 순서·소유 검사를 거치며, 쓰지 않으면 정리할 때 닫는다.
+     */
+    prefetch?: boolean
   }>,
 ) {
   const { video, stream, detect, afterAt } = ports
+  const prefetch = ports.prefetch === true
   const { generation, signal } = context
   if (
     typeof VideoFrame !== 'function' ||
@@ -86,90 +93,103 @@ export function createVideoPoseSource(
     cancel(true)
   }
   const events = ['emptied', 'error', 'abort'] as const
+  /** 추론하는 동안 미리 걸어 둔 다음 프레임(prefetch일 때만) */
+  let ahead: Promise<CapturedPoseInput<VideoFrame> | null> | null = null
+  function captureNext() {
+    return new Promise<CapturedPoseInput<VideoFrame> | null>((resolve, reject) => {
+      const reservation: Reservation = { id: null, live: true, resolve, reject }
+      pending = reservation
+      try {
+        const id = video.requestVideoFrameCallback((now, metadata) => {
+          if (!reservation.live || pending !== reservation) return
+          reservation.live = false
+          pending = null
+          try {
+            // Native callbacks must defer; a synchronous provider cannot create a
+            // frame before cancellation ownership has been registered.
+            if (reservation.id === null || !owns() || video.readyState < 2)
+              throw new Error('Video capture unavailable')
+            const sequence = metadata.presentedFrames,
+              mediaTime = metadata.mediaTime
+            if (
+              !Number.isSafeInteger(sequence) ||
+              sequence <= lastSequence ||
+              !Number.isFinite(now) ||
+              now < 0 ||
+              now <= lastAt ||
+              !Number.isFinite(mediaTime) ||
+              mediaTime < 0 ||
+              mediaTime <= lastMedia ||
+              !Number.isSafeInteger(Math.round(mediaTime * 1e6))
+            ) {
+              resolve(null)
+              return
+            }
+            const input = new VideoFrame(video, { timestamp: Math.round(mediaTime * 1e6) })
+            inputs.add(input)
+            const width = input.displayWidth,
+              height = input.displayHeight
+            if (
+              !Number.isSafeInteger(width) ||
+              width <= 0 ||
+              !Number.isSafeInteger(height) ||
+              height <= 0
+            ) {
+              release(input)
+              if (cleanupFailed) throw new ResourceCleanupError()
+              throw new Error('Video capture unavailable')
+            }
+            lastSequence = sequence
+            lastAt = now
+            lastMedia = mediaTime
+            resolve({
+              generation,
+              sequence,
+              at: now,
+              input,
+              image: Object.freeze({ width, height, imageIsMirrored: false }),
+            })
+          } catch (error) {
+            reject(
+              error instanceof ResourceCleanupError
+                ? error
+                : new Error('Video capture unavailable'),
+            )
+          }
+        })
+        if (!Number.isSafeInteger(id) || id < 0) throw new ResourceCleanupError()
+        reservation.id = id
+        if (!reservation.live || pending !== reservation) {
+          try {
+            video.cancelVideoFrameCallback(id)
+          } catch {
+            cleanupFailed = true
+          }
+        }
+      } catch (error) {
+        if (pending === reservation) pending = null
+        reservation.live = false
+        if (error instanceof ResourceCleanupError) cleanupFailed = true
+        reject(cleanupFailed ? new ResourceCleanupError() : new Error('Video capture unavailable'))
+      }
+    })
+  }
   const core = createOwnedPoseFrame(Object.freeze({ generation, signal }), {
     capture: () => {
       if (!owns()) throw new Error('Video capture unavailable')
-      return new Promise<CapturedPoseInput<VideoFrame> | null>((resolve, reject) => {
-        const reservation: Reservation = { id: null, live: true, resolve, reject }
-        pending = reservation
-        try {
-          const id = video.requestVideoFrameCallback((now, metadata) => {
-            if (!reservation.live || pending !== reservation) return
-            reservation.live = false
-            pending = null
-            try {
-              // Native callbacks must defer; a synchronous provider cannot create a
-              // frame before cancellation ownership has been registered.
-              if (reservation.id === null || !owns() || video.readyState < 2)
-                throw new Error('Video capture unavailable')
-              const sequence = metadata.presentedFrames,
-                mediaTime = metadata.mediaTime
-              if (
-                !Number.isSafeInteger(sequence) ||
-                sequence <= lastSequence ||
-                !Number.isFinite(now) ||
-                now < 0 ||
-                now <= lastAt ||
-                !Number.isFinite(mediaTime) ||
-                mediaTime < 0 ||
-                mediaTime <= lastMedia ||
-                !Number.isSafeInteger(Math.round(mediaTime * 1e6))
-              ) {
-                resolve(null)
-                return
-              }
-              const input = new VideoFrame(video, { timestamp: Math.round(mediaTime * 1e6) })
-              inputs.add(input)
-              const width = input.displayWidth,
-                height = input.displayHeight
-              if (
-                !Number.isSafeInteger(width) ||
-                width <= 0 ||
-                !Number.isSafeInteger(height) ||
-                height <= 0
-              ) {
-                release(input)
-                if (cleanupFailed) throw new ResourceCleanupError()
-                throw new Error('Video capture unavailable')
-              }
-              lastSequence = sequence
-              lastAt = now
-              lastMedia = mediaTime
-              resolve({
-                generation,
-                sequence,
-                at: now,
-                input,
-                image: Object.freeze({ width, height, imageIsMirrored: false }),
-              })
-            } catch (error) {
-              reject(
-                error instanceof ResourceCleanupError
-                  ? error
-                  : new Error('Video capture unavailable'),
-              )
-            }
-          })
-          if (!Number.isSafeInteger(id) || id < 0) throw new ResourceCleanupError()
-          reservation.id = id
-          if (!reservation.live || pending !== reservation) {
-            try {
-              video.cancelVideoFrameCallback(id)
-            } catch {
-              cleanupFailed = true
-            }
-          }
-        } catch (error) {
-          if (pending === reservation) pending = null
-          reservation.live = false
-          if (error instanceof ResourceCleanupError) cleanupFailed = true
-          reject(
-            cleanupFailed ? new ResourceCleanupError() : new Error('Video capture unavailable'),
-          )
-        }
-      })
+      if (ahead) {
+        const next = ahead
+        ahead = null
+        return next
+      }
+      return captureNext()
     },
     detect: async (frame, at) => {
+      if (prefetch && !ahead && !pending && owns()) {
+        ahead = captureNext()
+        // 쓰이지 않고 정리될 수 있으므로 처리되지 않은 거부로 남기지 않는다. 쓰일 때는 원래 결과를 받는다.
+        ahead.catch(() => {})
+      }
       let result: OwnedPoseResult | undefined, resultClose: OwnedPoseResult['close'] | undefined
       let finished = false
       function finish() {

@@ -24,7 +24,7 @@ const deferred = <T>() => {
   })
   return { promise, resolve }
 }
-function setup(afterAt?: number) {
+function setup(afterAt?: number, options: { prefetch?: boolean } = {}) {
   const abort = new AbortController()
   const track = Object.assign(new EventTarget(), {
     readyState: 'live',
@@ -50,7 +50,7 @@ function setup(afterAt?: number) {
   const detect = vi.fn().mockReturnValue(result)
   const source = createVideoPoseSource(
     { generation: 1, signal: abort.signal },
-    { video, stream, detect, afterAt },
+    { video, stream, detect, afterAt, ...options },
   )
   const emit = (now = 10, sequence = 1, mediaTime = 0.1) => {
     callback?.(now, {
@@ -75,6 +75,53 @@ function setup(afterAt?: number) {
   }
 }
 describe('owned decoded video pose source', () => {
+  // 실측(2026-12-02, MacBook M4): 결과 뒤 다음 프레임 요청까지 31ms를 기다려 카메라 프레임을
+  // 하나씩 놓쳤다(15.7fps). prefetch면 추론하는 동안 다음 카메라 프레임을 미리 받아 둔다.
+  it('captures the next camera frame while the current one is being detected when prefetching', async () => {
+    const f = setup(undefined, { prefetch: true })
+    const first = deferred<typeof f.result>()
+    f.detect.mockReturnValueOnce(first.promise)
+    const one = f.source.read()
+    await Promise.resolve()
+    f.emit(10, 1, 0.1)
+    await vi.waitFor(() => expect(f.detect).toHaveBeenCalledTimes(1))
+    // 추론 중에 다음 프레임 예약이 이미 걸려 있다.
+    expect(f.video.requestVideoFrameCallback).toHaveBeenCalledTimes(2)
+    f.emit(45, 2, 0.145)
+    first.resolve(f.result)
+    expect((await one)?.sequence).toBe(1)
+    // 다음 읽기는 새 화면을 기다리지 않고 미리 받은 프레임을 쓴다.
+    const two = await f.source.read()
+    expect(two?.sequence).toBe(2)
+    expect(two?.at).toBe(45)
+    expect(f.detect).toHaveBeenCalledTimes(2)
+    await f.source.dispose()
+    expect(FakeFrame.made.every((frame) => frame.close.mock.calls.length === 1)).toBe(true)
+  })
+  it('closes a prefetched frame nobody used on dispose', async () => {
+    const f = setup(undefined, { prefetch: true })
+    const one = f.source.read()
+    await Promise.resolve()
+    f.emit(10, 1, 0.1)
+    await one
+    f.emit(45, 2, 0.145)
+    await f.source.dispose()
+    expect(FakeFrame.made).toHaveLength(2)
+    expect(FakeFrame.made.every((frame) => frame.close.mock.calls.length === 1)).toBe(true)
+  })
+  it('does not prefetch by default', async () => {
+    const f = setup()
+    const first = deferred<typeof f.result>()
+    f.detect.mockReturnValueOnce(first.promise)
+    const one = f.source.read()
+    await Promise.resolve()
+    f.emit(10, 1, 0.1)
+    await vi.waitFor(() => expect(f.detect).toHaveBeenCalledTimes(1))
+    expect(f.video.requestVideoFrameCallback).toHaveBeenCalledTimes(1)
+    first.resolve(f.result)
+    await one
+    await f.source.dispose()
+  })
   it.each([-1, NaN, Infinity, -Infinity])(
     'rejects invalid detector handoff %s before any capture',
     (afterAt) => {
