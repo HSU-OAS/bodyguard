@@ -110,14 +110,26 @@ export const riseOf = (m: Measure, b: Baseline) => ({
   right: b.gap.right - m.gap.right,
 })
 
-/** 지수 이동 평균. 사라진 팔 점은 버리고, 측정이 끊기면 처음부터 다시 시작한다 */
-export function createSmoother(k = 0.45): (f: ScreenFrame | null) => ScreenFrame | null {
+/** 판정 기준을 맞춘 추론 간격(약 15fps). 시간을 주면 이 간격 기준의 k를 흐른 시간에 맞게 바꾼다 */
+export const SMOOTH_REF_MS = 1000 / 15
+
+/** 지수 이동 평균. 사라진 팔 점은 버리고, 측정이 끊기면 처음부터 다시 시작한다.
+ * NFR-01 실측(2026-12-02): 추론이 15→30fps로 빨라져도 같은 시간에 같은 만큼만 따라가도록
+ * 시각(ms)을 주면 k를 1-(1-k)^(경과/66.7ms)로 바꾼다. 시각이 없으면 예전처럼 프레임마다 k다. */
+export function createSmoother(
+  k = 0.45,
+): (f: ScreenFrame | null, at?: number) => ScreenFrame | null {
   let last: ScreenFrame | null = null
-  return (f) => {
+  let lastAt: number | null = null
+  return (f, at) => {
     if (!f) {
       last = null
+      lastAt = null
       return null
     }
+    const dt = at !== undefined && lastAt !== null ? Math.min(500, Math.max(0, at - lastAt)) : null
+    if (at !== undefined) lastAt = at
+    const share = dt === null ? k : 1 - (1 - k) ** (dt / SMOOTH_REF_MS)
     const next: ScreenFrame = {}
     for (const key of Object.keys(f)) {
       const i = Number(key) as JointIndex
@@ -125,7 +137,7 @@ export function createSmoother(k = 0.45): (f: ScreenFrame | null) => ScreenFrame
       if (!raw) continue
       const old = last?.[i]
       next[i] = old
-        ? { x: old.x + (raw.x - old.x) * k, y: old.y + (raw.y - old.y) * k, v: raw.v }
+        ? { x: old.x + (raw.x - old.x) * share, y: old.y + (raw.y - old.y) * share, v: raw.v }
         : { ...raw }
     }
     last = next
