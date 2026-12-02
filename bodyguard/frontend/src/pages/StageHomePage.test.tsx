@@ -105,7 +105,8 @@ async function open() {
   await screen.findByRole('heading', { name: /민수님/ })
 }
 
-it('lists the six motions in catalogue order with thumbnails', async () => {
+// 사용자 요청(2026-12-02): 팔 교차 어깨 늘이기는 뺐다.
+it('lists the five motions in catalogue order with thumbnails', async () => {
   await open()
   const cards = within(screen.getByRole('group', { name: '스트레칭 고르기' })).getAllByRole(
     'button',
@@ -115,10 +116,9 @@ it('lists the six motions in catalogue order with thumbnails', async () => {
     '어깨으쓱하기',
     '팔위로뻗기',
     '옆구리늘이기',
-    '팔교차어깨늘이기',
     '깍지끼고위로뻗기',
   ])
-  await waitFor(() => expect(fixture.thumbs).toBe(6))
+  await waitFor(() => expect(fixture.thumbs).toBe(5))
 })
 
 it('starts the chosen motion from the call to action', async () => {
@@ -192,6 +192,22 @@ it('이어서 하기는 가장 최근 기록의 동작을 마지막으로 고른
   await act(async () => fireEvent.click(resume))
   expect(screen.getByText('코칭 화면')).toBeTruthy()
   window.localStorage.removeItem('bodyguard:sets:neck')
+})
+
+it('뺀 동작(팔 교차)의 기록은 이어서 하기에 내놓지 않는다', async () => {
+  const items = (records.body as { items: { motion_id: string }[] }).items
+  records = {
+    status: 200,
+    body: {
+      items: [{ ...items[0], motion_id: 'cross-body-shoulder' }, items[1]],
+      has_more: false,
+      total_count: 2,
+      total_observed_ms: 12 * 60000,
+    },
+  }
+  await open()
+  await screen.findByRole('button', { name: '다시 하기' })
+  expect(screen.getByText('목 옆으로 기울이기', { selector: '.sh-resume b' })).toBeTruthy()
 })
 
 // 사용자 요청(2026-12-01): 한 번에 30초가 안 되는 기록이 "1회 · 0분"으로 보여 고장처럼 보였다.
