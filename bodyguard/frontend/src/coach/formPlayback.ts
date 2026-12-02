@@ -136,7 +136,7 @@ export function createFormObserver(motion: FormMotion) {
         smooth(null)
         return lost()
       }
-      const screen = smooth(landmarksToScreen(frame.result.landmarks[0], frame.image))
+      const screen = smooth(landmarksToScreen(frame.result.landmarks[0], frame.image), frame.at)
       const m = screen ? measure(screen) : null
       if (!m) {
         hint = 'not-visible'
@@ -326,6 +326,9 @@ export function createFormPlayback(
         stream: camera.stream,
         detect: inference.detect,
       }),
+    // NFR-01 실측(2026-12-02, MacBook M4): 화면 갱신마다 한 번 읽으면 카메라 30fps 중 절반만 써서
+    // 14.8fps였다(목표 15fps). 결과가 오면 바로 다음 카메라 프레임을 읽는다. 판정은 시간 기준이라 그대로다.
+    continuous: true,
     scheduler: {
       request: (tick) => requestAnimationFrame(() => tick(performance.now())),
       cancel: (handle) => cancelAnimationFrame(handle),
