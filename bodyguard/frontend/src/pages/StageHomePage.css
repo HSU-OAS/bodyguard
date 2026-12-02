@@ -374,6 +374,38 @@
   padding: 3px 9px;
   border-radius: 999px;
 }
+/* 사용자 테스트 피드백(2026-12-02): 인형 모양 고르기 */
+.sh-figure {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin: 12px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--sh-ink-2);
+}
+.sh-figure legend {
+  float: left;
+  margin-right: 4px;
+  padding: 0;
+}
+.sh-figure button {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--sh-line);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.sh-figure button[aria-pressed="true"] {
+  border-color: var(--sh-cyan);
+  background: rgba(56, 189, 248, 0.18);
+  color: #fff;
+  font-weight: 700;
+}
 /* FR-S-02 세트 수 고르기 */
 .sh-sets {
   border: 0;

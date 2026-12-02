@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router'
 import { boundRecordRequest, type RecordBinding } from '../api/recordBinding'
 import { dateRange, defaultPeriod, listRecords } from '../api/records'
 import { useAuth } from '../auth'
+import { FIGURES, type Figure, readFigure, saveFigure } from '../avatar/figurePreference'
 import { createMannequinStage, renderPoseThumbnails } from '../avatar/mannequinStage'
 import { demoAmount } from '../coach/formPlayback'
 import { warmPoseAssets } from '../pose/warmup'
@@ -123,6 +124,7 @@ export function StageHomePage() {
   const selectedRef = useRef<FormMotionId | null>(null)
   const cycleFrom = useRef(0)
   const [selected, setSelected] = useState<FormMotionId | null>(null)
+  const [figure, setFigure] = useState<Figure>(readFigure)
   const [sets, setSets] = useState(1)
   const [folded, setFolded] = useState({ left: false, right: false })
   const [nickname, setNickname] = useState<string | null>(null)
@@ -163,7 +165,7 @@ export function StageHomePage() {
     if (!canvas) return
     let stage: ReturnType<typeof createMannequinStage>
     try {
-      stage = createMannequinStage(canvas, { mode: 'single', sway: true })
+      stage = createMannequinStage(canvas, { mode: 'single', sway: true, figure })
     } catch {
       return
     }
@@ -182,7 +184,7 @@ export function StageHomePage() {
       cancelAnimationFrame(frame)
       stage.dispose()
     }
-  }, [])
+  }, [figure])
 
   // 사용자 테스트 피드백(2026-12-02, 반응 느림): 홈이 뜬 뒤 한가할 때 코칭 파일을 미리 받는다.
   useEffect(() => {
@@ -412,6 +414,23 @@ export function StageHomePage() {
                 <br />
                 {CARDS[id].name[1]}
               </span>
+            </button>
+          ))}
+        </fieldset>
+        {/* 사용자 테스트 피드백(2026-12-02): 인형 모양을 고를 수 있게 한다 */}
+        <fieldset className="sh-figure">
+          <legend>인형 모양</legend>
+          {FIGURES.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={figure === f.id}
+              onClick={() => {
+                saveFigure(f.id)
+                setFigure(f.id)
+              }}
+            >
+              {f.label}
             </button>
           ))}
         </fieldset>
