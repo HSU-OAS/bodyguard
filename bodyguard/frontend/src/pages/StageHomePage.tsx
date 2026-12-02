@@ -7,6 +7,7 @@ import { dateRange, defaultPeriod, listRecords } from '../api/records'
 import { useAuth } from '../auth'
 import { createMannequinStage, renderPoseThumbnails } from '../avatar/mannequinStage'
 import { demoAmount } from '../coach/formPlayback'
+import { warmPoseAssets } from '../pose/warmup'
 import { FORM_MOTIONS, FORM_RECORD_IDS, SELECTABLE_FORM_MOTIONS } from '../stretch/form/motions'
 import { clampSets, defaultSets, MAX_SETS, withSets } from '../stretch/form/sets'
 
@@ -181,6 +182,11 @@ export function StageHomePage() {
       cancelAnimationFrame(frame)
       stage.dispose()
     }
+  }, [])
+
+  // 사용자 테스트 피드백(2026-12-02, 반응 느림): 홈이 뜬 뒤 한가할 때 코칭 파일을 미리 받는다.
+  useEffect(() => {
+    warmPoseAssets()
   }, [])
 
   // 카드 썸네일: 각 동작의 목표 자세를 한 번씩 찍는다.
