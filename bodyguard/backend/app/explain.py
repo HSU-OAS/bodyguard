@@ -86,16 +86,34 @@ SYSTEM = (
     "원인 추측을 하지 않는다. "
     "(8) '자세 요약'이나 '동작별 자세', '자주 나온 안내'가 있으면 반드시 그중 하나를 한 문장으로 "
     "말한다. 좌우 차이가 있으면 그것을, 없으면 가장 오래 나온 안내를 고른다. "
-    "(9) '주의할 점'이 있으면 마지막에 그 첫 번째의 '보인 모습'과 '해 보면 좋은 것'을 "
-    "뜻을 바꾸지 않고 '~해 보세요'로 부드럽게 권한다. '주의할 점'에 없는 조언은 쓰지 않는다. "
+    "(9) 조언·권유·주의 문장('~해 보세요', '~주의해요')을 쓰지 않는다. "
     "전체는 3~5문장."
 )
+# 2026-12-02 AI 코치 시험: 이 규칙을 '주의할 점'이 없는 기록에도 보내자, 모델이 5번 중 5번
+# "주의할 점으로 … 해 보세요"를 지어냈다. 그래서 '주의할 점'이 있을 때만 이 규칙으로 바꾼다.
+ADVICE_RULE = (
+    "(9) '주의할 점'의 첫 번째 '보인 모습'과 '해 보면 좋은 것'을 마지막에 "
+    "뜻을 바꾸지 않고 '~해 보세요'로 부드럽게 권한다. '주의할 점'에 없는 조언은 쓰지 않는다. "
+)
+
+
+def system_prompt(facts: Facts) -> str:
+    if ADVICE not in facts:
+        return SYSTEM
+    return SYSTEM.replace(
+        "(9) 조언·권유·주의 문장('~해 보세요', '~주의해요')을 쓰지 않는다. ", ADVICE_RULE
+    )
 
 
 RETRY = (
     "앞 답에 JSON에 없는 숫자나 단위가 있어요. JSON 값을 단위까지 그대로 옮겨 다시 써 주세요. "
     "'스트레칭한 날'은 '~일', 횟수는 '~번'이에요."
 )
+RETRY_ADVICE = (
+    "JSON에 '주의할 점'이 없어요. 조언·권유·주의 문장 없이 JSON에 있는 사실만 다시 써 주세요."
+)
+# 지시문을 지키지 않고 조언을 지어낸 답은 숫자 검사로는 걸러지지 않아 권유 표현을 따로 막는다.
+ADVICE_WORDS = re.compile(r"주의|보세요|하세요|보면 좋|보인 모습|신경 ?써|해 봐요")
 
 
 class ExplainOut(BaseModel):
@@ -476,6 +494,8 @@ def acceptable(text: str, facts: Facts) -> str | None:
         return "language"
     if any(word in text for word in BANNED):
         return "banned"
+    if ADVICE not in facts and ADVICE_WORDS.search(text):
+        return "advice"
     named = {m for m in MOTIONS.values() if m in text}
     if not named <= set(
         re.findall(
@@ -521,7 +541,7 @@ def register_explain(
             # 모델을 내리면 다시 올리는 데 10초 넘게 걸려 제한 시간을 넘긴다.
             "keep_alive": -1,
             "messages": [
-                {"role": "system", "content": SYSTEM},
+                {"role": "system", "content": system_prompt(facts)},
                 {"role": "user", "content": json.dumps(facts, ensure_ascii=False)},
             ],
         }
@@ -552,7 +572,10 @@ def register_explain(
                             "role": "assistant",
                             "content": json.dumps({"text": text}, ensure_ascii=False),
                         },
-                        {"role": "user", "content": RETRY},
+                        {
+                            "role": "user",
+                            "content": RETRY_ADVICE if reason == "advice" else RETRY,
+                        },
                     ]
             return None
         except httpx2.TimeoutException:

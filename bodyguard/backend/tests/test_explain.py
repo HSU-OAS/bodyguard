@@ -140,6 +140,9 @@ def test_ai_summary_passes_checks_and_sends_only_facts(harness: Harness) -> None
         "좋아요",  # 너무 짧음
         "가" * 401,  # 너무 김(화면은 400자까지)
         "Great job on the stretch today!",  # 한국어 아님
+        # 2026-12-02 실제 본 오류: '주의할 점'이 없는데 조언을 지어냄
+        "목 옆으로 기울이기를 끝까지 마쳤어요. 목이 너무 많이 꺾이지 않도록 주의해 보세요.",
+        "목 옆으로 기울이기를 끝까지 마쳤어요. 다음에는 천천히 해 보세요.",
     ],
 )
 def test_rejected_ai_text_falls_back(harness: Harness, reply: str) -> None:
@@ -168,6 +171,23 @@ def test_one_retry_with_feedback_after_a_rejected_answer(harness: Harness) -> No
     assert len(llm.requests) == 2
     retry = llm.sent()["messages"]
     assert retry[-2]["role"] == "assistant" and "단위" in retry[-1]["content"]  # type: ignore[index]
+
+
+def test_made_up_advice_is_retried_with_its_own_feedback(harness: Harness) -> None:
+    h = harness
+    h.account()
+    record = save(h)
+    llm = FakeLlm()
+    good = "목 옆으로 기울이기를 끝까지 마쳤어요. 20초 동안 자세를 유지했어요."
+    llm.reply = ["목 옆으로 기울이기를 끝까지 마쳤어요. 어깨에 힘을 빼 보세요.", good]
+    body = explain(h, client(h, llm), f"/api/v1/explain/record/{record}").json()
+    assert body == {"text": good, "source": "ai"}
+    first = json.loads(llm.requests[0].content)
+    assert "주의할 점" not in json.loads(first["messages"][1]["content"])
+    # 원인: '주의할 점'을 권하라는 규칙이 없는 기록에도 가서 모델이 조언을 지어냈다.
+    assert "'주의할 점'의 첫 번째" not in first["messages"][0]["content"]
+    assert "조언·권유·주의 문장" in first["messages"][0]["content"]
+    assert "'주의할 점'이 없어요" in llm.sent()["messages"][-1]["content"]  # type: ignore[index]
 
 
 @pytest.mark.parametrize("failure", [httpx2.TimeoutException("slow"), 500])
@@ -367,6 +387,7 @@ def test_advice_follows_the_most_frequent_cue_and_side_gap(harness: Harness) -> 
     )
     assert explain(h, client(h, llm), "/api/v1/explain/recent").json()["source"] == "ai"
     facts = json.loads(llm.sent()["messages"][1]["content"])  # type: ignore[index]
+    assert "'주의할 점'의 첫 번째" in llm.sent()["messages"][0]["content"]  # type: ignore[index]
     assert [a["보인 모습"] for a in facts["주의할 점"]][0].startswith(
         "목 옆으로 기울이기에서 오른쪽이"
     )
