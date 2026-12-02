@@ -7,6 +7,8 @@ import type { RecordBinding } from '../api/recordBinding'
 import { dateRange, listRecords, localDay } from '../api/records'
 import { useAuth } from '../auth'
 import { motionLabel } from '../catalog/motionLabels'
+import { AdviceList } from '../components/AdviceList'
+import { formAdvice } from '../stretch/form/tips'
 import { formTrends } from '../stretch/form/trends'
 import './ChangesPage.css'
 
@@ -239,6 +241,7 @@ export function ChangesPage() {
                 .join(', ')}
             </p>
           )}
+          <AdviceList advice={formAdvice(trends.motions, trends.cues, motionLabel)} />
         </section>
       )}
       <p className="changes-links">

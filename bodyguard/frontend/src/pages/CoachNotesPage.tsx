@@ -27,8 +27,8 @@ export function CoachNotesPage() {
       <p className="eyebrow">AI COACH</p>
       <h1 id="coach-notes-title">AI 코치</h1>
       <p className="muted">
-        최근 14일 동안 저장한 스트레칭 기록을 정리해 드려요. 기록의 횟수와 시간만 보고 쓰며, 자세를
-        판정하거나 몸 상태를 말하지 않아요.
+        최근 14일 동안 저장한 스트레칭 기록과 자세 요약을 정리하고, 자주 나온 안내에 맞춰 다음에 해
+        볼 것을 알려 드려요. 기록에 있는 숫자만 쓰며, 몸 상태를 진단하지 않아요.
       </p>
       <div className="changes-card">
         {binding ? (

@@ -13,6 +13,7 @@ from datetime import UTC, datetime, timedelta
 import httpx2
 
 from app.explain import (
+    MAX_CHARS,
     MOTIONS,
     RETRY,
     SYSTEM,
@@ -101,10 +102,10 @@ def ask(facts: dict, previous: str | None = None) -> tuple[float, str]:
         "keep_alive": -1,
         "format": {
             "type": "object",
-            "properties": {"text": {"type": "string", "maxLength": 300}},
+            "properties": {"text": {"type": "string", "maxLength": MAX_CHARS}},
             "required": ["text"],
         },
-        "options": {"temperature": 0.2, "num_predict": 300},
+        "options": {"temperature": 0.2, "num_predict": 450},
         "messages": [
             {"role": "system", "content": SYSTEM},
             {"role": "user", "content": json.dumps(facts, ensure_ascii=False)},
