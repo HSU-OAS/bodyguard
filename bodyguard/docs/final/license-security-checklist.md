@@ -125,7 +125,7 @@ AGPL은 네트워크로 서비스만 해도 소스 제공 의무가 생긴다. �
 | S18 | 로그에 좌표·비밀값 없음 | ✅ | 프런트 운영 코드에 `console.log/info/debug` 없음(`grep -rn "console\.\(log\|info\|debug\)" frontend/src`, 시험·vendor 제외 0건). 백엔드 로그는 실패 사실 2줄뿐("Password recovery delivery failed" 등). PKCE 값을 DEBUG로 찍는 Authlib 로거와 URL·헤더를 찍을 수 있는 httpx2/psycopg 로거를 끔 | `main.py` 185~189행, `readiness.py` |
 | S19 | 영상·좌표 외부 전송 없음 | ✅ | `MediaRecorder`, `toDataURL`, `toBlob` 사용 없음(`grep`). 코칭 20초 동안 네트워크 요청 10건 모두 같은 출처 GET, 본문 0B. 서버 기록 입력은 8개 요약 필드만 받고 그 외 필드는 거부(`extra="forbid"`). 자세 요약은 8KB 이하 JSON이며 좌표·모르는 필드는 422로 거부 | `performance-evaluation.md` 6절, `records.py` `StretchInput`, `form_summaries.py` |
 | S21 | 로컬 LLM 연결 | ✅ | LLM에는 서버가 DB에서 만든 집계 사실만 보낸다(이름·이메일·계정 ID·기록 ID·좌표·영상 없음). 운영에서 LLM 주소를 설정하면 HTTPS와 32자 이상 토큰이 있어야 서버가 시작된다. 노트북 쪽 게이트는 토큰이 맞는 `POST /api/chat`만 받는다(32KB, 분당 60회, 저장소 밖 스크립트). 계정당 시간당 30회 제한. 생성 문장은 저장하지 않는다 | `backend/app/config.py`, `backend/app/explain.py`, [LLM 설명 평가서](llm-evaluation.md) |
-| S20 | 봇·과다 요청 | ⚠️ | 플랫폼 차원에서 Vercel 보안 체크포인트가 과다 요청 클라이언트에 403을 냈다(성능평가서 4.3절). 의도한 설정인지, 정상 사용자에게 영향이 없는지는 확인하지 않음 | 2026-11-29 `curl` 관찰 |
+| S20 | 봇·과다 요청 | ✅ | 프로젝트에는 Vercel이 모든 배포에 켜 두는 DDoS 자동 완화만 있다. 사용자 규칙 0개, 봇 보호 꺼짐, 공격 모드 꺼짐이고 11-26~12-03 방화벽 설정 변경 기록이 없다. 11-29에 스크립트(`curl`)가 받은 403은 이 자동 완화의 챌린지다(방화벽 기록상 최근 30일 챌린지 210건 모두 DDoS 자동 완화). 챌린지는 브라우저가 자바스크립트를 실행해 자동으로 통과하고, 자바스크립트를 실행하지 못하는 스크립트만 막힌다(Vercel 문서). 사용자 테스트(12-02, 10명)를 포함한 최근 3일은 허용 2.8천 건, 챌린지·거부 0건 | Vercel 프로젝트 방화벽 화면·감사 기록(2026-12-03 확인), [방화벽 개념](https://vercel.com/docs/vercel-firewall/firewall-concepts), [DDoS 완화](https://vercel.com/docs/vercel-firewall/ddos-mitigation) |
 
 ### 3.3 의존성 취약점 검사
 
@@ -162,7 +162,7 @@ Found no known vulnerabilities and no adverse project statuses in 57 packages
 |---|---|---|---|
 | 라이선스 | GPL 사본·수정 내역·빌드 고지·고지 검사, MediaPipe Apache-2.0 전문 동봉(12-03), AGPL 없음, 홈의 오픈소스 안내 링크, 로컬 LLM 구성요소는 배포하지 않음 | 설치물 원문 일부 미확인 | — |
 | 인증·세션 | argon2, 서버 세션, `__Host-` 쿠키, CSRF, 입력 검증, 본인 범위, Vercel 실제 사용자 IP 기준 횟수 제한(12-03) | — | — |
-| 전송·운영 | HTTPS+HSTS, API no-store, 비밀값 환경 변수, 마이그레이션 게이트, 준비 점검, HTML CSP(메타 태그)와 기본 보안 헤더 3종, LLM 연결 토큰 게이트 | 보안 체크포인트 영향 미확인 | — |
+| 전송·운영 | HTTPS+HSTS, API no-store, 비밀값 환경 변수, 마이그레이션 게이트, 준비 점검, HTML CSP(메타 태그)와 기본 보안 헤더 3종, LLM 연결 토큰 게이트, Vercel DDoS 자동 완화(브라우저 사용자 영향 없음 확인, 12-03) | — | — |
 | 개인정보 | 영상·좌표 외부 전송 없음(네트워크 기록), 기록 8개 필드와 좌표 없는 자세 요약만 저장, LLM에는 집계 사실만, 로그에 좌표 없음 | — | — |
 | 의존성 | 운영·개발 npm, 백엔드 모두 알려진 취약점 0건(2026-12-03 갱신 후 재검사) | — | — |
 
