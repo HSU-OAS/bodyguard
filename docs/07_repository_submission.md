@@ -1,32 +1,44 @@
 # 형상관리 및 테스트 URL 제출 안내
 
-확인일: 2026-11-12 · 팀: UHI · 프로젝트: BODYGUARD
+확인일: 2026-12-03 · 팀: UHI · 프로젝트: BODYGUARD
 
-## 공유 스프레드시트 입력값
+## 최종 제출값 (2026-12-03)
 
-[수업 형상관리 표](https://docs.google.com/spreadsheets/d/1rhlkvuK0nsFdw1uiZlTyhJmVGplxwAFyeO7jU1Q0w7M/edit)의 **UHI 행**에 아래 값을 사용한다. 다른 팀의 행은 변경하지 않는다.
+[수업 형상관리 표](https://docs.google.com/spreadsheets/d/1rhlkvuK0nsFdw1uiZlTyhJmVGplxwAFyeO7jU1Q0w7M/edit)의 **UHI 행**에 들어 있는 값이다.
 
-| 열 | 입력값 |
+| 열 | 값 |
 | --- | --- |
 | 팀명 | UHI |
 | Url | https://github.com/HSU-OAS/bodyguard |
-| README 등록 | 등록 |
-| Repository 구성 | 등록 |
+| README 등록 | 등록 ([README](../README.md)를 프로젝트 계획서 구성으로 작성) |
+| Test URL | https://bodyguard-black.vercel.app/ |
+| AI접근 | `4.딥러닝` (사전 학습된 MediaPipe 포즈 모델) |
+| 서비스유형 | Web |
+| 기타 | 시연용 시험 계정. 계정 정보는 표의 UHI 행에 있다 |
+
+운영 서비스는 데스크톱 Chrome과 웹캠으로 이용한다. 이메일로 새로 가입하거나, 시연용 시험 계정으로 로그인한다. 사용 방법은 [사용자 안내서](../bodyguard/docs/user-manual.md)에 있다.
+
+## 저장소 구성과 제출 근거 (최종)
+
+| 요구 항목 | 실제 저장 위치 |
+| --- | --- |
+| README를 Project Charter로 구성 | [README](../README.md): 문제·목적·목표와 결과·사용자·범위·기능·오픈소스·구성·마일스톤·팀 역할·라이선스 |
+| 문서 | [최종 문서](../bodyguard/docs/final/) · [개발 문서](../bodyguard/docs/) · [주차별 제출 기록](./) |
+| 소스 | [React 웹](../bodyguard/frontend/src/) · [FastAPI API](../bodyguard/backend/app/) |
+| 기타 | [MIT 라이선스](../LICENSE) · [제3자 고지](../bodyguard/THIRD_PARTY_NOTICES.md) · [mannequin.js 수정 내역](../bodyguard/frontend/src/vendor/mannequin-js/MODIFICATIONS.md) |
+
+---
+
+아래는 2026-11-12 공개 검수본(GitHub Pages) 시점의 기록이다. 지금의 Test URL은 위 운영 주소이며, 검수본은 이전 아바타 시제품이다.
+
+## 2026-11-12 당시 입력값
+
+| 열 | 입력값 |
+| --- | --- |
 | Test URL | https://hsu-oas.github.io/bodyguard/ — ID: 불필요 / Password: 불필요 |
-| AI접근 | 딥러닝 — 기존 분류표 기준 `4.딥러닝` |
-| 서비스유형 | Web — 기존 분류표 기준 `2.Web` |
 | 기타 | 웹캠·후보 아바타 검수용 시제품. 전체 서비스는 개발 중. |
 
-2026-11-12 CEO가 공유표는 직접 입력하기로 했다. 위 표는 저장소와 공개 URL을 확인해 준비한 **입력할 값**이며, 시트의 입력 완료를 확인한 기록이 아니다. 실제 UHI 행과 드롭다운을 확인해 입력한다. 연결 계정에는 공유표 열람 권한이 없어 현재 셀 값은 재확인하지 못했다.
-
-Test URL과 ID·Password가 한 셀인 경우 다음 내용을 함께 입력한다.
-
-```text
-https://hsu-oas.github.io/bodyguard/
-ID: 불필요 / Password: 불필요 (비로그인 검수 페이지)
-```
-
-## 테스트 페이지 사용 방법
+## 당시 테스트 페이지 사용 방법
 
 2026-11-12 공개 검수본 교체 후 아래 흐름으로 이용한다. ID와 Password는 필요 없다.
 
@@ -39,7 +51,7 @@ ID: 불필요 / Password: 불필요 (비로그인 검수 페이지)
 
 홈의 인체는 정지 시안이며 검수 화면 오른쪽은 중립 자세다. 동작별 올바른 시범·잘못된 부위 판정·로그인·기록 저장을 시연하는 전체 서비스는 아니다. [배포 후 실제 확인 결과](../bodyguard/docs/review/pages-deployment-20261112/README.md) · [검수본 설명](../bodyguard/pages-preview/README.md)
 
-## 저장소 구성과 제출 근거
+## 당시 저장소 구성과 제출 근거
 
 | 요구 항목 | 실제 저장 위치 |
 | --- | --- |
@@ -62,7 +74,7 @@ ID: 불필요 / Password: 불필요 (비로그인 검수 페이지)
 | 브라우저 초기 화면 | Chrome 비로그인 새 컨텍스트에서 페이지와 JavaScript 로드, `웹캠 시작` 버튼과 보기 선택 표시. 페이지 오류·실패 요청 없음 |
 | ID·Password 요구 | 공개 검수본은 로그인 입력 없이 이용. 초기 화면의 비밀번호 입력 필드 0개 |
 | 실제 사람 웹캠·추종·자세 판정 | 이번 제출 점검에서는 미실행. 카메라를 시작하거나 영상을 수집하지 않음 |
-| 공유표 입력 | CEO가 직접 입력하기로 함. 이번 작업에서 현재 셀 값 확인·수정 및 입력 완료 확인은 하지 않음 |
+| 공유표 입력 | 팀이 직접 입력하기로 함. 이번 작업에서 현재 셀 값 확인·수정 및 입력 완료 확인은 하지 않음 |
 
 [접속 화면](images/public-preview-20261112.png)과 [브라우저 확인 결과](images/public-preview-20261112.json)를 함께 보존한다. 카메라를 시작하기 전의 대기 화면이며, 아바타 표시나 실제 추종·판정 성공을 입증하는 스크린샷이 아니다.
 
