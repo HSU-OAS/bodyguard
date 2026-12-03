@@ -19,6 +19,7 @@ import type { SessionSnapshot } from '../coaching/session'
 import { useRecordedPlayback } from '../coaching/useRecordedPlayback'
 import { AiSummary } from '../components/AiSummary'
 import { FormInsightList } from '../components/FormInsightList'
+import { useCoachWarmup } from '../components/useCoachWarmup'
 import { FORM_THRESHOLDS } from '../posture/thresholds'
 import { FORM_MOTIONS, FORM_RECORD_IDS, isFormMotionId } from '../stretch/form/motions'
 import { clampSets, withSets } from '../stretch/form/sets'
@@ -73,6 +74,8 @@ const CALIBRATION_HINT: Record<CalibrationHint, { main: string; sub: string }> =
 }
 
 export function FormCoachPage() {
+  // 코칭하는 동안 모델을 올려 두면 결과 카드의 AI 요약이 첫 번째부터 제때 나온다.
+  useCoachWarmup()
   const { motion } = useParams()
   const [params] = useSearchParams()
   if (!isFormMotionId(motion)) return <Navigate to="/start" replace />

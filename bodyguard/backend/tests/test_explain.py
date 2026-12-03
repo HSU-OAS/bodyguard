@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from pydantic import SecretStr, ValidationError
 
 from app.config import Settings
+from app.explain import QUOTA_PER_HOUR
 from app.main import create_app
 from tests.conftest import ORIGIN, Harness
 
@@ -392,3 +393,74 @@ def test_advice_follows_the_most_frequent_cue_and_side_gap(harness: Harness) -> 
         "목 옆으로 기울이기에서 오른쪽이"
     )
     assert len(facts["주의할 점"]) == 2
+
+
+# 사용자 보고(2026-12-03): /coach-notes 첫 요청이 8초를 넘겨(outcome=timeout ms=8547)
+# 기본 요약이 나왔고, 20초 뒤 새로고침하니 3초 만에 AI 요약이 나왔다.
+# 모델이 메모리에 없을 때 올리는 시간이 제한 시간을 넘긴다.
+# 화면을 열 때 미리 모델을 올려 두는 예열 요청을 따로 둔다.
+def warm(h: Harness, c: TestClient) -> httpx2.Response:
+    return c.post("/api/v1/explain/warm", headers=h.csrf(c))
+
+
+def test_warm_loads_the_model_without_user_data_or_quota(harness: Harness) -> None:
+    h = harness
+    h.account("private.person@example.com")
+    save(h)
+    llm = FakeLlm()
+    c = client(h, llm)
+    response = warm(h, c)
+    assert response.status_code == 200, response.text
+    assert response.json() == {}
+    assert len(llm.requests) == 1
+    sent = llm.sent()
+    # Ollama는 메시지가 비어 있으면 모델만 메모리에 올린다. 사용자 정보는 보내지 않는다.
+    assert sent == {"model": "gemma4:e4b-it-qat", "messages": [], "keep_alive": -1}
+    assert llm.requests[0].url == httpx2.URL(LLM_URL + "/api/chat")
+    assert llm.requests[0].headers["Authorization"] == "Bearer " + TOKEN
+    assert "private.person" not in llm.requests[0].content.decode()
+    # 예열은 AI 코치 시간당 횟수에 들어가지 않는다.
+    for _ in range(QUOTA_PER_HOUR):
+        assert explain(h, c, "/api/v1/explain/recent").json()["source"] == "ai"
+
+
+def test_warm_is_sent_at_most_once_a_minute(harness: Harness) -> None:
+    h = harness
+    h.account()
+    llm = FakeLlm()
+    c = client(h, llm)
+    for _ in range(5):
+        assert warm(h, c).status_code == 200
+    assert len(llm.requests) == 1
+
+
+@pytest.mark.parametrize(
+    "failure", [httpx2.TimeoutException("loading"), httpx2.ConnectError("x"), 502]
+)
+def test_warm_failure_is_quiet(harness: Harness, failure: Exception | int) -> None:
+    h = harness
+    h.account()
+    llm = FakeLlm()
+    llm.reply = failure
+    response = warm(h, client(h, llm))
+    assert response.status_code == 200
+    assert response.json() == {}
+
+
+def test_warm_without_llm_does_nothing(harness: Harness) -> None:
+    h = harness
+    h.account()
+    response = warm(h, client(h, None))
+    assert response.status_code == 200
+    assert response.json() == {}
+
+
+def test_warm_requires_login_and_csrf(harness: Harness) -> None:
+    h = harness
+    llm = FakeLlm()
+    c = client(h, llm)
+    assert warm(h, c).status_code == 401
+    h.account()
+    c = client(h, llm)
+    assert c.post("/api/v1/explain/warm", headers={"Origin": ORIGIN}).status_code == 403
+    assert llm.requests == []
