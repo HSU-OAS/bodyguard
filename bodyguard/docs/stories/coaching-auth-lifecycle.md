@@ -6,7 +6,7 @@ completed (private Story 범위만) · 기준 main43b13f37efa5ed58a8d5898af213fb
 
 FR-U-04·FR-S-04·FR-R-03/NFR-07/08. PR40 실제 merge43b13f3 부모faa5061/553b5b2·main 포함·원격 소스 브랜치 보존·clean을 확인했다. S4.9/S4.10의 caller 의존성을 실제 AuthProvider ready 객체 및 명시 소유한 페이지 수명에 연결하는 private React hook이다. UI/route·실제 SDK/privacy 정책·classifier·두 아바타·공개 코칭/자동 저장은 변경하지 않는다.
 
-## CTO 계약
+## 기술 계약
 
 - useRecordedCoaching은 기존 AuthProvider의 **committed ready 객체 identity**를 권위로 사용한다. 사용자 ID/이메일만으로 세션을 이어 붙이거나 과거 ready를 새 권위로 승격하지 않는다. 인증 state/API/UI는 변경하지 않는다.
 - 명시 prepare(options)가 현재 ready일 때만 S4.9 me/csrf/me를 캡처하고 S4.10 constructor를 만든다. prepare 자체는 start/카메라·추론/아바타 factory/POST를 호출하지 않는다. plan/UUID/clock pair/gates/observer/ports는 caller가 명시하며 임의 의학 기준·UTC/ID 기본값은 없다.

@@ -33,4 +33,4 @@ node --test bodyguard/scripts/embedded-notice-proof.test.mjs bodyguard/scripts/l
 
 `code-review` 기준으로 고정 path/전체 source와 package hash·byte 위치, 최대1MiB bounded/no-follow 읽기·핸들 종료, 기존 destination/원본 보존, 오류와 부분 범위·false 승인 flag를 검토했다. 제한된 변경 범위 미해결 P1/P2는 없다. 독립 리뷰가 아닌 작성자 리뷰이며 proof는 서명된 SBOM이나 패키지 권리의 신뢰 앵커가 아니다. 링크·최종 diff 및 GitHub 상태/체크는 PR 병합 직전에 재확인한다.
 
-CEO는 공식 라이선스 외부 문의와 실제 Gmail/Google 공급자 연결을 나중으로 결정했다. 아바타·참여자·Docker 보류도 유지하며 관련 연결/제작을 임의 실행하지 않는다. 전체1~6·출시 적격 동작0·최종 아바타/시범/판정/추천·실측·원래 시작P2/native timeout·HTTPS/운영·최종 고지/권리는 미완료다. 부분 고지 보존만으로 출시 후보판을 선언하지 않는다.
+팀은 공식 라이선스 외부 문의와 실제 Gmail/Google 공급자 연결을 나중으로 결정했다. 아바타·참여자·Docker 보류도 유지하며 관련 연결/제작을 임의 실행하지 않는다. 전체1~6·출시 적격 동작0·최종 아바타/시범/판정/추천·실측·원래 시작P2/native timeout·HTTPS/운영·최종 고지/권리는 미완료다. 부분 고지 보존만으로 출시 후보판을 선언하지 않는다.

@@ -38,7 +38,7 @@ node verify.mjs /absolute/path/to/bodyguard/frontend "$design_proof_dir"
 
 ## 이미지 출처와 보존
 
-`assets/approved-reference.png`는 CEO가 승인한 **디자인 방향 시안 v4**의 원본 복사본이다. 최종 인체 모델이 아니며 남녀의 최종 외형/품질 승인을 뜻하지 않는다. 원본 이름은 `04-coaching-clinical-studio-v4.png`다.
+`assets/approved-reference.png`는 팀이 승인한 **디자인 방향 시안 v4**의 원본 복사본이다. 최종 인체 모델이 아니며 남녀의 최종 외형/품질 승인을 뜻하지 않는다. 원본 이름은 `04-coaching-clinical-studio-v4.png`다.
 
 SHA-256: `ea4677323030a5d4266aa8f32ff3bf74738f2d088871b5084038621f9a761377`.
 

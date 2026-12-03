@@ -8,7 +8,7 @@
 
 운영 DB·실제 사용자 기록에는 실행하지 않는다. 하네스가 소유한 격리 PostgreSQL의 합성 데이터만 생성·삭제한다. 원본 사용자 파일·아바타·기존 검증 증거는 그대로 둔다. 새 비용·시크릿·외부 연결·운영 migration은 없다.
 
-## CTO 기술 계약
+## 기술 계약
 
 - `POST /api/v1/records/stretch/delete-preview`: start 포함/end 제외의 aware 기간을 검사하고 본인 소유 기록 수와 서버 cutoff·10분 만료·확인 서명을 반환한다. 기존 잠긴 세션·Origin/CSRF를 사용한다. 날짜/영상/좌표/임의 user_id를 덧붙이는 payload를 허용하지 않는다.
 - `POST /api/v1/records/stretch/delete`: preview의 기간·cutoff·만료·count·서명과 고정 확인문 `delete-stretch-records`를 받는다. 서명은 현재 본인 인증 세션·서버 키의 목적별 HMAC으로 검증한다. key·쿠키·user_id를 응답에 넣지 않는다.

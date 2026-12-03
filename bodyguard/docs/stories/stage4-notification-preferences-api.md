@@ -6,7 +6,7 @@ done · baseline43b13f37efa5ed58a8d5898af213fb66ea374a0e · codex/notification-p
 
 FR-N-03/NFR-07/08·FR-U-04/05. 같은 S4.11 작업트리에서 다른 실행 주체의 수정·검증이 확인되어 그 파일/커밋/병합을 변경하지 않는다. 최신 origin/main에서 별도 작업트리와 새 전용 PostgreSQL을 사용한다. 설정 기능은 실제 SDK·classifier·아바타와 독립적이다. 기존 사전 승인으로 구현하며 운영 migration/배포는 실행하지 않는다.
 
-## CTO 계약
+## 기술 계약
 
 - GET/POST /api/v1/settings/notifications. 인증한 본인의 설정만 조회·전체 교체한다. 사용자 ID/이메일을 입력·출력에 넣지 않는다. 기존 잠긴 세션·Origin/CSRF·no-store 경계를 재사용한다.
 - 필드는 posture_enabled, posture_minutes, sitting_enabled, sitting_minutes, sound_enabled 5개뿐이다. 기존 기본값 true/5/true/50/false. 소리는 사용자의 명시 선택으로만 저장하며 브라우저 권한이나 재생을 실행하지 않는다.

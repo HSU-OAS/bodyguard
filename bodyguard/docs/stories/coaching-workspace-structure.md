@@ -1,6 +1,6 @@
 # S4.D6 — 코칭 공간·동작 선택의 React 구조 적용
 
-2026-10-11 CEO가 코칭 화면·동작 선택 구조의 로컬 구현·검증·PR을 승인했다. SDK PR126의 merge `5d12491`을 확인하고 최신 main에서 별도 `codex/coaching-workspace-structure`로 시작한다.
+2026-10-11 팀이 코칭 화면·동작 선택 구조의 로컬 구현·검증·PR을 승인했다. SDK PR126의 merge `5d12491`을 확인하고 최신 main에서 별도 `codex/coaching-workspace-structure`로 시작한다.
 
 ## 디자인·기능 계약
 

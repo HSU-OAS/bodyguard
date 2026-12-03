@@ -6,7 +6,7 @@
 
 S4.7 공개 안내 웹 PR #27의 merge commit/main 포함과 브랜치 보존을 실제 확인했다. 독립적으로 가능한5단계 구현을 시작한다. 현재 서버에는 생존/DB 준비 점검 경로가 없고, 기존 로컬 compose는 trust 인증의 시험 DB뿐이다. 운영 전용 구성으로 승격하지 않는다.
 
-CTO 권장안: 읽기 전용 GET /api/v1/health/live와 /api/v1/health/ready를 별도로 둔다. live는 프로세스 응답만, ready는 현재 API의 DB 접속·지원 버전·예상 스키마 준비만 판단한다. ready200이 코칭·아바타·실측·메일/Google·HTTPS·법무·백업·전문가 승인·출시 가능을 뜻하지 않도록 계약/운영 안내에 적는다. DB 장애에 live까지 실패시켜 무한 재시작하는 정책을 만들지 않는다.
+팀 권장안: 읽기 전용 GET /api/v1/health/live와 /api/v1/health/ready를 별도로 둔다. live는 프로세스 응답만, ready는 현재 API의 DB 접속·지원 버전·예상 스키마 준비만 판단한다. ready200이 코칭·아바타·실측·메일/Google·HTTPS·법무·백업·전문가 승인·출시 가능을 뜻하지 않도록 계약/운영 안내에 적는다. DB 장애에 live까지 실패시켜 무한 재시작하는 정책을 만들지 않는다.
 
 새 화면/분석 서비스/운영 계정/키/자동 migration/실제 공급자 요청/사용자 데이터 수집/로그는 없다. 기존 인증·CSRF·삭제·메일 계약은 유지한다. 운영 DB migration·배포·시크릿·비용·계정·실제 probe 운영 연결은 별도 승인이다. 이2개 점검 경로와 검증은 전체5단계 완료가 아니다.
 
@@ -39,7 +39,7 @@ engineering testing-strategy에 따라 핵심 실패 경계를 먼저 정하고 
 
 FastAPI의 GET2개와 고정 필수 status 타입만 추가했다. live는 DB 독립이다. ready는 인증 engine의 dialect/URL을 사용하되 pool에 접속하지 않고 기존 native psycopg의 별도 async 연결을 생성/종료한다. 사용자 행을 읽지 않는 false 조건으로 현재 metadata의8개 테이블/모든 열을 확인하고,0005 revision·PostgreSQL18 primary·API 역할의 읽기/쓰기 권한을 확인한다. 자동 migration·새 의존성·환경 변수·운영 연결은 없다.
 
-CTO 기술 기본값은 접속2초(대상별), 작업 취소 deadline3초, SQL1초·잠금250ms·idle transaction1초, process별 동시1개/큐0이다. 기존 search_path/PGOPTIONS를 보존하고 읽기 전용/한계 설정은 마지막에 적용한다.3초 deadline 뒤 native 취소/정리 시간이 있을 수 있으므로3초 HTTP SLA로 설명하지 않는다. 고정 psycopg3.3.6의 취소/결과 대기 각각5초를 확인했고 구형 libpq17 미만의 blocking 취소는 ready503으로 막았다. 실제 libpq18.6/SQL 설정·오류/복구·연결/동시 요청을 검증했다. 실패 상세는 앱 로그/응답에서 숨기며 no-store/no-referrer를 유지한다.
+팀 기술 기본값은 접속2초(대상별), 작업 취소 deadline3초, SQL1초·잠금250ms·idle transaction1초, process별 동시1개/큐0이다. 기존 search_path/PGOPTIONS를 보존하고 읽기 전용/한계 설정은 마지막에 적용한다.3초 deadline 뒤 native 취소/정리 시간이 있을 수 있으므로3초 HTTP SLA로 설명하지 않는다. 고정 psycopg3.3.6의 취소/결과 대기 각각5초를 확인했고 구형 libpq17 미만의 blocking 취소는 ready503으로 막았다. 실제 libpq18.6/SQL 설정·오류/복구·연결/동시 요청을 검증했다. 실패 상세는 앱 로그/응답에서 숨기며 no-store/no-referrer를 유지한다.
 
 ## 완료 근거·한계
 

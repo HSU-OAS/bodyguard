@@ -1,6 +1,6 @@
 # Blender 아바타 작업 원본
 
-`bodyguard_avatar_studio.blend`는 **제작 중인 편집 원본**이다. 배포용 GLB나 합격한 아바타가 아니다. 기존 MPFB 시제품을 조형 베이스로 채택하지 않고, [Blender Foundation Human Base Meshes v1.4.1](https://www.blender.org/download/demo-files/)의 CC0 남녀 realistic body와 전문 제작 head 메시로 교체·조형했다. CEO의 남녀 참조 이미지는 파일 안에 패킹했다. 얼굴 요소를 제거하고 머리·목 표면을 연결했으며, MPFB core 리그·가중치를 전송했다. **아직 의상·관절 표현, 전체 관절 변형 검수, 시범 애니메이션과 웹 성능 검증은 없다.**
+`bodyguard_avatar_studio.blend`는 **제작 중인 편집 원본**이다. 배포용 GLB나 합격한 아바타가 아니다. 기존 MPFB 시제품을 조형 베이스로 채택하지 않고, [Blender Foundation Human Base Meshes v1.4.1](https://www.blender.org/download/demo-files/)의 CC0 남녀 realistic body와 전문 제작 head 메시로 교체·조형했다. 팀의 남녀 참조 이미지는 파일 안에 패킹했다. 얼굴 요소를 제거하고 머리·목 표면을 연결했으며, MPFB core 리그·가중치를 전송했다. **아직 의상·관절 표현, 전체 관절 변형 검수, 시범 애니메이션과 웹 성능 검증은 없다.**
 
 Blender에서 파일을 열어 `CEO references - modeling only` 컬렉션의 참조와 메시를 비교한다. 남성 메시 `BODYGUARD Male sculpt WIP`, 여성 메시 `BODYGUARD Female sculpt WIP`, 리그는 각각 `BODYGUARD Male rig WIP`, `BODYGUARD Female rig WIP`이다. 원본을 직접 편집할 수 있고 외부 메시 파일이나 실행 중인 Blender MCP 연결을 요구하지 않는다.
 
@@ -34,4 +34,4 @@ Blender 5.1.1에서 실행했다. 로컬 Blender 실행 파일을 지정하고 �
 
 기초 조형 메시 출처: [Blender Foundation 공식 데모 파일, Human Base Meshes v1.4.1 (CC0)](https://www.blender.org/download/demo-files/). 번들의 `GEO-body_male_realistic`, `GEO-body_female_realistic`, `GEO-head_male_primitive_realistic`, `GEO-head_primitive_female_realistic`을 사용했다. 이름의 `primitive`는 전문 제작자가 제공한 head 에셋 분류이며, 코드로 구·원기둥을 조합해 인체를 만든 것이 아니다. [원본 아카이브](https://download.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.4.1.zip)의 SHA-256은 `811f43accbb31a88266d932f8f5563b2d13586fca0ba2693aad1f5fe582b3515`다. 전체 번들은 저장소에 넣지 않았다.
 
-리그·가중치 출처: MPFB standard/core assets. [MakeHuman/MPFB 공식 라이선스](https://static.makehumancommunity.org/about/license.html)는 core assets CC0와 프로그램 소스 GPL/AGPL을 구분한다. 이 파일에는 donor의 core 리그·가중치만 가져왔으며 플러그인 소스, 커뮤니티 의상·피부·모션은 포함하지 않았다. 새로운 외부 에셋은 추가 전 라이선스를 별도로 기록한다. 참조 이미지는 CEO가 이 프로젝트의 시각 목표로 제공한 자료이며 제품 화면·마케팅 이미지로 자동 재사용하지 않는다.
+리그·가중치 출처: MPFB standard/core assets. [MakeHuman/MPFB 공식 라이선스](https://static.makehumancommunity.org/about/license.html)는 core assets CC0와 프로그램 소스 GPL/AGPL을 구분한다. 이 파일에는 donor의 core 리그·가중치만 가져왔으며 플러그인 소스, 커뮤니티 의상·피부·모션은 포함하지 않았다. 새로운 외부 에셋은 추가 전 라이선스를 별도로 기록한다. 참조 이미지는 팀이 이 프로젝트의 시각 목표로 제공한 자료이며 제품 화면·마케팅 이미지로 자동 재사용하지 않는다.

@@ -1,6 +1,6 @@
 # S4.R10 — 기존 자세 기록 화면의 일·주 집계 연결
 
-2026-10-11 CEO 승인 · 시작 maine7f513af8fae106cbaa69aab4065b3f311b121a3(PR146 병합) · codex/record-period-summary
+2026-10-11 팀 승인 · 시작 maine7f513af8fae106cbaa69aab4065b3f311b121a3(PR146 병합) · codex/record-period-summary
 
 ## 사용자 가치와 범위
 
