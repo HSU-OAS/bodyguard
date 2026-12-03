@@ -5,7 +5,7 @@
 > API는 `POST /api/v1/explain/record/{id}`, `POST /api/v1/explain/recent`, 계정당 시간당 30회.
 > 평가 결과와 고친 과정은 [`final/llm-evaluation.md`](final/llm-evaluation.md)에 있다.
 > 아래 계획과 달라진 점: 세트 사이 안내는 만들지 않았다. 검사에 걸리면 한 번 다시 쓰게 한다.
-> 숫자에 단위를 붙여 보내고 숫자·단위 짝까지 검사한다. 운영 사이트와 노트북을 잇는 통로(3장)는 아직 설정하지 않았다.
+> 숫자에 단위를 붙여 보내고 숫자·단위 짝까지 검사한다. 운영 사이트와 노트북은 Cloudflare Tunnel(3장 계획) 대신 Tailscale Funnel과 토큰 게이트(`POST /api/chat`만 통과)로 이었다(2026-12-01).
 
 중간발표(19쪽)와 TRD(FR-21, IF-06, PG-30, SEC-08)에서 정한 원칙을 그대로 따른다.
 
