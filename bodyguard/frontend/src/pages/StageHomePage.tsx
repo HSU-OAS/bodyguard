@@ -33,6 +33,7 @@ const MOTION_OF_RECORD = Object.fromEntries(
   Object.entries(FORM_RECORD_IDS).map(([id, record]) => [record, id as FormMotionId]),
 ) as Record<string, FormMotionId>
 
+import { useCoachWarmup } from '../components/useCoachWarmup'
 import type { FormMotionId } from '../stretch/form/types'
 import './StageHomePage.css'
 
@@ -117,6 +118,8 @@ export function durationLabel(ms: number): string {
 export function StageHomePage() {
   const navigate = useNavigate()
   const { state: auth } = useAuth()
+  // 로그인 후 첫 화면: AI 코치를 열기 전에 모델을 올려 둔다.
+  useCoachWarmup()
   const account = useRef(auth)
   account.current = auth
   const stageCanvas = useRef<HTMLCanvasElement>(null)

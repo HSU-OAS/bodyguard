@@ -35,3 +35,8 @@ export async function explainRecent(
 ): Promise<Explanation> {
   return parseExplanation(await boundRecordRequest('/explain/recent', signal, binding, {}))
 }
+
+/** AI 코치 모델을 미리 올려 두라고 알린다. 결과는 쓰지 않는다(사용자 보고 2026-12-03). */
+export async function warmCoach(signal: AbortSignal, binding: RecordBinding): Promise<void> {
+  await boundRecordRequest('/explain/warm', signal, binding, {})
+}
