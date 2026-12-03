@@ -28,6 +28,9 @@ log = logging.getLogger("bodyguard.explain")
 Facts = dict[str, Any]
 KST = timezone(timedelta(hours=9))
 TIMEOUT_S = 8.0
+# 예열: 모델을 메모리에 올리기만 한다. 사용자는 기다리지 않으므로 설명 제한 시간보다 길게 기다린다.
+WARM_TIMEOUT_S = 12.0
+WARM_EVERY_S = 60.0
 QUOTA_PER_HOUR = 30
 # 주의할 점까지 넣으면 300자를 넘는다. 화면(frontend api/explain.ts)은 400자까지 받는다.
 MAX_CHARS = 400
@@ -119,6 +122,10 @@ ADVICE_WORDS = re.compile(r"주의|보세요|하세요|보면 좋|보인 모습|
 class ExplainOut(BaseModel):
     text: str
     source: Literal["ai", "basic"]
+
+
+class WarmOut(BaseModel):
+    """예열 결과는 알려 주지 않는다."""
 
 
 def _josa(word: str, pair: tuple[str, str]) -> str:
@@ -593,6 +600,43 @@ def register_explain(
                 round((time.monotonic() - started) * 1000),
             )
 
+    last_warm = [-WARM_EVERY_S]
+
+    def load_model() -> None:
+        # Ollama는 메시지가 비어 있으면 모델만 올린다. 사용자 정보는 보내지 않는다.
+        if not config.llm_configured:
+            return
+        started = time.monotonic()
+        if started - last_warm[0] < WARM_EVERY_S:
+            return
+        last_warm[0] = started
+        assert config.llm_url is not None
+        headers = {"Content-Type": "application/json"}
+        if config.llm_token is not None:
+            headers["Authorization"] = "Bearer " + config.llm_token.get_secret_value()
+        body: dict[str, Any] = {"model": config.llm_model, "messages": [], "keep_alive": -1}
+        outcome = "loaded"
+        try:
+            with httpx2.Client(
+                timeout=WARM_TIMEOUT_S, trust_env=False, follow_redirects=False, transport=transport
+            ) as http:
+                response = http.post(
+                    config.llm_url.rstrip("/") + "/api/chat", json=body, headers=headers
+                )
+                if response.status_code != 200:
+                    outcome = f"http-{response.status_code}"
+        except httpx2.TimeoutException:
+            # 제한 시간 안에 못 올렸어도 Ollama는 계속 올린다.
+            outcome = "timeout"
+        except httpx2.HTTPError:
+            outcome = "error"
+        finally:
+            log.info(
+                "explain purpose=warm outcome=%s ms=%d",
+                outcome,
+                round((time.monotonic() - started) * 1000),
+            )
+
     def answer(facts: Facts, basic: str, purpose: str, allowed: bool) -> ExplainOut:
         text = ask(facts, purpose) if allowed else None
         return (
@@ -641,6 +685,21 @@ def register_explain(
         # LLM 호출은 DB 트랜잭션 밖에서 한다.
         facts = record_facts(dict(row), [dict(r) for r in recent], form)
         return answer(facts, record_basic(facts), "record", allowed)
+
+    @app.post("/api/v1/explain/warm", response_model=WarmOut)
+    def explain_warm(
+        request: Request,
+        supplied: str | None = Header(None, alias="X-CSRF-Token"),
+        expected_owner: str | None = Header(None, alias="X-Account-ID"),
+    ) -> WarmOut:
+        # 사용자 보고(2026-12-03): 모델이 메모리에 없으면 첫 설명이 8초를 넘겨 기본 요약이 나왔다.
+        # 로그인한 화면을 열 때 미리 올려 둔다.
+        # 결과는 알려 주지 않고, 시간당 설명 횟수에도 넣지 않는다.
+        with db.begin() as connection:
+            user_id = owner(connection, request, True)
+            binding(request, user_id, supplied, expected_owner)
+        load_model()
+        return WarmOut()
 
     @app.post("/api/v1/explain/recent", response_model=ExplainOut)
     def explain_recent(
