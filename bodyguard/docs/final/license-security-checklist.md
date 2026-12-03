@@ -13,7 +13,7 @@
 
 ### 1.1 사용자 브라우저로 배포되는 것 (프런트엔드)
 
-버전은 `bodyguard/frontend/pnpm-lock.yaml`로 설치된 값(`pnpm list --depth 0 --json`), 라이선스는 각 `node_modules/<패키지>/package.json`의 `license` 값이다. "번들 포함"은 빌드가 만든 `dist/licenses/bundled-packages.json`(2026-11-29 빌드) 기준이다.
+버전은 `bodyguard/frontend/pnpm-lock.yaml`로 설치된 값(`pnpm list --depth 0 --json`), 라이선스는 각 `node_modules/<패키지>/package.json`의 `license` 값이다. "번들 포함"은 빌드가 만든 `dist/licenses/bundled-packages.json` 기준이다(2026-12-03 빌드, 운영 `/licenses/bundled-packages.json`과 같음).
 
 | 구성요소 | 버전 | 라이선스 | 쓰임 | 번들 포함 | 의무 | 상태 |
 |---|---|---|---|---|---|---|
@@ -21,7 +21,7 @@
 | Three.js | 0.186.1 | MIT | 3D 무대 렌더링 | ✅ | 저작권·허가 고지 | ✅ `dist/licenses/bundled-js.json`에 전문 |
 | React / React DOM | 19.3.0 | MIT | 화면 | ✅ | 고지 | ✅ 위와 같음 |
 | scheduler | 0.28.0 | MIT | React 내부 | ✅ | 고지 | ✅ 위와 같음 |
-| React Router | 8.4.0 | MIT | 화면 이동 | ✅ | 고지 | ✅ 위와 같음 |
+| React Router | 8.5.3 | MIT | 화면 이동 | ✅ | 고지 | ✅ 위와 같음 |
 | Tailwind CSS | 4.3.3 | MIT | 스타일 | ✅ CSS | 고지 | ✅ `dist/licenses/tailwindcss.txt` |
 | MediaPipe Tasks Vision (JS·WASM) | 1.0.1 | Apache-2.0 | 브라우저 안 자세 추정(Web Worker) | ✅ `nativeInference.worker-*.js`, `mediapipe/wasm/*` | 라이선스 전문·NOTICE 동봉, 변경 표시 | ✅ 빌드가 `dist/licenses/mediapipe.txt`에 공식 저장소(google-ai-edge/mediapipe) `LICENSE` 원문과 배포 파일 설명(워커 청크·`/mediapipe/wasm/`, 수정 없음)을 넣는다. 원문 사본: `bodyguard/frontend/src/vendor/mediapipe/LICENSE`. 빌드 고지 검사가 설치된 패키지 버전·`Apache-2.0` 표기와 파일 내용을 대조한다(`scripts/check-build-notices.ts`, 2026-12-03). npm 패키지에는 LICENSE 파일이 없고, 공식 저장소에는 NOTICE 파일이 없다(2026-12-03 GitHub API로 확인) |
 | MediaPipe 포즈 모델 `pose_landmarker_lite.task` | float16/1 | Apache-2.0 (`scripts/prepare-assets.mjs` 주석·모델 출처) | 코칭 추론 모델 | ✅ `/models/` | 고지 | ✅ `dist/licenses/mediapipe.txt`에 `/models/` 파일이 MediaPipe 공식 배포본(수정 없음)임을 적는다. 무결성은 `frontend/src/pose/ownedModelAssets.ts`의 해시로 확인 |
@@ -90,7 +90,7 @@ AGPL은 네트워크로 서비스만 해도 소스 제공 의무가 생긴다. �
 | 빌드 고지 자동 검사 | ✅ | `frontend/scripts/check-build-notices.ts`(Vite 플러그인으로 빌드 때 실행). 2026-11-29 임시 dist에 대해 `node --experimental-strip-types scripts/check-build-notices.ts <dist>` exit 0 |
 | 화면에서 고지로 가는 길 | ✅ | 홈(`/start`) 하단 "오픈소스 안내" 링크가 공개 저장소의 `bodyguard/THIRD_PARTY_NOTICES.md`를 연다(`frontend/src/pages/StageHomePage.tsx`). 빌드 결과의 `/licenses/` 파일로 바로 가는 링크는 없다 |
 | MediaPipe(Apache-2.0) 고지 | ✅ | 1.1절. `dist/licenses/mediapipe.txt`에 Apache-2.0 전문과 배포 파일·모델 출처를 넣고, 고지 검사 범위를 MediaPipe 워커·wasm·모델 고지까지 넓혔다(검사 출력의 `scope`, 2026-12-03) |
-| 설치물 전체 라이선스 증거 | ⚠️ | `bodyguard/docs/stage5-license-inventory-runbook.md`: npm 194개 중 원문 텍스트 미확인 항목(MediaPipe 등)이 남아 있다고 기록 |
+| 배포물 전체 라이선스 대조 | ✅ | 2026-12-03 빌드 결과 27개 파일을 하나씩 출처와 대조했다. 앱 코드와 mannequin.js(`sets-*.js`, GPL-3.0, `mannequin-js.txt`), 번들된 npm 5개(react·react-dom·react-router·scheduler·three, MIT, `bundled-js.json`에 원문), Tailwind CSS(MIT, `tailwindcss.txt`), MediaPipe 추론 워커·`/mediapipe/` 7개·`/models/` 공식 모델 5개(Apache-2.0, `mediapipe.txt`), 고지 파일 5개, 자체 문서 `brand/README.md`. 출처를 모르는 파일은 없다. `bodyguard/docs/stage5-license-inventory-runbook.md`(2026-10)의 원문 미확인 항목 중 MediaPipe는 12-03에 고지를 넣었고, 나머지(@react-three/fiber·draco3d·maath·stats-gl·Biome·Rolldown)는 개발용으로만 설치되어 배포물에 없다 | `vite build` 결과 파일 목록, 운영 `/licenses/bundled-packages.json`(2026-12-03) |
 
 ---
 
@@ -160,7 +160,7 @@ Found no known vulnerabilities and no adverse project statuses in 57 packages
 
 | 영역 | ✅ | ⚠️ | ❌ |
 |---|---|---|---|
-| 라이선스 | GPL 사본·수정 내역·빌드 고지·고지 검사, MediaPipe Apache-2.0 전문 동봉(12-03), AGPL 없음, 홈의 오픈소스 안내 링크, 로컬 LLM 구성요소는 배포하지 않음 | 설치물 원문 일부 미확인 | — |
+| 라이선스 | GPL 사본·수정 내역·빌드 고지·고지 검사, MediaPipe Apache-2.0 전문 동봉(12-03), AGPL 없음, 홈의 오픈소스 안내 링크, 로컬 LLM 구성요소는 배포하지 않음, 배포물 27개 파일 출처 대조(12-03) | — | — |
 | 인증·세션 | argon2, 서버 세션, `__Host-` 쿠키, CSRF, 입력 검증, 본인 범위, Vercel 실제 사용자 IP 기준 횟수 제한(12-03) | — | — |
 | 전송·운영 | HTTPS+HSTS, API no-store, 비밀값 환경 변수, 마이그레이션 게이트, 준비 점검, HTML CSP(메타 태그)와 기본 보안 헤더 3종, LLM 연결 토큰 게이트, Vercel DDoS 자동 완화(브라우저 사용자 영향 없음 확인, 12-03) | — | — |
 | 개인정보 | 영상·좌표 외부 전송 없음(네트워크 기록), 기록 8개 필드와 좌표 없는 자세 요약만 저장, LLM에는 집계 사실만, 로그에 좌표 없음 | — | — |
