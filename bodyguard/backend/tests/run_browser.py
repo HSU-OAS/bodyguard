@@ -58,6 +58,7 @@ def main() -> int:
             "recordbaseline",
             "neckrecording",
             "formcoach",
+            "a11y",
         ),
         nargs="?",
         default="account",
@@ -84,13 +85,13 @@ def main() -> int:
         help="Loopback API port; only the form coach dev server reads a non-default port",
     )
     args = parser.parse_args()
-    if args.api_port != 8000 and args.suite != "formcoach":
+    if args.api_port != 8000 and args.suite not in ("formcoach", "a11y"):
         parser.error("Only the form coach suite can use a non-default API port")
     if args.config == "playwright.coaching-record-api.config.ts" and args.suite != "authcoaching":
         parser.error("The isolated coaching configuration requires the authcoaching suite")
     if (args.config == "playwright.neck-recording.config.ts") != (args.suite == "neckrecording"):
         parser.error("The isolated neck recording configuration requires its matching suite")
-    if (args.config == "playwright.form-coach.config.ts") != (args.suite == "formcoach"):
+    if (args.config == "playwright.form-coach.config.ts") != (args.suite in ("formcoach", "a11y")):
         parser.error("The form coach configuration requires its matching suite")
     # Bind before touching data; never reuse a user's server on this port.
     with socket.socket() as listener, socket.socket() as blocked_proxy:
@@ -211,6 +212,7 @@ def main() -> int:
                         "recordbaseline",
                         "neckrecording",
                         "formcoach",
+                        "a11y",
                     )
                     else f"test-results/{args.suite}"
                 )
@@ -274,6 +276,7 @@ def main() -> int:
                                 "recordbaseline",
                                 "neckrecording",
                                 "formcoach",
+                                "a11y",
                             )
                             else ""
                         ),
