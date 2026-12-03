@@ -6,7 +6,7 @@ completed (private Story 범위만) · 기준 main faa5061daf281ca2061d0efcb750d
 
 FR-S-02/04·FR-R-03·FR-U-04/NFR-07/08. PR39 실제 merge faa5061의 두 부모(5422745/d0f2df), main 포함·소스 브랜치 보존·clean을 확인했다. S4.9 owner context와 실제 session/result serializer/writer를 연결하는 private adapter다. AuthProvider hook·실제 카메라/SDK·classifier·두 아바타·공개 코칭/자동 저장은 후속 통합이며 이번 범위가 아니다.
 
-## CTO 계약
+## 기술 계약
 
 - createRecordedSession은 caller가 명시한 UUID, 이미 캡처한 owner context, 기존 plan/ports/gates/observer, readClockPair만 받는다. UUID/계정/UTC 기본값·나중의 역산·의학 각도/판정 기본값을 만들지 않는다.
 - readClockPair는 한 호출의 monotonicMs와 canonical UTC 밀리초 문자열을 제공한다. 실제 session.now에 사용한 동일 샘플로 최초 ready의 startedAt과 UTC를 연결한다. 준비 대기 중·idle·시작 실패는 기록0이다. 최초 ready 이후 pause/resume는 anchor를 바꾸지 않는다. 종료 UTC는 기존 codec의 실제 단조 elapsed로 계산하며 이후 wall-clock 이동을 기록 기간에 넣지 않는다.

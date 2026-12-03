@@ -37,7 +37,7 @@ callback은 외부 top-level GET이므로 일반 POST Origin/CSRF 대신 정확�
 
 ## 순서·완료 경계
 
-이 PR은 S2.6b1 API·로컬 보안 하네스 한 목적이다. 이어 S2.6b2 웹 버튼·취소/실패/충돌 안내·원래 목적 복귀·실제 로컬 HTTP/Chrome 시험을 별도 Story로 진행한다. 실제 Google Cloud 계정 생성/연결·시크릿 주입·테스트 사용자/동의 화면 설정·외부 로그인은 범위/비용/위험/복구 계획으로 CEO 별도 승인 후 실행한다. 운영 DB migration·배포·출시도 별도다. 코드가 병합돼도 S2.6/S2.7/2단계나 출시 후보 완료로 표시하지 않는다.
+이 PR은 S2.6b1 API·로컬 보안 하네스 한 목적이다. 이어 S2.6b2 웹 버튼·취소/실패/충돌 안내·원래 목적 복귀·실제 로컬 HTTP/Chrome 시험을 별도 Story로 진행한다. 실제 Google Cloud 계정 생성/연결·시크릿 주입·테스트 사용자/동의 화면 설정·외부 로그인은 범위/비용/위험/복구 계획으로 별도 팀 승인 후 실행한다. 운영 DB migration·배포·출시도 별도다. 코드가 병합돼도 S2.6/S2.7/2단계나 출시 후보 완료로 표시하지 않는다.
 
 근거: [Google OIDC](https://developers.google.com/identity/openid-connect/openid-connect), [Authlib FastAPI](https://docs.authlib.org/en/stable/oauth2/client/web/fastapi.html), [PKCE HTTP client](https://docs.authlib.org/en/stable/oauth2/client/http/index.html), [Authlib BSD 라이선스](https://docs.authlib.org/en/stable/community/licenses.html). 설치된 SDK의 실제 API/검증 경로를 읽고 실행형 검사로 확인한다.
 

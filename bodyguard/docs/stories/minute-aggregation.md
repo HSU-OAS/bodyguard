@@ -6,7 +6,7 @@
 
 FR-R-01/06·NFR-07·ADR-0003. 알림·대시보드·PDF에 필요한 승인 범위의 1분 요약 기반이다. 실제 classifier/기준선·측정 producer가 없는 상태에서도 독립적으로 검증할 수 있는 private 순수 TypeScript 집계 엔진을 만든다. 공개 측정/대시보드·HTTP 업로드·IndexedDB 큐·DB schema·임계값/의학 효과·LLM·운영 변경은 이번 범위가 아니다.
 
-## CTO 계약
+## 기술 계약
 
 - caller가 명시한 단조/UTC clock pair를 고정하고 UTC 시계 분 경계로 나눈다. Date.now/UUID/기준선/의학 임계값 기본값을 만들지 않는다.
 - 입력은 검증된 producer가 제공할 **관찰된 구간**의 시작/끝, presence/background와 지표별 편차/이탈 상태뿐이다. 단일 sample이 빈 시간 전체를 대표한다고 가정하거나 가려진 지표 값을 만들어내지 않는다. raw 좌표/영상/계정/추가 metadata를 받는 schema가 아니다.

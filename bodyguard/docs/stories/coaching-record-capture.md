@@ -6,7 +6,7 @@ completed (private Story 범위만) · 기준 main54227451e761f909dd950f821de3d5
 
 FR-U-04/FR-R-03/NFR-08. PR38의 실제 merge 부모/main 포함/source 브랜치 보존/clean을 확인했다. S4.8 결과 serializer/HTTP writer에 **코칭 시작 전 실제 인증 컨텍스트**를 확보하는 private adapter를 추가한다. 최초 ready UTC clock pair/session→result 연결은 다음 응집된 Story다. 공개 코칭/실제 classifier·아바타/실측/자동 기록은 연결하지 않는다.
 
-## CTO 계약
+## 기술 계약
 
 - captureRecordOwner({authority,readAuthority,signal}): AuthProvider의 ready 상태 객체가 명시 lease 경계다. userId는 계정 확인 비교에만 쓰며 userId만 lease로 쓰지 않는다. guest/checking/null/잘못된 authority·abort는 요청0/fixed capture 오류. 현재 인증 state 전이/UI/공개 진입은 바꾸지 않는다.
 - 실제 existing /me→/auth/csrf→/me same-origin/no-store 읽기로 caller의 최초 ready account ID와 **각 /me 계정**의 일치를 확인한다. 현재 계정을 caller의 과거 계정 권위로 승격하지 않는다. 각 await 전후 동일 authority 객체/ID·signal이어야 한다.

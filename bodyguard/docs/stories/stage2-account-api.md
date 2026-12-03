@@ -22,9 +22,9 @@
 - **AC-08** Given 로그아웃, When 이전 쿠키 재사용/서버 재시작, Then 개인 접근 401. 서버 폐기·쿠키 삭제 모두 수행. 만료/없는 세션은 정확한 Origin 검사 후 잔여 쿠키만 정리.
 - **AC-09** Given production 설정, When 메일/보안 설정 없음, Then 가짜 발송·고정 코드·개발 인증으로 폴백하지 않음. 비밀번호·인증 코드·세션 원문·시크릿·좌표를 소스/JSON 응답/로그에 노출하지 않으며 검증 오류도 입력 원문을 반사하지 않음. 정상 본인 조회의 id/email, 메모리용 CSRF와 Set-Cookie는 정해진 계약대로만 제공.
 
-## API 계약 — CTO 기술 권고안
+## API 계약 — 팀 기술 권고안
 
-경로 /api/v1. 이메일 바깥 공백·대소문자는 일관되게 처리하되 Gmail 점·+를 제거해 주소를 합치지 않는다. 아래 경로·수치는 사전 승인된 범위 안의 **CTO 기술 권고안**으로 구현·경계 검증한다. 사업/안전/개인정보의 미정 사항을 임의 확정하지 않는다.
+경로 /api/v1. 이메일 바깥 공백·대소문자는 일관되게 처리하되 Gmail 점·+를 제거해 주소를 합치지 않는다. 아래 경로·수치는 사전 승인된 범위 안의 **팀 기술 권고안**으로 구현·경계 검증한다. 사업/안전/개인정보의 미정 사항을 임의 확정하지 않는다.
 
 | 메서드·경로 | 정상 | 실패·보안 |
 |---|---|---|
@@ -66,7 +66,7 @@ frontend/App.tsx는 측정 데모를 즉시 보여준다. 이 Story에서는 변
 - migration: 격리 DB에서 alembic check → downgrade base → upgrade head → check 통과. 사용자/운영 DB에 적용하지 않았다.
 - 실제 TCP 시험: localhost Uvicorn factory 기동, csrf=200·me=401; 임시 PG 중단 시 503(인증 폴백 0), 재기동 후 200. 실제 외부 서버/HTTPS 배포 시험은 아니다.
 - 프런트 회귀: pnpm test 58개, check·typecheck·build·gen:api 통과. Chrome/가짜 카메라 Playwright 1개 통과. 실제 촬영·자세 정확도 검증으로 세지 않는다.
-- CTO 기술 보완: 비ASCII CSRF 헤더는 403, 잠금 대기 후 만료 재확인, 세션→challenge→quota 정리 순서, 익명 발급 100/IP/분. 동기 SMTP timeout 10초는 실패를 성공으로 숨기지 않는 최소 구현이며 실제 공급자 수신·처리량은 미검증이다.
+- 팀 기술 보완: 비ASCII CSRF 헤더는 403, 잠금 대기 후 만료 재확인, 세션→challenge→quota 정리 순서, 익명 발급 100/IP/분. 동기 SMTP timeout 10초는 실패를 성공으로 숨기지 않는 최소 구현이며 실제 공급자 수신·처리량은 미검증이다.
 - 리뷰 보완/재검증: 쿠키 fixture 중복 도메인과 두 사용자 시험의 세션 회전을 바로잡고 독립 계정 격리를 검사했다. production 테스트 provider/clock·env test 기동 차단, 민감 validation 입력 미반사·유일성·단일 소비·폐기 지속·동시 로그인 제한·이메일 비합치기를 검사했다. 빈 메일 설정도 실제 연결 없이 503이며 코드 생성기는 SMTP 환경을 가져오지 않는다. 현재 diff의 보안/성능/정확성/유지보수 재검토에 미해결 P1/P2 없음. 원격 최신 diff·HEAD·CLEAN·체크 확인은 병합 직전 별도 수행한다.
 - 남은 경고: TestClient의 httpx 호환 계층 deprecation 1개, 기존 데모 Vite chunk 크기 경고. 인증 실패나 실제 촬영 통과로 왜곡하지 않는다. CI 체크는 아직 없다.
 - 미실행: 실제 Gmail 발송/도착, Google·복구, Docker DB 기동(daemon 없음; compose config는 통과), 계정 화면 E2E, 실제 노트북 자세·최종 아바타·HTTPS·운영·출시. 다음 미완료 Story S2.2.

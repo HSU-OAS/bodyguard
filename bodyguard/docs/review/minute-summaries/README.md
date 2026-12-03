@@ -21,7 +21,7 @@
 
 기존 공개 웹 production Chrome 8흐름, 가입→내 계정→알림 설정 저장→새로고침과 응답 단절/명시 재조회·다른 계정 old-proof403·키보드/920px 4흐름을 실제 실행했다. 합성 메일/계정과 일부 합성 RAF 자원이며 실제 SMTP·카메라·알림 실행은 아니다. UI는 기존 PR45의 기여다. 이번 API Story는 새 요약 화면을 만들거나 공개 측정에 연결하지 않았다.
 
-CEO의 `web-design-studio`와 기존 토큰을 따라 화이트·블루 디자인을 유지했다. 실제 PNG를 열어 확인했으며 새 Figma/axe/추가 외부 디자인 감사나 UI 개편은 실행하지 않았다.
+팀의 `web-design-studio`와 기존 토큰을 따라 화이트·블루 디자인을 유지했다. 실제 PNG를 열어 확인했으며 새 Figma/axe/추가 외부 디자인 감사나 UI 개편은 실행하지 않았다.
 
 ![실제 Chrome에서 저장된 기존 화이트·블루 알림 설정](notifications-saved.png)
 

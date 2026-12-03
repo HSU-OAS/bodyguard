@@ -37,7 +37,7 @@ FR-R-01/03/06, FR-U-04/05, NFR-07/08. PR48의 실제 1분 요약 API를 웹에�
 
 ### Review Findings
 
-세 역할의 초기 소스 리뷰(Blind/Edge/Acceptance)는15개 의견을 중복 제거해12개로 정리했다. 모의/실제 실행 결과는 별도이며 의견만으로 검증 완료를 주장하지 않는다. CTO의 추가 datedraft 경합1개를 함께 보완한다. decision-needed/defer0, 기존 API의 live offset을 stable snapshot 계약으로 보는1개는 dismiss다. 목록 변동·명시 재조회 설명은 보강한다. 기존 사전 승인에 따라 patch를 진행하며 중요 정책/운영 변경은 없다.
+세 역할의 초기 소스 리뷰(Blind/Edge/Acceptance)는15개 의견을 중복 제거해12개로 정리했다. 모의/실제 실행 결과는 별도이며 의견만으로 검증 완료를 주장하지 않는다. 팀이 추가로 찾은 datedraft 경합1개를 함께 보완한다. decision-needed/defer0, 기존 API의 live offset을 stable snapshot 계약으로 보는1개는 dismiss다. 목록 변동·명시 재조회 설명은 보강한다. 기존 사전 승인에 따라 patch를 진행하며 중요 정책/운영 변경은 없다.
 
 - [x] [Review][Patch][blind+auditor] 날짜 수정·invalid 제출에서 이전 삭제 proof 폐기와 확인 기간 표시 — 조건부 unmount/layout cleanup, SW09.
 - [x] [Review][Patch][blind] 서버와 브라우저 시계 차이가 삭제를 영구 차단하지 않음 — 실제 만료 판정은 기존 서버, adapter의 ahead-clock red/green.
@@ -60,13 +60,13 @@ FR-R-01/03/06, FR-U-04/05, NFR-07/08. PR48의 실제 1분 요약 API를 웹에�
 
 BMAD create/dev Story와 기존 사전 승인 운영 규칙에 매핑한다. 저장소 `_bmad` resolver/config/override·sprint status는 없고 설치/성공을 주장하지 않는다. 실제 UI·코드·검증 결과는 실행 뒤 기록한다. PR48 당시 원본·manifest/증거는 보존한다. 구현 전 읽기 전용 리뷰의 P2(조회 A→B→A)를 반영해 UI-only 범위를 본인 웹 조회의 최소 서버 결속까지 정정했다. 기존 개인정보/소유자 정책 강화이며 새 수집·저장 정책이나 운영 작업은 없다.
 
-BMAD code-review 기본 설정은 resolver missing-file로 확인하고 직접 읽었다. prepend/append/on_complete는 없고 project-context·sprint 파일도 없다. CEO가 기존 범위의 모든 리뷰 보완과 다음 Story를 사전 승인했으므로 재승인 메뉴에서 멈추지 않는다. 리뷰 target은 이 Story와 최신 main654688b 대비 현재 변경이며 최초18파일/2177줄 diff를 세 역할이 독립 읽기 전용으로 확인했다. 완료 상태는 전체 필수 재검증과 최종 diff 리뷰·PR 게이트 뒤 갱신한다.
+BMAD code-review 기본 설정은 resolver missing-file로 확인하고 직접 읽었다. prepend/append/on_complete는 없고 project-context·sprint 파일도 없다. 팀이 기존 범위의 모든 리뷰 보완과 다음 Story를 사전 승인했으므로 재승인 메뉴에서 멈추지 않는다. 리뷰 target은 이 Story와 최신 main654688b 대비 현재 변경이며 최초18파일/2177줄 diff를 세 역할이 독립 읽기 전용으로 확인했다. 완료 상태는 전체 필수 재검증과 최종 diff 리뷰·PR 게이트 뒤 갱신한다.
 
 React의 committed layout cleanup과 비동기 응답 폐기, AbortSignal.any 조합은 공식 [useLayoutEffect](https://react.dev/reference/react/useLayoutEffect), [useEffect](https://react.dev/reference/react/useEffect), [AbortSignal.any](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/any_static)를 확인했다. 스택/라이브러리 버전·새 원격 폰트·추가 패키지는 변경하지 않는다.
 
 실제 [작동 화면·실패·디자인 critique·미완료 조건](../review/minute-summary-web/README.md)을 기록했다. 최종 frontend653/backend464·actual summary Chrome4/public8·Node validator8·정적/build/guard 통과, backend 기존 경고2·실패/환경 오류 보존, 최종 source24/artifact93 SHA·collector 동일 재실행 통과다. 원격 PR/최신 main·정확한 HEAD/CLEAN/체크/병합 확인은 다음 게이트이며 이 시점에는 완료로 표시하지 않는다. sprint-status는 파일/Story key가 없어 sync하지 않는다.
 
-최종 세 역할 재검토는 미해결 scoped P1/P2 없음이다. Blind/Acceptance는 현재 source24/artifact93와 역사적 검증 소스 SHA를 직접 읽기 전용으로 대조했다. 테스트/Chrome/collector를 reviewer가 재실행한 것으로 세지 않으며 실제 작성자 실행은 위 증거에 구분한다. on_complete resolver를 실제 실행해 missing-file exit2를 확인했고 이미 읽은 default on_complete는 빈 값이다. 새 BMAD 설치/설정이나 custom 후속 행동은 없다. CEO의 사전 승인에 따라 원격 게이트 뒤 다음 독립 Story로 이어간다.
+최종 세 역할 재검토는 미해결 scoped P1/P2 없음이다. Blind/Acceptance는 현재 source24/artifact93와 역사적 검증 소스 SHA를 직접 읽기 전용으로 대조했다. 테스트/Chrome/collector를 reviewer가 재실행한 것으로 세지 않으며 실제 작성자 실행은 위 증거에 구분한다. on_complete resolver를 실제 실행해 missing-file exit2를 확인했고 이미 읽은 default on_complete는 빈 값이다. 새 BMAD 설치/설정이나 custom 후속 행동은 없다. 팀의 사전 승인에 따라 원격 게이트 뒤 다음 독립 Story로 이어간다.
 
 이후 [PR49](https://github.com/HSU-OAS/bodyguard/pull/49)의 sourcefc49d0cab4fdaa5bbb1604e30615c37a8a14cc83를 merge37354aa4e074d86e862e5851352f917cc001b6fb로 2026-10-06T06:01:42Z 실제 병합했다. 부모654688b/fc49d0c·원격 main 포함·소스 tree 동일·브랜치 보존/clean을 확인했다. 직전118파일 local/remote diff 본문·hunk 좌표, Git tree00cf938a9076baf4137b8fe95c637bc6c889211b·source24/artifact93 SHA·정확한 HEAD/CLEAN/MERGEABLE·체크 없음·외부 리뷰/댓글0을 확인했다. [작성자 기록](https://github.com/HSU-OAS/bodyguard/pull/49#issuecomment-6010369645)은 전문가/외부 리뷰가 아니다. 다음 S4.16 private 업로드 연결은 새 main worktree에서 시작하고 원래 파일/증거는 보존한다. 전체1~6 완료로 세지 않는다.
 

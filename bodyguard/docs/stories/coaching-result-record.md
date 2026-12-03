@@ -8,7 +8,7 @@ FR-R-03/FR-U-04/NFR-07/08. PR #37의 실제 merge 부모/main 포함/source 브�
 
 Stage2 아바타/실측·실제 classifier/motion gate·공개 코칭은 미완료다. Draft PR #36 SDK 계측/개인정보 P2는 미해결이고 승인 응답이 없다. SDK/native ports를 재사용/호출하거나 개인정보 정책을 적용하지 않는다. 합성 시험 결과를 제품 사용자 기록으로 쓰지 않는다. 공개 자동 저장/UI/운영·DB migration·사업 정책은 범위 밖이다.
 
-## CTO 계약
+## 기술 계약
 
 - resultRecord({snapshot,recordId,startedUtcAt}): 실제 ended+closed result만 기존 StretchInput 정확8필드로 복사한다. idle/preparing/running/paused·실제 ready/startedAt 없음은 null로 보류한다. 기본 ID/동작/시각/임계값·가짜 수행을 만들지 않는다.
 - UTC anchor는 **최초 실제 코칭 ready의 시작 시각**을 caller가 제공해야 한다. endedAt은 원래 elapsedMs의 정수 ms와 anchor로 계산한다. pause/resume의 시작 기준을 재설정하거나 나중의 Date.now로 지속 시간을 지어내지 않는다. 실제 adapter가 없으면 제품 저장을 연결하지 않는다.

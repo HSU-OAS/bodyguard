@@ -40,4 +40,4 @@ caller는 prepare마다 fresh inert lifecycle을 전달한다. close는 자기 �
 
 ## 남은 조건
 
-다음은 native SDK/남녀 GLB/로그인 소유권의 실제 Chrome 통합이다. 최종 얼굴·목/여성 표면, fine joint·올바른 시범/피드백, 실제 웹캠/참여자·노트북 품질·SDK 통신 정책/승인 UI·Gmail/Google/HTTPS·운영과 D2-A/M/T/R/I/P·전체1~6은 미완료다. 동일 아바타 부위 새 제작0, 최소 문구·안전 안내·기존 원본/검증·CEO 별도 승인 경계를 유지한다.
+다음은 native SDK/남녀 GLB/로그인 소유권의 실제 Chrome 통합이다. 최종 얼굴·목/여성 표면, fine joint·올바른 시범/피드백, 실제 웹캠/참여자·노트북 품질·SDK 통신 정책/승인 UI·Gmail/Google/HTTPS·운영과 D2-A/M/T/R/I/P·전체1~6은 미완료다. 동일 아바타 부위 새 제작0, 최소 문구·안전 안내·기존 원본/검증·별도 팀 승인 경계를 유지한다.

@@ -2,7 +2,7 @@
 
 review · baseline6ee4dce33047fae2f33430ee88baf9e09bf76ff3 · codex/notification-preferences-web · 2026-10-06
 
-## 범위 / CTO 계약
+## 범위 / 기술 계약
 
 FR-N-03/FR-U-04/NFR-08. PR42의 실제 본인 설정 API에 웹 화면을 연결한다. 최신 main의 별도 작업트리에서 진행하며 기존 SDK·classifier·아바타·실측·운영 문제와 독립적이다. 실제 알림 판정·브라우저 권한·소리 재생은 아직 미연결이며 완료로 표시하지 않는다. 민감도·의학 기준·데이터 정책을 새로 만들지 않는다.
 
