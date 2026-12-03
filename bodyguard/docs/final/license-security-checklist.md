@@ -23,9 +23,9 @@
 | scheduler | 0.28.0 | MIT | React 내부 | ✅ | 고지 | ✅ 위와 같음 |
 | React Router | 8.4.0 | MIT | 화면 이동 | ✅ | 고지 | ✅ 위와 같음 |
 | Tailwind CSS | 4.3.3 | MIT | 스타일 | ✅ CSS | 고지 | ✅ `dist/licenses/tailwindcss.txt` |
-| MediaPipe Tasks Vision (JS·WASM) | 1.0.1 | Apache-2.0 | 브라우저 안 자세 추정(Web Worker) | ✅ `nativeInference.worker-*.js`, `mediapipe/wasm/*` | 라이선스 전문·NOTICE 동봉, 변경 표시 | ⚠️ `THIRD_PARTY_NOTICES.md`에는 있으나, 배포 결과물에 Apache-2.0 전문이 없다(2026-12-03 운영 `/licenses/bundled-js.json`에 React·Three.js 등 5개만 있음). `bundled-js.json`은 메인 번들만 다루고 워커 청크의 MediaPipe를 빠뜨린다. npm 패키지 자체에도 LICENSE 파일이 없다(`ls node_modules/@mediapipe/tasks-vision`) |
-| MediaPipe 포즈 모델 `pose_landmarker_lite.task` | float16/1 | Apache-2.0 (`scripts/prepare-assets.mjs` 주석·모델 출처) | 코칭 추론 모델 | ✅ `/models/` | 고지 | ⚠️ 위와 같이 배포 결과물에 고지 없음. 무결성은 `frontend/src/pose/ownedModelAssets.ts`의 해시로 확인 |
-| @react-three/fiber / drei | 9.8.1 / 10.7.8 | MIT / MIT | 개발 시제품 `Skeleton3D.tsx`만 사용 | ❌ 운영 번들 미포함 | 번들에 없으므로 배포 고지 의무 없음 | ✅ (의존성에서 정리 대상) |
+| MediaPipe Tasks Vision (JS·WASM) | 1.0.1 | Apache-2.0 | 브라우저 안 자세 추정(Web Worker) | ✅ `nativeInference.worker-*.js`, `mediapipe/wasm/*` | 라이선스 전문·NOTICE 동봉, 변경 표시 | ✅ 빌드가 `dist/licenses/mediapipe.txt`에 공식 저장소(google-ai-edge/mediapipe) `LICENSE` 원문과 배포 파일 설명(워커 청크·`/mediapipe/wasm/`, 수정 없음)을 넣는다. 원문 사본: `bodyguard/frontend/src/vendor/mediapipe/LICENSE`. 빌드 고지 검사가 설치된 패키지 버전·`Apache-2.0` 표기와 파일 내용을 대조한다(`scripts/check-build-notices.ts`, 2026-12-03). npm 패키지에는 LICENSE 파일이 없고, 공식 저장소에는 NOTICE 파일이 없다(2026-12-03 GitHub API로 확인) |
+| MediaPipe 포즈 모델 `pose_landmarker_lite.task` | float16/1 | Apache-2.0 (`scripts/prepare-assets.mjs` 주석·모델 출처) | 코칭 추론 모델 | ✅ `/models/` | 고지 | ✅ `dist/licenses/mediapipe.txt`에 `/models/` 파일이 MediaPipe 공식 배포본(수정 없음)임을 적는다. 무결성은 `frontend/src/pose/ownedModelAssets.ts`의 해시로 확인 |
+| @react-three/fiber / drei | 9.8.1 / 10.7.8 | MIT / MIT | 개발 시제품 `Skeleton3D.tsx`만 사용 | ❌ 운영 번들 미포함 | 번들에 없으므로 배포 고지 의무 없음 | ✅ 개발 의존성으로 옮김(2026-12-03) |
 
 `pnpm licenses list --prod --json`(2026-11-29) 결과 운영 의존성 66개: MIT 57 · Apache-2.0 5 · ISC 3 · BSD-3-Clause 1. 개발 의존성 포함 전체 187개: MIT 159 · Apache-2.0 12 · ISC 7 · MIT OR Apache-2.0 2 · BSD-2-Clause 2 · BSD-3-Clause 2 · MPL-2.0 2 · Python-2.0 1. **GPL·AGPL 계열 npm 패키지는 없다**(mannequin.js는 npm 의존성이 아니라 저장소 사본이다).
 
@@ -44,7 +44,7 @@
 | pwdlib / argon2-cffi | 0.3.1 / 25.1.0 | MIT | 비밀번호 해시(argon2) | 고지 | ✅ |
 | aiosmtplib | 5.1.3 | MIT | 인증 메일 발송(Gmail SMTP) | 고지 | ✅ |
 | email-validator | 2.3.0 | Unlicense | 이메일 형식 검사 | 없음 | ✅ |
-| Authlib / joserfc | 1.9.1 / 1.7.5 | BSD-3-Clause | Google 로그인(화면에서 제거, 서버 경로는 설정 없을 때 꺼짐) | 고지 | ✅ 라이선스 · ⚠️ joserfc 취약점(3.2절) |
+| Authlib / joserfc | 1.9.1 / 1.8.0 | BSD-3-Clause | Google 로그인(화면에서 제거, 서버 경로는 설정 없을 때 꺼짐) | 고지 | ✅ 라이선스 · ✅ joserfc 취약점 해결(3.3절) |
 | httpx2 | 2.13.1 | BSD-3-Clause | Google 토큰 요청용 HTTP 클라이언트 | 고지 | ✅ |
 | cryptography | 50.0.2 | Apache-2.0 OR BSD-3-Clause | 암호 기본 기능(의존성) | 고지 | ✅ |
 
@@ -86,10 +86,10 @@ AGPL은 네트워크로 서비스만 해도 소스 제공 의무가 생긴다. �
 | 항목 | 상태 | 근거 |
 |---|---|---|
 | 저장소 루트 고지 문서 | ✅ | `bodyguard/THIRD_PARTY_NOTICES.md` |
-| 빌드 결과물 고지 파일 | ✅ | `dist/licenses/` — `bundled-js.json`, `bundled-packages.json`, `mannequin-js.txt`, `tailwindcss.txt` |
+| 빌드 결과물 고지 파일 | ✅ | `dist/licenses/` — `bundled-js.json`, `bundled-packages.json`, `mannequin-js.txt`, `mediapipe.txt`, `tailwindcss.txt` |
 | 빌드 고지 자동 검사 | ✅ | `frontend/scripts/check-build-notices.ts`(Vite 플러그인으로 빌드 때 실행). 2026-11-29 임시 dist에 대해 `node --experimental-strip-types scripts/check-build-notices.ts <dist>` exit 0 |
 | 화면에서 고지로 가는 길 | ✅ | 홈(`/start`) 하단 "오픈소스 안내" 링크가 공개 저장소의 `bodyguard/THIRD_PARTY_NOTICES.md`를 연다(`frontend/src/pages/StageHomePage.tsx`). 빌드 결과의 `/licenses/` 파일로 바로 가는 링크는 없다 |
-| MediaPipe(Apache-2.0) 고지 | ⚠️ | 1.1절. 배포 결과물에 Apache-2.0 전문·NOTICE가 없다. 고지 검사 범위도 "Vite bundled-JS root license files and configured Tailwind CSS pipeline only"(검사 출력의 `scope`)라 워커·wasm·모델은 검사하지 않는다 |
+| MediaPipe(Apache-2.0) 고지 | ✅ | 1.1절. `dist/licenses/mediapipe.txt`에 Apache-2.0 전문과 배포 파일·모델 출처를 넣고, 고지 검사 범위를 MediaPipe 워커·wasm·모델 고지까지 넓혔다(검사 출력의 `scope`, 2026-12-03) |
 | 설치물 전체 라이선스 증거 | ⚠️ | `bodyguard/docs/stage5-license-inventory-runbook.md`: npm 194개 중 원문 텍스트 미확인 항목(MediaPipe 등)이 남아 있다고 기록 |
 
 ---
@@ -129,41 +129,30 @@ AGPL은 네트워크로 서비스만 해도 소스 제공 의무가 생긴다. �
 
 ### 3.3 의존성 취약점 검사
 
-**프런트엔드 운영 의존성** (2026-12-03 다시 실행)
+2026-12-03 검사에서 새 보안 공지가 나온 패키지를 모두 고친 버전으로 올렸다. 올린 뒤 다시 검사한 결과는 아래와 같다.
 
 ```text
-$ cd bodyguard/frontend && pnpm audit --prod      # pnpm 12.6.0
-3 vulnerabilities found
-Severity: 2 high | 1 critical
+$ cd bodyguard/frontend && pnpm audit --prod      # pnpm 12.6.0, 운영 의존성
+No known vulnerabilities found
+$ cd bodyguard/frontend && pnpm audit             # 개발·시험 도구 포함
+No known vulnerabilities found
+$ cd bodyguard/backend && uv audit --no-dev       # 실험 기능
+Found no known vulnerabilities and no adverse project statuses in 42 packages
+$ cd bodyguard/backend && uv audit                # 개발 의존성 포함
+Found no known vulnerabilities and no adverse project statuses in 57 packages
 ```
 
-2026-11-29에는 0건이었으나, 그 뒤 새 보안 공지가 나와 2026-12-03에는 3건이 나온다. 잠금 파일의 버전은 바뀌지 않았다.
-
-| 패키지 | 현재 | 고친 버전 | 내용(공지 제목 요약) | 경로 | 상태 |
-|---|---|---|---|---|---|
-| react-router | 8.4.0 | ≥ 8.5.1 | SSR 문서 렌더링 중 경로 목록 확장으로 서비스 거부(GHSA-2rq8-3rm6-2w8f, 높음) | 직접 의존성 | ⚠️ 올릴 것. 이 앱은 SSR을 쓰지 않는 정적 빌드지만 실제 영향은 분석하지 않았다 |
-| react-router | 8.4.0 | ≥ 8.5.1 | 내장 turbo-stream 역직렬화기의 프로토타입 오염(GHSA-qhgm-jj2j-75wj, 높음) | 직접 의존성 | ⚠️ 올릴 것. 실제 영향은 분석하지 않았다 |
-| cross-spawn | 7.0.6 | ≥ 7.1.0 | Windows에서 배치 파일 실행 시 명령 주입(GHSA-ghv9-86vm-4v8m, 심각) | `@react-three/drei` → `cross-env` → `cross-spawn` | ⚠️ Node 실행 도구라 브라우저 번들에는 없다(drei 자체가 운영 번들에 없음, 1.1절). drei 의존성을 정리하면 함께 빠진다 |
-
-**프런트엔드 개발 의존성 포함** (2026-11-29 실행) — `pnpm audit`: 15건(낮음 1 · 중간 7 · 높음 7). 모두 개발·시험 도구다. 운영 번들에는 들어가지 않는다.
-
-| 패키지 | 현재 | 고친 버전 | 내용(요약) | 영향 |
+| 패키지 | 이전 | 지금 | 공지(요약) | 고친 방법 |
 |---|---|---|---|---|
-| vite | 8.3.1 | ≥ 8.3.3 | 개발 서버 파일 노출·교차 출처 실행, Windows launch-editor (6건) | 개발 서버를 외부에 열 때만. ⚠️ 올릴 것(2026-12-03에도 8.3.1) |
-| happy-dom | 20.14.5 | ≥ 21.0.4 | SSRF, 쿠키 범위 등(3건) | 시험 환경만 |
-| @vitest/mocker | 5.0.2 계열 | ≥ 5.0.3 | 수동 mock 등록 코드 주입 등(2건) | 시험 환경만 |
-| js-yaml | 4.x(< 4.3.2) | ≥ 4.3.2 | CPU 과다 사용(3건) | 도구 의존성 |
-| source-map-js | < 1.2.2 | ≥ 1.2.2 | 이벤트 루프 서비스 거부(1건) | 빌드 도구 |
+| react-router | 8.4.0 | 8.5.3 | SSR 경로 목록 확장 서비스 거부(GHSA-2rq8-3rm6-2w8f), turbo-stream 프로토타입 오염(GHSA-qhgm-jj2j-75wj) | 직접 의존성 갱신 |
+| cross-spawn | 7.0.6 | 7.1.2 | Windows 배치 파일 실행 시 명령 주입(GHSA-ghv9-86vm-4v8m) | `frontend/pnpm-workspace.yaml` `overrides`로 고정. 운영 번들에 없는 `@react-three/drei`·`@react-three/fiber`는 개발 의존성으로 옮김(개발 시제품 `/dev/measure`만 사용) |
+| vite | 8.3.1 | 8.4.1 | 개발 서버 파일 노출·교차 출처 실행 등(6건) | 개발 의존성 갱신 |
+| happy-dom | 20.14.5 | 21.0.4 | SSRF, 쿠키 범위 등(3건) | 개발 의존성 갱신 |
+| vitest·@vitest/mocker | 5.0.2 | 5.1.2 | 수동 mock 등록 코드 주입 등(2건) | 개발 의존성 갱신 |
+| js-yaml · source-map-js · ws | 4.x · 1.2.x · 8.x | 4.3.2 · 1.3.0 · 8.23.1 | CPU 과다 사용·서비스 거부 | `overrides`로 고정(도구의 하위 의존성) |
+| joserfc | 1.7.5 | 1.8.0 | Compact JWS 크기 검사 전 메모리 할당(GHSA-9pg5-8c7x-5hfx) | `uv lock --upgrade-package joserfc` |
 
-**백엔드** (2026-12-03 다시 실행, 결과는 2026-11-29와 같음)
-
-```text
-$ cd bodyguard/backend && uv audit --no-dev     # 실험 기능
-Found 1 known vulnerability and no adverse project statuses in 42 packages
-joserfc 1.7.5 — GHSA-9pg5-8c7x-5hfx (Compact JWS size guard allocates attacker-controlled segments before rejection), Fixed in: 1.7.6
-```
-
-개발 의존성 포함(`uv audit`, 57개)도 같은 1건이다. ⚠️ joserfc는 Authlib(Google 로그인)의 의존성이다. Google 로그인은 화면에서 뺐고 운영에 Google 설정이 없으면 서버 경로도 꺼지지만(`config.google_configured`), 패키지는 여전히 import된다. joserfc 1.7.6으로 올리거나, Google 로그인을 다시 쓰지 않기로 확정하면 Authlib 의존성을 빼는 것이 좋다. `pip-audit`는 설치되어 있지 않아 `uv audit`으로 대신했다.
+갱신 뒤 프런트 단위 시험 151개 파일 2,354건, 백엔드 pytest 621건, 브라우저 자세 코칭 핵심 흐름(F01~F04) 4건, 운영 빌드와 빌드 고지 검사가 모두 통과했다(2026-12-03). `pip-audit`는 설치되어 있지 않아 `uv audit`으로 대신했다.
 
 ---
 
@@ -171,15 +160,15 @@ joserfc 1.7.5 — GHSA-9pg5-8c7x-5hfx (Compact JWS size guard allocates attacker
 
 | 영역 | ✅ | ⚠️ | ❌ |
 |---|---|---|---|
-| 라이선스 | GPL 사본·수정 내역·빌드 고지·고지 검사, AGPL 없음, 홈의 오픈소스 안내 링크, 로컬 LLM 구성요소는 배포하지 않음 | MediaPipe Apache-2.0 고지가 배포물에 없음, 설치물 원문 일부 미확인 | — |
+| 라이선스 | GPL 사본·수정 내역·빌드 고지·고지 검사, MediaPipe Apache-2.0 전문 동봉(12-03), AGPL 없음, 홈의 오픈소스 안내 링크, 로컬 LLM 구성요소는 배포하지 않음 | 설치물 원문 일부 미확인 | — |
 | 인증·세션 | argon2, 서버 세션, `__Host-` 쿠키, CSRF, 입력 검증, 본인 범위 | IP 횟수 제한이 Vercel에서 실제 IP를 보는지 미확인 | — |
 | 전송·운영 | HTTPS+HSTS, API no-store, 비밀값 환경 변수, 마이그레이션 게이트, 준비 점검, HTML CSP(메타 태그)와 기본 보안 헤더 3종, LLM 연결 토큰 게이트 | 보안 체크포인트 영향 미확인, Neon 백업·복구 시험 안 함 | — |
 | 개인정보 | 영상·좌표 외부 전송 없음(네트워크 기록), 기록 8개 필드와 좌표 없는 자세 요약만 저장, LLM에는 집계 사실만, 로그에 좌표 없음 | — | — |
-| 의존성 | — | 운영 npm 3건(react-router 2, cross-spawn 1, 2026-12-03), 백엔드 joserfc 1건, 개발 npm 15건(2026-11-29) | — |
+| 의존성 | 운영·개발 npm, 백엔드 모두 알려진 취약점 0건(2026-12-03 갱신 후 재검사) | — | — |
 
 ### 보완 순서(제안)
 
-1. react-router 8.5.1 이상, joserfc 1.7.6, vite 8.3.3 이상으로 갱신. 운영 번들에 없는 `@react-three/drei`·`@react-three/fiber` 의존성 정리(cross-spawn 경로 제거).
-2. MediaPipe Apache-2.0 전문과 모델 출처를 `dist/licenses/`에 추가하고, 고지 검사 범위를 워커 청크와 `/mediapipe`, `/models`까지 넓힘.
+1. ~~react-router 8.5.1 이상, joserfc 1.7.6, vite 8.3.3 이상으로 갱신. 운영 번들에 없는 `@react-three/drei`·`@react-three/fiber` 의존성 정리~~ — 2026-12-03 반영(3.3절).
+2. ~~MediaPipe Apache-2.0 전문과 모델 출처를 `dist/licenses/`에 추가하고, 고지 검사 범위를 넓힘~~ — 2026-12-03 반영.
 3. Vercel에서 `request.client.host` 값 확인(운영 로그에 원시 IP를 남기지 않는 방식으로). 프록시 IP라면 Vercel이 넣는 신뢰 가능한 헤더를 쓰도록 바꿈.
 4. Neon 백업·복구 시험.
