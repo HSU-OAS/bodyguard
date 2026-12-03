@@ -147,6 +147,42 @@ describe('createFormObserver', () => {
     expect(s.progress[0].holdMs).toBeGreaterThan(before + 500)
   })
 
+  // 사용자 보고(2026-12-03): 왼팔을 마치고 오른팔을 먼저 올리면 "반대쪽 팔은 내려 두세요"가 뜬다.
+  // 왼팔을 내려 맞는 자세가 돼도 오른팔 단계의 처음 자세를 거치지 않아, 내렸다 다시 올려야만 셌다.
+  it('counts the next side when it is already right without passing the start pose', () => {
+    const o = createFormObserver(FORM_MOTIONS.overhead)
+    let s = advanceCoaching(
+      createCoaching({
+        motionId: 'overhead',
+        version: 'fixture',
+        source: 'direct',
+        maxFrameAgeMs: 1000,
+        maxFrameGapMs: 500,
+        steps: [
+          { id: 'left', kind: 'hold', targetMs: 5000 },
+          { id: 'right', kind: 'hold', targetMs: 5000 },
+        ],
+      }),
+      { type: 'start', now: at, gates },
+    ).state
+    s = advanceCoaching(s, { type: 'ready', now: at, generation: s.generation }).state
+    const feed = (spec: FrameSpec, n: number) => {
+      for (let i = 0; i < n; i++) {
+        const f = frame(spec)
+        const seen = o.observe(f, s)
+        if (seen) s = advanceCoaching(s, { type: 'frame', now: f.at, ...seen }).state
+      }
+    }
+    feed({}, 40) // 기준 맞추기 + 처음 자세
+    feed({ armL: 100 }, 200) // 왼팔 5초 유지
+    expect(s.phase).toBe('waiting-return')
+    feed({ armL: 100, armR: 80 }, 20) // 왼팔을 내리기 전에 오른팔을 올림
+    expect(o.view().result?.coach.main).toBe('반대쪽 팔은 내려 두세요')
+    feed({ armR: 80 }, 60) // 왼팔을 내려 오른팔만 맞는 자세
+    expect(s.stepIndex).toBe(1)
+    expect(s.progress[1].holdMs).toBeGreaterThan(1000)
+  })
+
   it('collects a coordinate-free posture summary while coaching', () => {
     const o = createFormObserver(FORM_MOTIONS.neck)
     calibrate(o)
