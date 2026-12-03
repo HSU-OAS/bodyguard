@@ -333,6 +333,10 @@ export type Verification = {
   code: string
 }
 
+export type WarmOut = {
+  [key: string]: unknown
+}
+
 export type WithdrawalChallenge = {
   challenge_id: string
 }
@@ -349,6 +353,10 @@ export type WithdrawalStart = {
 export type CredentialsWritable = {
   email: string
   password: string
+}
+
+export type WarmOutWritable = {
+  [key: string]: unknown
 }
 
 export type WithdrawalConfirmWritable = {
@@ -1305,6 +1313,36 @@ export type ExplainRecordApiV1ExplainRecordRecordIdPostResponses = {
 
 export type ExplainRecordApiV1ExplainRecordRecordIdPostResponse =
   ExplainRecordApiV1ExplainRecordRecordIdPostResponses[keyof ExplainRecordApiV1ExplainRecordRecordIdPostResponses]
+
+export type ExplainWarmApiV1ExplainWarmPostData = {
+  body?: never
+  headers?: {
+    'X-CSRF-Token'?: string | null
+    'X-Account-ID'?: string | null
+  }
+  path?: never
+  query?: never
+  url: '/api/v1/explain/warm'
+}
+
+export type ExplainWarmApiV1ExplainWarmPostErrors = {
+  400: ErrorOut
+  401: ErrorOut
+  403: ErrorOut
+  422: ErrorOut
+  429: ErrorOut
+  503: ErrorOut
+}
+
+export type ExplainWarmApiV1ExplainWarmPostError =
+  ExplainWarmApiV1ExplainWarmPostErrors[keyof ExplainWarmApiV1ExplainWarmPostErrors]
+
+export type ExplainWarmApiV1ExplainWarmPostResponses = {
+  200: WarmOut
+}
+
+export type ExplainWarmApiV1ExplainWarmPostResponse =
+  ExplainWarmApiV1ExplainWarmPostResponses[keyof ExplainWarmApiV1ExplainWarmPostResponses]
 
 export type ExplainRecentApiV1ExplainRecentPostData = {
   body?: never
