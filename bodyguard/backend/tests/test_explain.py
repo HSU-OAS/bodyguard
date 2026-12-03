@@ -414,13 +414,22 @@ def test_warm_loads_the_model_without_user_data_or_quota(harness: Harness) -> No
     assert response.json() == {}
     assert len(llm.requests) == 1
     sent = llm.sent()
-    # Ollama는 메시지가 비어 있으면 모델만 메모리에 올린다. 사용자 정보는 보내지 않는다.
-    assert sent == {"model": "gemma4:e4b-it-qat", "messages": [], "keep_alive": -1}
+    # 운영 12-03: 빈 메시지는 노트북 토큰 게이트가 400으로 거절했다(outcome=http-400).
+    # 평소 설명 요청과 같은 필드로 보내고, 내용은 "{}" 하나, 글자 1개만 만들게 한다.
+    normal = FakeLlm()
+    explain(h, client(h, normal), "/api/v1/explain/recent")
+    assert set(sent) == set(normal.sent())
+    assert sent["model"] == "gemma4:e4b-it-qat"
+    assert sent["keep_alive"] == -1
+    assert sent["stream"] is False
+    assert sent["format"] == normal.sent()["format"]
+    assert sent["options"] == {"temperature": 0, "num_predict": 1}
+    assert sent["messages"] == [{"role": "user", "content": "{}"}]
     assert llm.requests[0].url == httpx2.URL(LLM_URL + "/api/chat")
     assert llm.requests[0].headers["Authorization"] == "Bearer " + TOKEN
     assert "private.person" not in llm.requests[0].content.decode()
-    # 예열은 AI 코치 시간당 횟수에 들어가지 않는다.
-    for _ in range(QUOTA_PER_HOUR):
+    # 예열은 AI 코치 시간당 횟수에 들어가지 않는다(위에서 비교용 설명을 한 번 썼다).
+    for _ in range(QUOTA_PER_HOUR - 1):
         assert explain(h, c, "/api/v1/explain/recent").json()["source"] == "ai"
 
 

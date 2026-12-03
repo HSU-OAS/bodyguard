@@ -119,6 +119,13 @@ RETRY_ADVICE = (
 ADVICE_WORDS = re.compile(r"주의|보세요|하세요|보면 좋|보인 모습|신경 ?써|해 봐요")
 
 
+ANSWER_FORMAT: dict[str, Any] = {
+    "type": "object",
+    "properties": {"text": {"type": "string", "maxLength": MAX_CHARS}},
+    "required": ["text"],
+}
+
+
 class ExplainOut(BaseModel):
     text: str
     source: Literal["ai", "basic"]
@@ -539,11 +546,7 @@ def register_explain(
             "model": config.llm_model,
             "stream": False,
             "think": False,
-            "format": {
-                "type": "object",
-                "properties": {"text": {"type": "string", "maxLength": MAX_CHARS}},
-                "required": ["text"],
-            },
+            "format": ANSWER_FORMAT,
             "options": {"temperature": 0.2, "num_predict": 450},
             # 모델을 내리면 다시 올리는 데 10초 넘게 걸려 제한 시간을 넘긴다.
             "keep_alive": -1,
@@ -603,7 +606,8 @@ def register_explain(
     last_warm = [-WARM_EVERY_S]
 
     def load_model() -> None:
-        # Ollama는 메시지가 비어 있으면 모델만 올린다. 사용자 정보는 보내지 않는다.
+        # 평소 설명 요청과 같은 모양으로 보내야 노트북 앞 토큰 게이트를 통과한다(빈 메시지는 400).
+        # 내용은 "{}" 하나, 글자 1개만 만들게 한다. 사용자 정보는 보내지 않는다.
         if not config.llm_configured:
             return
         started = time.monotonic()
@@ -614,7 +618,15 @@ def register_explain(
         headers = {"Content-Type": "application/json"}
         if config.llm_token is not None:
             headers["Authorization"] = "Bearer " + config.llm_token.get_secret_value()
-        body: dict[str, Any] = {"model": config.llm_model, "messages": [], "keep_alive": -1}
+        body: dict[str, Any] = {
+            "model": config.llm_model,
+            "stream": False,
+            "think": False,
+            "format": ANSWER_FORMAT,
+            "options": {"temperature": 0, "num_predict": 1},
+            "keep_alive": -1,
+            "messages": [{"role": "user", "content": "{}"}],
+        }
         outcome = "loaded"
         try:
             with httpx2.Client(
