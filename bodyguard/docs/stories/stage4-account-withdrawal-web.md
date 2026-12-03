@@ -4,7 +4,7 @@
 
 ## 범위·의존성
 
-S4.5 API는 PR #25/merge20dcefc로 실제 main 포함·소스 브랜치 보존을 확인했다. 최신 main의 `codex/stage4-account-web`에서 한 목적의 PR로 계정 관리·본인 이메일 재확인 탈퇴 화면을 연결한다. CEO 지정 web-design-studio를 사용하고 기존 [화이트·블루 디자인 계약](../web-design.md)을 유지한다. 제품은 설치형 앱이 아닌 브라우저 **웹**이다.
+S4.5 API는 PR #25/merge20dcefc로 실제 main 포함·소스 브랜치 보존을 확인했다. 최신 main의 `codex/stage4-account-web`에서 한 목적의 PR로 계정 관리·본인 이메일 재확인 탈퇴 화면을 연결한다. 팀이 정한 web-design-studio를 사용하고 기존 [화이트·블루 디자인 계약](../web-design.md)을 유지한다. 제품은 설치형 앱이 아닌 브라우저 **웹**이다.
 
 별도 승인 없는 실제 SMTP/Google, 운영 계정 삭제·DB migration·시크릿·배포·출시·개인정보/보관 정책 확정은 제외한다. 합성 메일·격리 PostgreSQL/실제 HTTP/production Chrome으로 검증한다. 이월 아바타의 같은 부위 수정 사이클을 새로 시작하지 않는다. Stage2·실제 코칭·전체4단계/1~6단계 완료가 아니다.
 

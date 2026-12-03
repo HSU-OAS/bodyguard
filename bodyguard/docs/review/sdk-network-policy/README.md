@@ -1,6 +1,6 @@
 # SDK 동일 출처 통신 경계 — 실제 로컬 검증
 
-2026-10-11 CEO의 직접 승인으로 구현했다. 실제 제품 HTML에 SDK 실행 전 강제 CSP를 주입하며 production Worker는 그 CSP를 상속하는 소유 Blob에서 고정된 동일 출처 번들을 읽는다. 개발 Worker 응답에도 강제 정책을 붙인다. SDK 내부 코드를 바꾸거나 외부 계측을 허용하는 fallback은 없다.
+2026-10-11 팀의 직접 승인으로 구현했다. 실제 제품 HTML에 SDK 실행 전 강제 CSP를 주입하며 production Worker는 그 CSP를 상속하는 소유 Blob에서 고정된 동일 출처 번들을 읽는다. 개발 Worker 응답에도 강제 정책을 붙인다. SDK 내부 코드를 바꾸거나 외부 계측을 허용하는 fallback은 없다.
 
 [실행 결과·원본 hash·source hash](report.json). 원본 브라우저 JSON/계정 시험과 화면은 `/private/tmp/bodyguard-sdk-policy.YdLPiv`에 보존했다. 원본 영상·관절 좌표·계정/토큰·외부 전송 본문은 이 저장소 증거에 없다.
 

@@ -23,7 +23,7 @@ S5.4 PR #31의 exact tested source/main merge와 브랜치 보존을 확인하�
 
 먼저 이 명세와 실제 integration.spec.ts를 작성한 뒤 기존 runner에 suite가 미등록임을 실행으로 확인한다. 이어 최소 suite 등록·고유 결과 보존을 연결하고 실제 production browser/SQL을 실행한다. 기존 function에 test-only 기능을 넣고 production auth bypass나 새로운 제품 기능을 만들지 않는다. 발견 문제는 scope별로 수정/재실행하며 원본은 유지한다.
 
-testing-strategy의 실제/모의 경계와 documentation/code-review를 사용한다. BMAD resolver/config 부재로 전체 BMAD 워크플로 실행을 주장하지 않는다. UI를 재설계하지 않아 디자인 스킬의 backend 확장 금지 경계를 유지한다. CEO의 최신 우선순위와 사전 승인 안에서 다음 독립 작업을 계속하며 재승인 대기하지 않는다.
+testing-strategy의 실제/모의 경계와 documentation/code-review를 사용한다. BMAD resolver/config 부재로 전체 BMAD 워크플로 실행을 주장하지 않는다. UI를 재설계하지 않아 디자인 스킬의 backend 확장 금지 경계를 유지한다. 팀의 최신 우선순위와 사전 승인 안에서 다음 독립 작업을 계속하며 재승인 대기하지 않는다.
 
 ## Tasks / Dev Agent Record
 

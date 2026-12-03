@@ -7,7 +7,7 @@ Status: 구현·필수 검증 완료 / PR 병합 게이트 진행
 
 ## Story
 
-사용자가 공개·보호 웹 화면을 제때 이용하도록, CTO는 화면의 실제 준비 시각과 자동화의 확인 지연을 분리해 기록하고 기존 실패를 재현한다. 제품 시작 지연을 근거 없이 환경 탓으로 돌리거나 테스트 시간을 늘려 통과시키지 않는다.
+사용자가 공개·보호 웹 화면을 제때 이용하도록, 팀은 화면의 실제 준비 시각과 자동화의 확인 지연을 분리해 기록하고 기존 실패를 재현한다. 제품 시작 지연을 근거 없이 환경 탓으로 돌리거나 테스트 시간을 늘려 통과시키지 않는다.
 
 ## Acceptance Criteria
 
@@ -36,7 +36,7 @@ Status: 구현·필수 검증 완료 / PR 병합 게이트 진행
 - main991ed2b 비교도 기존 공개6실패/2통과였지만 원인은 미확정이다. Intl·memory·headless 추정을 원인으로 확정하지 않는다. CPU profile/blank page 진단은 제품 통과가 아니다.
 - 기존 React19.3/TS6/Vite8/Playwright1.63/Chrome·시스템 글꼴·화이트/블루 web-design-studio 계약을 유지한다. 외부 폰트/SDK/새 dependency/버전 변경 없음. startup script는 개발 시험 전용이고 production bundle에 import하지 않는다.
 - 공식 API 확인2026-10-06: [Playwright addInitScript/route](https://playwright.dev/docs/api/class-browsercontext)·[Vite JS API](https://vite.dev/guide/api-javascript). route 활성화는 HTTP cache를 끈다. init script는 문서 생성 후 제품 script 전 실행된다. preview는 운영 서버가 아닌 로컬 검증용이다.
-- BMAD 기본 customize는 prepend/append/on_complete 비어 있음. resolver/config·sprint/epics/project-context는 저장소에 없다. CEO가 위임한 다음 독립 Story와 release-plan/PRD/design·기존 Story를 명시 context로 사용하며 전체 BMAD 프로젝트 실행을 주장하지 않는다. 서명/권한/수용 기준을 임의로 새 config로 확정하지 않는다.
+- BMAD 기본 customize는 prepend/append/on_complete 비어 있음. resolver/config·sprint/epics/project-context는 저장소에 없다. 팀이 사전 승인한 다음 독립 Story와 release-plan/PRD/design·기존 Story를 명시 context로 사용하며 전체 BMAD 프로젝트 실행을 주장하지 않는다. 서명/권한/수용 기준을 임의로 새 config로 확정하지 않는다.
 
 ## Dev Agent Record
 
