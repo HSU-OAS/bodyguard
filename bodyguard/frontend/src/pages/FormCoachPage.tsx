@@ -434,7 +434,8 @@ function FormCoachRun({ motionId, sets }: { motionId: FormMotionId; sets: number
       <button
         type="button"
         className="fc-cam"
-        aria-label={swapped ? '아바타를 크게 보기' : '카메라를 크게 보기'}
+        // NFR-06: 보이는 '카메라' 글자를 이름에 포함(WCAG 2.5.3 Label in Name)
+        aria-label={swapped ? '카메라 창, 아바타 크게 보기' : '카메라 창, 카메라 크게 보기'}
         onClick={() => setSwapped((v) => !v)}
       >
         <canvas key={`cam-${attempt}`} data-owner={`${attempt}`} ref={cameraCanvas.attach} />
