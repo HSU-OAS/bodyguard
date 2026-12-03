@@ -24,6 +24,20 @@ def keyed(key: str, purpose: str, value: str) -> str:
     return hmac.new(key.encode(), f"{purpose}\0{value}".encode(), hashlib.sha256).hexdigest()
 
 
+def client_address(peer: str | None, forwarded_for: str | None, *, on_vercel: bool) -> str:
+    """횟수 제한에 쓸 사용자 주소.
+
+    Vercel은 X-Forwarded-For를 실제 사용자 공인 IP로 덮어쓰고 외부에서 보낸 값은 넘기지 않는다
+    (https://vercel.com/docs/headers/request-headers). 그래서 Vercel에서만 이 헤더의 첫 값을 쓰고,
+    그 밖의 환경에서는 헤더를 믿지 않고 연결 상대 주소만 쓴다.
+    """
+    if on_vercel and forwarded_for:
+        first = forwarded_for.split(",", 1)[0].strip()
+        if first:
+            return first
+    return peer or "unknown"
+
+
 def token() -> str:
     return secrets.token_urlsafe(32)
 
