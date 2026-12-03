@@ -244,7 +244,7 @@ v2는 2026-12-02 팀 내부 실제 웹캠 사용에서 "판정이 너무 빡빡�
 | 로컬 LLM | 팀 노트북(Windows, RTX 4060)에서 Ollama(Vulkan)와 토큰 게이트를 실행하고 Tailscale Funnel로 HTTPS 주소를 연다. 운영 FastAPI는 `BODYGUARD_LLM_URL`·`BODYGUARD_LLM_TOKEN`·`BODYGUARD_LLM_MODEL`(Vercel 환경 변수)로 호출한다. 노트북이 꺼지면 기본 요약이 나간다 | `backend/app/config.py`, `docs/deploy-vercel.md`, [LLM 설명 평가서](llm-evaluation.md) |
 | 응답 시간 | API p50 136~219ms, 정적 HTML p50 55ms(2026-11-29, 서울 → sin1, 새 연결 포함, 각 20회) | 성능평가서 4.2절 |
 
-운영상 확인할 점: 짧은 시간에 많은 요청을 보낸 스크립트 클라이언트가 Vercel 보안 체크포인트(403)에 걸렸다. 브라우저 사용자 영향은 확인하지 않았다(성능평가서 4.3절).
+운영 보호: Vercel이 모든 배포에 켜 두는 DDoS 자동 완화가 짧은 시간에 많은 요청을 보낸 스크립트 클라이언트를 챌린지(403)로 막는다. 브라우저는 자동으로 통과하며, 사용자 테스트(12-02)를 포함한 최근 3일 동안 챌린지·거부가 0건임을 방화벽 기록으로 확인했다(2026-12-03, 성능평가서 4.3절).
 
 ---
 
