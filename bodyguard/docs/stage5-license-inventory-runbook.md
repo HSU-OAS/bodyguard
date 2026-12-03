@@ -56,7 +56,7 @@ npm194개의 name/version, runtime 후보69·dev 후보144(19는 둘 다)를 확
 
 2026-10-10 [S5.6의 공식 source 증거](review/upstream-license-evidence/README.md): 위8개 version의 registry/integrity를 source lock과 실제 대조했고 R3F·Draco·Biome·Rolldown4개 version의 불변 source 원문5개를 별도 보존했다. 설치 root 누락 상태/기존 inventory는 그대로이며, MediaPipe2개·maath·stats-gl4개 version 원문 연결과 전체 NOTICE/하위 부품/배포 artifact는 여전히 미확인이다. upstream source 증거를 설치 파일/최종 권리 승인으로 바꾸지 않는다.
 
-2026-10-11 [S5.7 source 동봉 고지/누락 경계](review/pinned-companion-notices/README.md): Rolldown의 같은 commit THIRD-PARTY-LICENSE 원문을 확보했다. maath 공식0.10.8 tag/source package는 연결됐지만 tree에 이름 있는 license/notice 경로가 없고, stats-gl2.4.2의 registry gitHead source package는2.3.1로 불일치한다. 누락4버전·실제 binary/배포 고지는 미확인 유지. 공식 source 문의는 CEO의 나중 결정으로 보류/외부 메시지0이며 고지 확보를 법무·배포 허가로 세지 않는다.
+2026-10-11 [S5.7 source 동봉 고지/누락 경계](review/pinned-companion-notices/README.md): Rolldown의 같은 commit THIRD-PARTY-LICENSE 원문을 확보했다. maath 공식0.10.8 tag/source package는 연결됐지만 tree에 이름 있는 license/notice 경로가 없고, stats-gl2.4.2의 registry gitHead source package는2.3.1로 불일치한다. 누락4버전·실제 binary/배포 고지는 미확인 유지. 공식 source 문의는 팀의 나중 결정으로 보류/외부 메시지0이며 고지 확보를 법무·배포 허가로 세지 않는다.
 
 2026-10-11 [S5.8 설치 파일 부분 고지](review/embedded-package-notices/README.md): maath0.10.8 easing3파일의 Quaternion Damp 주석과 MediaPipe0.10.17/1.0.1 vision.d.ts의 맨 앞 고지2개를 byte/hash 그대로 별도 보존했다. 이는 해당 함수/타입 파일의 부분 고지이며 package 전체·Apache 전문·SDK/WASM NOTICE·최종 배포 고지의 완료가 아니다. 실패 proof3개/오류1도 보존하며 새로운 성공 증거는 verified-evidence 경로다. 기존 root 누락8버전/full 원문 미확인4버전/설치 inventory와 승인 false 경계를 유지한다.
 
@@ -68,6 +68,6 @@ Python57 lock 항목 중54 metadata를 실제 읽었다.52는 선언+텍스트, 
 2. 후속 필수: missing text/선언의 공식 원문 대조, nested/바이너리 부품·저작권/NOTICE, 실제 최종 bundle/container/model 목록과 동봉·웹에서 고지에 도달하는 흐름.
 3. 별도 승인: 라이선스 호환성/각 의무·공급자/상표·최종 아바타/참조 권리의 법무 판단, 비용·계정·secrets·운영 DB·deploy/release.
 
-Google brand 표식은 OSS 코드와 별개이며 [공식 가이드](https://developers.google.com/identity/branding-guidelines)와 실제 서비스 연결 시 공급자 확인이 필요하다. PNG/README hash만으로 현재 로그인 버튼 전체를 승인하지 않는다. Blender/MPFB의 기존 CC0 자료와 프로그램 GPL/AGPL, CEO 참조와 최종 모델은 별도로 다룬다. 역사적 source 문서는 새로운 CEO 외형 결정을 대체하지 않으며 이번 Story에서 아바타 검증을 시작하지 않았다.
+Google brand 표식은 OSS 코드와 별개이며 [공식 가이드](https://developers.google.com/identity/branding-guidelines)와 실제 서비스 연결 시 공급자 확인이 필요하다. PNG/README hash만으로 현재 로그인 버튼 전체를 승인하지 않는다. Blender/MPFB의 기존 CC0 자료와 프로그램 GPL/AGPL, 팀이 정한 참조 이미지와 최종 모델은 별도로 다룬다. 역사적 source 문서는 새로운 팀 외형 결정을 대체하지 않으며 이번 Story에서 아바타 검증을 시작하지 않았다.
 
 독립적인6단계 구현/내부 검증은 계속하지만 Draft #29의 실제 Docker/NGINX/TLS·최신 main 정합화, backup restore의 삭제/보안 재적용·Q-17/26, 2단계 이월/실측/코칭 producer·부가 기능·최종 통합은 모두 남는다. 목록 추출을 단계 완료/공개 승인으로 표시하지 않는다.

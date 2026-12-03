@@ -38,7 +38,7 @@ T-01: 생성/각 gate false·unknown; T-02: ready/pause/resume/end; T-03: pendin
 
 실패/실행: 첫/계약 red는 모듈 수집 실패였다. unit37건 통과 뒤 TS2322 mock constructable/callable 타입 오류2를 보존/명시 dispose mock 타입으로 수정했다. 전체404건 뒤 작성자P2의 즉시 listener 제거/유효 종료 시각 추가시험42건 중3실패, gate accessor 예외44건 중1실패를 보존했다. 보호된 gate 복사/시각 전달·listener 즉시 제거로 보완 후 최종411건(세션44) 실패/오류/skip0·타입/Biome97·production build/guard0을 통과했다. 합성 sentinel 의도한 차단 exit1 후 제거/rebuild 성공, 실제 Chrome 기존7흐름11.3초 실패/skip/flaky0이다. [raw/public hash·실패·실제 화면](../review/coaching-session/README.md).
 
-관찰자/수행자 참여 가능 여부만 CEO에게 비동기로 요청했고 아직 답/동의/실측 완료를 가정하지 않았다. 외부/법무/개인정보 동의·실제 촬영은 별도 확인이 필요하며 비용/계정/secret·운영/배포 승인은 적용하지 않았다. 문서 patch 문맥 불일치2는 수정 사항을 반영하기 전에 실패했으며 현재 문맥으로 재적용했다. 공개 UI는 변경하지 않았고 지정 디자인 스킬의 새 UI/Figma/외부 감사 실행을 주장하지 않는다.
+관찰자/수행자 참여 가능 여부만 팀 안에서 비동기로 확인을 요청했고 아직 답/동의/실측 완료를 가정하지 않았다. 외부/법무/개인정보 동의·실제 촬영은 별도 확인이 필요하며 비용/계정/secret·운영/배포 승인은 적용하지 않았다. 문서 patch 문맥 불일치2는 수정 사항을 반영하기 전에 실패했으며 현재 문맥으로 재적용했다. 공개 UI는 변경하지 않았고 지정 디자인 스킬의 새 UI/Figma/외부 감사 실행을 주장하지 않는다.
 
 ## File List
 

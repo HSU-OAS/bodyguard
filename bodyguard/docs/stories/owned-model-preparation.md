@@ -1,6 +1,6 @@
 # S3.C8 — 소유 모델 파일 준비와 Worker 초기화 분리
 
-기준 main `8a658be0f720c61069d35cacf384568cc2fe001e` · `codex/owned-model-preparation` · FR-M-02/07·FR-U-04·NFR-07/08. CEO의 기존 Story 사전 승인 범위이며 3D 아바타 제작·공급자 연결을 재개하는 작업이 아니다.
+기준 main `8a658be0f720c61069d35cacf384568cc2fe001e` · `codex/owned-model-preparation` · FR-M-02/07·FR-U-04·NFR-07/08. 팀의 기존 Story 사전 승인 범위이며 3D 아바타 제작·공급자 연결을 재개하는 작업이 아니다.
 
 ## 실제 선행 진단
 

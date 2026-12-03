@@ -2,7 +2,7 @@
 
 기준 main `f4bddae03ea16795b83fbadfe4ea1f9ce7aed1e1` · `codex/recorded-playback-assembly` · FR-M-02/07·FR-S-02/04·FR-R-03·FR-U-04·NFR-07/08
 
-상태: 로컬 구현·검증 완료, 조건부 PR 게이트 진행 중. CEO의 독립 웹 기능 우선·UI/UX 추후·아바타/실제 참여자/Docker 보류를 유지한다. PR132 병합/main 포함을 실제 확인했다.
+상태: 로컬 구현·검증 완료, 조건부 PR 게이트 진행 중. 팀의 독립 웹 기능 우선·UI/UX 추후·아바타/실제 참여자/Docker 보류를 유지한다. PR132 병합/main 포함을 실제 확인했다.
 
 ## 범위와 기술 결정
 

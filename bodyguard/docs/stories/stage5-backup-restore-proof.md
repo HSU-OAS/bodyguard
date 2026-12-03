@@ -6,7 +6,7 @@ test-only 기초 Story PR #30 main 병합 · 시작 maincbfd07ff944c94de12674bd9
 
 S5.1 서버 생존/DB 준비 상태는 PR #28로 main에 병합됐다. S5.2 [Draft PR #29](https://github.com/HSU-OAS/bodyguard/pull/29)는 현재 공개/계정/기록 웹의 동일한 화이트·블루 파일 선별과 웹/API 로컬 TLS 구성을 작성했지만 실제 Docker engine·이미지/NGINX/TLS/패키지 브라우저 검증이 미완료라 병합하지 않는다. source1336d3d830ebab64cf6c1ce75acf94a71f53cda9·CLEAN/MERGEABLE·체크 없음·Draft/OPEN을 확인했고 브랜치를 보존했다. CLEAN을 필수 runtime 통과로 보지 않는다.
 
-CEO의 외부 연결 대기 중 독립 작업 지속 지시를 따라 최신 main의 별도 브랜치에서 기존 계정/기록 스키마를 실제 dump/restore해 보는 **테스트 전용** 작업을 시작한다. native PostgreSQL18.6의 initdb/pg_ctl/pg_dump/pg_restore가 이미 로컬에 있고 Docker engine 없이 실행할 수 있다. 기존 DB/서버·.env·운영 계정/키·외부 스토리지/secret·운영 migration·스케줄/배포는 사용하거나 변경하지 않는다.
+외부 연결을 기다리는 동안 독립 작업을 계속한다는 팀 결정에 따라 최신 main의 별도 브랜치에서 기존 계정/기록 스키마를 실제 dump/restore해 보는 **테스트 전용** 작업을 시작한다. native PostgreSQL18.6의 initdb/pg_ctl/pg_dump/pg_restore가 이미 로컬에 있고 Docker engine 없이 실행할 수 있다. 기존 DB/서버·.env·운영 계정/키·외부 스토리지/secret·운영 migration·스케줄/배포는 사용하거나 변경하지 않는다.
 
 ## 수용 기준
 
@@ -27,7 +27,7 @@ testing-strategy의 실제 도구/경계 검증을 적용한다. 먼저 미구�
 
 ## 남은 승인·게이트
 
-운영 backup/retention·삭제/탈퇴 이력과 보안 폐기의 복구 후 재적용 정책은 CEO의 별도 중요한 개인정보/사업 승인·정확한 실행 범위/위험/복구 계획이 필요하다. 비용/계정·운영 저장소·secrets·운영 DB migration/복구/배포도 별도다. 구현 완료 때 실제 시험 결과와 권장안·미충족 조건을 구분해 보고하고 다음 독립 작업을 진행한다.
+운영 backup/retention·삭제/탈퇴 이력과 보안 폐기의 복구 후 재적용 정책은 팀의 별도 중요한 개인정보/사업 승인·정확한 실행 범위/위험/복구 계획이 필요하다. 비용/계정·운영 저장소·secrets·운영 DB migration/복구/배포도 별도다. 구현 완료 때 실제 시험 결과와 권장안·미충족 조건을 구분해 보고하고 다음 독립 작업을 진행한다.
 
 Docker 연결/필수 S5.2 runtime·2단계 아바타/실측/통합 이월·실제 코칭/기록 생산·신체 검증·법무·부가 기능·Stage6/최종 통합은 그대로 남는다. 새 아바타 수정·검증 사이클을 시작하지 않는다.
 

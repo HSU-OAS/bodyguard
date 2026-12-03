@@ -29,7 +29,7 @@ pnpm dev
 - MediaPipe WASM을 `public/mediapipe/`에 복사한다
 - 모델 다섯 개를 Google MediaPipe 공식 저장소(Apache-2.0)에서 `public/models/`로 받는다. 포즈 lite 5.5MB·full 9.0MB·heavy 29.2MB, 손가락·제스처 8.0MB, 얼굴 3.8MB
 
-크롬에서 http://localhost:5173 을 열면 서비스 소개가 나온다. `/api`는 127.0.0.1:8000의 로컬 백엔드로 연결한다. backend/README.md의 필수 변수·로컬 migration·실행 명령을 먼저 따른다. 로컬 Origin은 `http://localhost:5173`과 정확히 일치해야 한다. SMTP가 설정되지 않으면 가입 발송은 실패하며 가짜로 성공시키지 않는다. 실제 Gmail/시크릿 연결은 CEO 별도 승인 대상이다.
+크롬에서 http://localhost:5173 을 열면 서비스 소개가 나온다. `/api`는 127.0.0.1:8000의 로컬 백엔드로 연결한다. backend/README.md의 필수 변수·로컬 migration·실행 명령을 먼저 따른다. 로컬 Origin은 `http://localhost:5173`과 정확히 일치해야 한다. SMTP가 설정되지 않으면 가입 발송은 실패하며 가짜로 성공시키지 않는다. 실제 Gmail/시크릿 연결은 별도 팀 승인 대상이다.
 
 계정 접속·로그인만으로 카메라·MediaPipe·3D를 시작하지 않는다. `/start` 직접 방문도 `/me` 확인 전에는 개인 화면을 열지 않는다. HTTP 세션 쿠키는 서버의 HttpOnly 쿠키이고 인증값을 localStorage/sessionStorage에 두지 않는다. 가입 폼 새로고침 시 메모리 입력은 사라지며 안전하게 다시 시작한다.
 

@@ -87,7 +87,7 @@ POST `auth/password/forgot`의 email은 기존 이메일 정규화를 따른다.
 
 `0002_password_recovery`는 새 migration이며 기존 v1 사용자의 비밀번호/계정과 세션은 upgrade 때 보존한다. downgrade는 버전 제거 전 인증 세션을 폐기해 옛 세션 부활을 막고 일회용 복구 행을 제거한다. **운영 migration/rollback은 별도 승인·백업/복구 검증 없이는 실행하지 않는다.** 실제 실행은 소유한 격리 시험 DB뿐이다. 복구 API·하네스/리뷰 결과는 [S2.6a1](../docs/stories/stage2-password-recovery-api.md)에 있다.
 
-익명 세션 신규 발급도 IP당 분당 100회로 제한한다. 새 쿠키를 반복 요청해 DB를 무제한 채우는 경로를 막는 CTO 기술 기본값이며 유효 세션의 CSRF 조회는 이 발급 수를 소비하지 않는다.
+익명 세션 신규 발급도 IP당 분당 100회로 제한한다. 새 쿠키를 반복 요청해 DB를 무제한 채우는 경로를 막는 팀 기술 기본값이며 유효 세션의 CSRF 조회는 이 발급 수를 소비하지 않는다.
 
 ### 구글 인증
 
