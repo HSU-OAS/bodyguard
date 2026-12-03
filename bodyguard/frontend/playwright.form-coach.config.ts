@@ -4,7 +4,7 @@ import config from './playwright.account.config'
 
 export default defineConfig({
   ...config,
-  testMatch: 'formcoach.spec.ts',
+  testMatch: ['formcoach.spec.ts', 'a11y.spec.ts'],
   timeout: 90_000,
   use: { ...config.use, serviceWorkers: 'block' },
   webServer: { ...config.webServer, command: 'node scripts/serve-form-coach.mjs' },
