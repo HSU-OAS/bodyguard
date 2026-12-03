@@ -55,7 +55,7 @@
 | 서비스 | 쓰임 | 확인할 조건 | 상태 |
 |---|---|---|---|
 | Vercel (Services) | 화면·API 호스팅, 함수 지역 sin1 | 팀 Pro 요금제 이용 조건 | ✅ `bodyguard/docs/deploy-vercel.md` |
-| Neon PostgreSQL (무료, 싱가포르) | 계정·기록 저장 | 무료 한도, 백업 | ⚠️ 운영 백업·복구 시험은 문서화(`docs/stage5-backup-restore-runbook.md`) 외 이번에 확인하지 않음 |
+| Neon PostgreSQL (무료, 싱가포르) | 계정·기록 저장 | 무료 한도, 백업 | ✅ 시점 복구(무료 요금제 보존 6시간) 확인: 2026-12-03 Neon 콘솔에서 같은 날 16:00(KST) 시점으로 복구한 브랜치를 만들고, 테이블 14개(앱 13개 + `alembic_version`, 마이그레이션 0010)와 테이블별 행 수가 운영 `main`과 같음을 읽기 전용 쿼리로 확인한 뒤 시험 브랜치를 지웠다. 운영 `main`은 바꾸지 않았다 |
 | Gmail SMTP (팀 계정 앱 비밀번호) | 6자리 인증 코드 메일 | 발송 한도 | ✅ 비밀번호는 Vercel 환경 변수에만 |
 | Tailscale Funnel | 운영 FastAPI에서 팀 노트북 LLM으로 가는 HTTPS 연결 | 이용 조건 | ✅ 토큰은 Vercel 환경 변수(Secret)에만 |
 
@@ -162,7 +162,7 @@ Found no known vulnerabilities and no adverse project statuses in 57 packages
 |---|---|---|---|
 | 라이선스 | GPL 사본·수정 내역·빌드 고지·고지 검사, MediaPipe Apache-2.0 전문 동봉(12-03), AGPL 없음, 홈의 오픈소스 안내 링크, 로컬 LLM 구성요소는 배포하지 않음 | 설치물 원문 일부 미확인 | — |
 | 인증·세션 | argon2, 서버 세션, `__Host-` 쿠키, CSRF, 입력 검증, 본인 범위, Vercel 실제 사용자 IP 기준 횟수 제한(12-03) | — | — |
-| 전송·운영 | HTTPS+HSTS, API no-store, 비밀값 환경 변수, 마이그레이션 게이트, 준비 점검, HTML CSP(메타 태그)와 기본 보안 헤더 3종, LLM 연결 토큰 게이트 | 보안 체크포인트 영향 미확인, Neon 백업·복구 시험 안 함 | — |
+| 전송·운영 | HTTPS+HSTS, API no-store, 비밀값 환경 변수, 마이그레이션 게이트, 준비 점검, HTML CSP(메타 태그)와 기본 보안 헤더 3종, LLM 연결 토큰 게이트 | 보안 체크포인트 영향 미확인 | — |
 | 개인정보 | 영상·좌표 외부 전송 없음(네트워크 기록), 기록 8개 필드와 좌표 없는 자세 요약만 저장, LLM에는 집계 사실만, 로그에 좌표 없음 | — | — |
 | 의존성 | 운영·개발 npm, 백엔드 모두 알려진 취약점 0건(2026-12-03 갱신 후 재검사) | — | — |
 
@@ -171,4 +171,4 @@ Found no known vulnerabilities and no adverse project statuses in 57 packages
 1. ~~react-router 8.5.1 이상, joserfc 1.7.6, vite 8.3.3 이상으로 갱신. 운영 번들에 없는 `@react-three/drei`·`@react-three/fiber` 의존성 정리~~ — 2026-12-03 반영(3.3절).
 2. ~~MediaPipe Apache-2.0 전문과 모델 출처를 `dist/licenses/`에 추가하고, 고지 검사 범위를 넓힘~~ — 2026-12-03 반영.
 3. ~~Vercel에서 `request.client.host` 값 확인. 프록시 IP라면 Vercel이 넣는 신뢰 가능한 헤더를 쓰도록 바꿈~~ — 2026-12-03 반영(S7, Vercel이 덮어쓰는 `X-Forwarded-For` 사용).
-4. Neon 백업·복구 시험.
+4. ~~Neon 백업·복구 시험~~ — 2026-12-03 시점 복구 확인(1.3절 Neon 행). 서비스를 이어 간다면 보존 기간(무료 6시간)을 유료 요금제나 정기 덤프로 늘린다.
