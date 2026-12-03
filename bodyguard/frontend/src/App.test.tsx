@@ -188,6 +188,9 @@ it.each([
       ),
   )
   render(<App />)
-  await waitFor(() => expect(screen.getByRole('link', { name: '내 계정' })).toBeTruthy())
+  // /start는 홈 화면에도 '내 계정' 링크가 있어 둘이 될 수 있다.
+  await waitFor(() =>
+    expect(screen.getAllByRole('link', { name: '내 계정' }).length).toBeGreaterThan(0),
+  )
   await waitFor(() => expect(document.title).toBe(title))
 })
