@@ -27,7 +27,7 @@
 
 팔 교차 어깨 늘이기(`cross`)는 2026-12-02에 서비스에서 뺐습니다. 판정 코드와 기록 ID(`cross-body-shoulder`)는 남겨 예전 기록은 그대로 보입니다.
 
-판정 기준은 `frontend/src/posture/thresholds.ts`의 `FORM_THRESHOLDS`(버전 `form-candidate-v2`)에 모여 있고, 홈 화면에 "아바타와 판정 기준은 검증 중인 후보입니다"로 표시합니다. 보이지 않는 관절로는 통과시키지 않습니다. 실제 웹캠 40회 판정 실측에서 사람 판단과의 일치율은 87.5%였습니다([docs/final/user-evaluation.md](docs/final/user-evaluation.md)).
+판정 기준은 `frontend/src/posture/thresholds.ts`의 `FORM_THRESHOLDS`(버전 `form-candidate-v3`)에 모여 있고, 홈 화면에 "아바타와 판정 기준은 검증 중인 후보입니다"로 표시합니다. 보이지 않는 관절로는 통과시키지 않습니다. 실제 웹캠 40회 판정 실측에서 사람 판단과의 일치율은 87.5%였습니다([docs/final/user-evaluation.md](docs/final/user-evaluation.md)).
 
 **영상과 관절 좌표는 브라우저 밖으로 나가지 않습니다.** 서버에는 기록 요약(동작 ID, 시작·종료 시각, 결과, 관찰 시간, 반복 수), 좌표 없는 자세 요약, 계정·설정만 저장합니다. AI 요약·AI 코치는 서버가 기록으로 만든 집계 숫자만 팀 노트북의 로컬 LLM(Ollama + Gemma 4 E4B-it QAT)에 보내고, LLM이 없거나 늦으면 규칙으로 만든 기본 요약을 보여 줍니다.
 **의학적 진단을 하지 않습니다.** 측정과 안내만 합니다.

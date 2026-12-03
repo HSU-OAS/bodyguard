@@ -118,6 +118,17 @@ describe('shrug', () => {
   it('keeps the head still', () => {
     expect(judge('shrug', 0, { shrug: 0.08, tilt: 15 }).coach.main).toBe('고개는 그대로 두세요')
   })
+  // D-18 (판정 실측 2026-12-02): 한쪽 어깨를 크게 올리고 반대쪽이 조금 따라 올라가면 통과하던 오통과
+  it('rejects one shoulder raised high while the other only follows a little', () => {
+    const r = judge('shrug', 0, { shrug: { left: 0.12, right: 0.065 } })
+    expect(r.good).toBe(false)
+    expect(r.coach.main).toBe('양쪽 어깨를 같이 올려요')
+    expect(judge('shrug', 0, { shrug: { left: 0.065, right: 0.12 } }).good).toBe(false)
+  })
+  it('still accepts both shoulders raised with a small natural difference', () => {
+    expect(judge('shrug', 0, { shrug: { left: 0.09, right: 0.075 } }).good).toBe(true)
+    expect(judge('shrug', 0, { shrug: { left: 0.075, right: 0.09 } }).good).toBe(true)
+  })
 })
 
 describe('overhead', () => {

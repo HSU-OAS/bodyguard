@@ -245,7 +245,7 @@ it('saves a completed run as a real record and links to it', async () => {
   const body = JSON.parse(posted[0])
   expect(body).toMatchObject({
     motion_id: 'neck-side',
-    protocol_version: 'form-candidate-v2',
+    protocol_version: 'form-candidate-v3',
     outcome: 'completed',
   })
   expect(Object.keys(body).sort()).toEqual(

@@ -258,13 +258,16 @@ export function copyOverheadReviewCriteria(value: OverheadReviewCriteria): Overh
   }
 }
 
-// FR-S-02 목각 인형 코칭 6동작의 화면 평면 후보 판정 범위(form-candidate-v2, v1에서 넓힘).
+// FR-S-02 목각 인형 코칭 6동작의 화면 평면 후보 판정 범위(form-candidate-v3, v2에서 어깨 으쓱 좌우 균형만 좁힘).
 // 정면 웹캠 2D 좌표로 자세를 안내하기 위한 값이며 임상 기준이나 처방량이 아니다.
 // 각도 단위는 도, 길이는 어깨 폭 비율. 실제 웹캠 점검 후 조정한다.
 export const FORM_THRESHOLDS = {
   // v2 (사용자 보고 2026-12-02 "너무 빡빡하다", 목 동작 중 "어깨가 따라 올라갔어요" 112초):
   // 실제 웹캠 한 번의 사용 보고를 바탕으로 넓혔다. 여전히 검증 중인 후보값이다.
-  version: 'form-candidate-v2',
+  // v3 (판정 실측 2026-12-02, 결함 D-18): 어깨 으쓱에서 한쪽만 크게 올리고 반대쪽이 조금 따라
+  // 올라가도 통과했다. 좌우 차 허용을 목표보다 작게(6%→4.5%) 되돌리고, 낮은 쪽이 높은 쪽의
+  // 70% 이상 올라가야 하는 균형 검사를 더했다. 나머지 값은 v2와 같다.
+  version: 'form-candidate-v3',
   minimumVisibility: 0.5,
   armVisibility: 0.45,
   holdMs: 5000,
@@ -278,7 +281,14 @@ export const FORM_THRESHOLDS = {
   /** 기준 측정·복귀 판단: 팔이 이만큼 내려가 있으면 내린 것으로 본다(upDeg) */
   armDownDeg: 115,
   neck: { targetDeg: 30, minDeg: 15, maxDeg: 50, shoulderDeg: 10 },
-  shrug: { target: 0.06, symmetry: 0.06, headDeg: 12, startShare: 0.35, returned: 0.03 },
+  shrug: {
+    target: 0.06,
+    symmetry: 0.045,
+    balance: 0.7,
+    headDeg: 12,
+    startShare: 0.35,
+    returned: 0.03,
+  },
   overhead: { upDeg: 38, elbowDeg: 140, trunkDeg: 13, otherDownDeg: 100 },
   side: { minDeg: 10, maxDeg: 40, targetDeg: 22, armUpDeg: 55, otherDownDeg: 95, returnedDeg: 7 },
   cross: { across: 0.2, elbowHigh: -0.35, elbowLow: 0.55, shoulderRise: 0.07, returned: 0.05 },

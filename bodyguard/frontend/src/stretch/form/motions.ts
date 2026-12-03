@@ -139,10 +139,12 @@ const shrug: FormMotion = {
     const c = T.shrug
     const r = riseOf(m, b)
     const low = Math.min(r.left, r.right)
-    const diff = Math.abs(r.left - r.right)
+    const high = Math.max(r.left, r.right)
+    const diff = high - low
     const started = low > c.target * c.startShare
     const up = low >= c.target
-    const sym = diff <= c.symmetry
+    // D-18: 차이 허용과 함께 낮은 쪽이 높은 쪽의 일정 비율 이상 올라갔는지 본다(한쪽만 올린 자세 거부)
+    const sym = diff <= c.symmetry && low >= high * c.balance
     const headOk = Math.abs(m.tiltDeg) <= c.headDeg
     const armsOk = armDown(m.arms.left) && armDown(m.arms.right)
     const checks: [Check, Check, Check] = [
