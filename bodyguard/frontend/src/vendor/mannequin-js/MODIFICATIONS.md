@@ -2,6 +2,7 @@
 
 - 원본: mannequin.js 5.2.3, Pavel Boytchev, GPL-3.0 (npm `mannequin-js@5.2.3`, https://github.com/boytchev/mannequin.js)
 - 가져온 날: 2026-11-29
+- 고친 날: 2026-11-29 (아래 1~4번 모두, 가져올 때 함께 고침)
 - 가져온 범위: `src/`의 `bodies/ organs/ shapes/ globals.js scene.js font.js mannequin.js`. `editor/`, `importmap.js`는 가져오지 않았다.
 - 라이선스 전문: 같은 폴더의 `LICENSE`(원본 패키지의 파일 그대로)
 
