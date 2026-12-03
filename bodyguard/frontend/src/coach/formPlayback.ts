@@ -99,13 +99,14 @@ export function createFormObserver(motion: FormMotion) {
   let stepIndex = 0
   const stepOf = (i: number) => motion.steps[Math.min(Math.max(0, i), motion.steps.length - 1)]
 
-  let resumable = false
   const insights = createFormInsights()
   function classify(m: Measure, step: FormStep, b: Baseline, r: FormResult): ObservationClass {
-    // FR-S-02 (사용자 보고 2026-12-02): 이미 시작한 단계에서 인식이 잠깐 끊겨 엔진이 '처음 자세부터'로
-    // 돌아갔다면, 맞는 자세로 돌아온 순간 다시 센다. 끊긴 동안의 시간은 세지 않는다(엔진이 lastTargetAt을 비움).
-    if (phase === 'waiting-start')
-      return motion.returned(m, step, b) || (resumable && r.good) ? 'start' : 'moving'
+    // FR-S-02: '준비' 단계에서는 처음 자세뿐 아니라 맞는 자세도 시작으로 본다. 그러면 맞는 자세가 된 순간부터 센다.
+    // - 사용자 보고(2026-12-02): 인식이 잠깐 끊겨 엔진이 '처음 자세부터'로 돌아간 경우
+    // - 사용자 보고(2026-12-03): 좌우 동작에서 반대쪽 팔을 먼저 올려 새 단계의 처음 자세를 거치지 않은 경우.
+    //   "반대쪽 팔은 내려 두세요" 뒤에 고쳐도 처음 자세로 돌아갔다 와야만 셌다.
+    // 끊긴 동안의 시간은 세지 않는다(엔진이 lastTargetAt을 비운다).
+    if (phase === 'waiting-start') return motion.returned(m, step, b) || r.good ? 'start' : 'moving'
     if (phase === 'waiting-return') return motion.returned(m, step, b) ? 'returned' : 'moving'
     return r.good ? 'target' : 'moving'
   }
@@ -115,7 +116,6 @@ export function createFormObserver(motion: FormMotion) {
       if (state.status !== 'running') return null
       phase = state.phase
       stepIndex = state.stepIndex
-      resumable = state.progress?.[state.stepIndex]?.attempted === true
       const step = stepOf(stepIndex)
       const personCount = frame.result.landmarks.length
       const base = {
