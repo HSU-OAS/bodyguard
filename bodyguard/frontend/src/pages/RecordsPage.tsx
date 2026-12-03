@@ -284,19 +284,24 @@ export function RecordsPage() {
               </button>
             </div>
             <fieldset className="figma-records-days" aria-label="날짜 선택">
-              {days.map((day) => (
-                <button
-                  type="button"
-                  key={day}
-                  aria-pressed={day === to}
-                  aria-label={`${day} 선택`}
-                  onClick={() => selectRange(view === 'day' ? day : shiftDay(day, -6), day)}
-                >
-                  {new Intl.DateTimeFormat('ko-KR', { weekday: 'short', day: 'numeric' }).format(
-                    new Date(`${day}T12:00:00`),
-                  )}
-                </button>
-              ))}
+              {days.map((day) => {
+                const text = new Intl.DateTimeFormat('ko-KR', {
+                  weekday: 'short',
+                  day: 'numeric',
+                }).format(new Date(`${day}T12:00:00`))
+                return (
+                  <button
+                    type="button"
+                    key={day}
+                    aria-pressed={day === to}
+                    // NFR-06: 보이는 글자로 시작하는 이름(WCAG 2.5.3 Label in Name)
+                    aria-label={`${text}, ${day} 선택`}
+                    onClick={() => selectRange(view === 'day' ? day : shiftDay(day, -6), day)}
+                  >
+                    {text}
+                  </button>
+                )
+              })}
             </fieldset>
           </div>
         )}
