@@ -9,7 +9,7 @@ Status: in-progress
 
 로그인한 사용자의 검증된 관찰 구간을 1분 요약으로 만들고, 본인 세션에만 저장하며 불확실한 전송은 같은 내용으로 명시 재시도할 수 있도록 한다. 현재 classifier/실측이 없으므로 이번 연결은 **private/test 전용**이다. 공개 시작/코칭/측정 producer를 완성된 기능으로 노출하지 않는다.
 
-FR-R-01/02/03/06·FR-U-04·NFR-07/08·ADR-0003. 기존 S4.12 실제 시간가중 엔진, PR48 요약 API, PR49 본인 기록 웹을 연결한다. PO 제안인 IndexedDB 보관 기간·자동5분/hidden/close keepalive는 이 Story에서 채택하지 않는다. 브라우저의 메모리 한정·명시 전송/재시도 기반을 구현하며 persistence 정책이 필요한 시점에는 별도 개인정보 승인으로 진행한다.
+FR-R-01/02/03/06·FR-U-04·NFR-07/08·ADR-0003. 기존 S4.12 실제 시간가중 엔진, PR48 요약 API, PR49 본인 기록 웹을 연결한다. 팀 제안인 IndexedDB 보관 기간·자동5분/hidden/close keepalive는 이 Story에서 채택하지 않는다. 브라우저의 메모리 한정·명시 전송/재시도 기반을 구현하며 persistence 정책이 필요한 시점에는 별도 개인정보 승인으로 진행한다.
 
 ## Acceptance Criteria
 
@@ -53,7 +53,7 @@ FR-R-01/02/03/06·FR-U-04·NFR-07/08·ADR-0003. 기존 S4.12 실제 시간가중
 
 ## Dev Agent Record
 
-Story context의 범위/재사용·파일 위치·회귀·수용 기준·보안/개인정보·테스트·PO 제안 구분을 checklist로 확인했다. 기존 사전 승인에 따라 이 기술 기반 연결을 선택한다. BMAD resolver/config/team override/sprint/project-context는 absent이며 create/dev 기본 prepend/append/on_complete는 빈 값이다. 명세 상태이며 실행 후 실제 결과만 기록한다. PRD/design은 이미 전체 읽은 최신 내용에 변경이 없고 Epic/architecture/UX 파일은 없어 release-plan/design/web-design과 기존 Story를 매핑한다.
+Story context의 범위/재사용·파일 위치·회귀·수용 기준·보안/개인정보·테스트·팀 제안 구분을 checklist로 확인했다. 기존 사전 승인에 따라 이 기술 기반 연결을 선택한다. BMAD resolver/config/team override/sprint/project-context는 absent이며 create/dev 기본 prepend/append/on_complete는 빈 값이다. 명세 상태이며 실행 후 실제 결과만 기록한다. PRD/design은 이미 전체 읽은 최신 내용에 변경이 없고 Epic/architecture/UX 파일은 없어 release-plan/design/web-design과 기존 Story를 매핑한다.
 
 실행: strict Input 공통 snapshot·private queue·원래 proof/body/expected-owner·실제 POST binding을 구현했다. 최초16stub실패, 실제201vs403 red1실패/1통과, late timeout red1실패/23통과, 수정 후29모의·전체682frontend/466API·타입/정적/build/public guard·실제 private Chrome4·공개8 통과. 실제 사람·카메라·의료 정확도0이며 현재 임시 UTF8 PostgreSQL만 사용했다. sandbox DB init/연결·UV cache·초기 build·collector leaf dialect 실패는 그대로 보존한다. [화면/예외/디자인 영향/증거](../review/owned-minute-upload/README.md).
 
