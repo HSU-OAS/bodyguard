@@ -178,9 +178,9 @@ pnpm dev                                    # http://localhost:5173, /api는 127
 ## 13. 테스트
 
 ```bash
-cd bodyguard/frontend && pnpm test          # Vitest (151개 파일, 2,354개 시험)
+cd bodyguard/frontend && pnpm test          # Vitest (151개 파일, 2,356개 시험)
 cd bodyguard/frontend && pnpm test:e2e      # Playwright, 설치된 Chrome + 가짜 카메라
-cd bodyguard/backend && BODYGUARD_TEST_DATABASE_URL=... uv run pytest   # 621개 시험, 격리 시험 DB 필요
+cd bodyguard/backend && BODYGUARD_TEST_DATABASE_URL=... uv run pytest   # 625개 시험, 격리 시험 DB 필요
 ```
 
 ## 14. 문서
