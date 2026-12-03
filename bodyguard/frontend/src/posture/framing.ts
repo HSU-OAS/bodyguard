@@ -11,7 +11,7 @@ export const REQUIRED_JOINTS: Record<FramingMode, readonly number[]> = {
   standing: [0, 11, 12, 23, 24, 25, 26, 27, 28],
 }
 
-// 문구는 [PO 제안]이다 (prd FR-M-07)
+// 문구는 [팀 제안]이다 (prd FR-M-07)
 const HINTS: Record<FramingMode, { absent: string; partial: string }> = {
   seated: {
     absent: '카메라 앞에 앉아 주세요',
