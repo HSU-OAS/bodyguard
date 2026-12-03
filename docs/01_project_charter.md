@@ -1,5 +1,7 @@
 # 프로젝트 정의
 
+> **과거 기록 보존 · 2026-12-03 안내:** 이 문서는 착수(2026-09) 시점의 과목 제출 기록이며 역할 표기만 최종 계획서와 맞추고 나머지는 그대로 보존합니다. 최종 범위·결과는 [저장소 README(프로젝트 계획서)](../README.md)와 [최종 문서](../bodyguard/docs/final/)를 따릅니다.
+
 > **현재 범위 안내 · 2026-11-06:** 아래 문서는 초기 차터를 보존한 것입니다. 첫 출시에서 뷰티·PDF·자세 알림·LLM 요약·변화 탐지는 제외되며, 두 3D 아바타 코칭·추천·직접 선택·계정·기록이 핵심입니다. 최신 차터는 [저장소 README](../README.md), 세부 출시 기준은 [출시 계약](../bodyguard/docs/release-plan.md)을 따릅니다.
 
 원본 Project Charter 문서는 이 폴더에 `.docx`로 함께 보관합니다.
@@ -36,7 +38,7 @@
 
 | 역할 | 담당 | 책임 |
 |---|---|---|
-| PM / Frontend | 이성수 | 일정·범위·Risk 관리, Sprint 운영, React UI |
+| 일정·범위 관리 / Frontend | 이성수 | 일정·범위·Risk 관리, Sprint 운영, React UI |
 | AI / Data | 이성수 | MediaPipe 포즈 파이프라인, 자세 판정 로직, 시계열 변화 탐지 |
 | OSS / Backend | 허윤 | OSS 비교·선정 및 License 관리, FastAPI·DB, 리포트 PDF |
 | 3D / Rendering | 허윤 | Three.js 3D 아바타 렌더링, 실시간 자세 시각화 |
