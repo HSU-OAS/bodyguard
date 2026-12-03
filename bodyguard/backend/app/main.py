@@ -5,6 +5,7 @@ import hmac
 import json
 import logging
 import math
+import os
 import re
 import time
 from collections.abc import Awaitable, Callable
@@ -37,7 +38,7 @@ from app.notification_preferences import register_notification_preferences
 from app.profiles import register_profiles
 from app.readiness import register_readiness
 from app.records import register_records
-from app.security import cleanup, code, digest, keyed, passwords, quota, token
+from app.security import cleanup, client_address, code, digest, keyed, passwords, quota, token
 from app.summaries import register_summaries
 from app.withdrawal import register_withdrawal
 
@@ -170,6 +171,15 @@ def create_app(
     llm_transport: httpx2.BaseTransport | None = None,
 ) -> FastAPI:
     config = settings or Settings.from_environment()
+    on_vercel = config.environment == "production" and os.environ.get("VERCEL") == "1"
+
+    def peer_of(request: Request) -> str:
+        return client_address(
+            request.client.host if request.client else None,
+            request.headers.get("x-forwarded-for"),
+            on_vercel=on_vercel,
+        )
+
     if config.environment != "test" and any(
         value is not None
         for value in (mail, clock, reset_mail, withdraw_mail, google_transport, llm_transport)
@@ -361,8 +371,8 @@ def create_app(
         return new_session(connection, response, now, user_id, credentials_version)
 
     def mail_keys(request: Request, email: str) -> list[tuple[str, int]]:
-        # Transport peer only; ASGI server must use --no-proxy-headers (README).
-        peer = request.client.host if request.client else "unknown"
+        # Vercel 밖에서는 연결 상대 주소만 쓴다(--no-proxy-headers, README).
+        peer = peer_of(request)
         return [
             (keyed(key, "mail-email", email), 5),
             (keyed(key, "mail-ip", peer), 20),
@@ -391,7 +401,7 @@ def create_app(
                 old = session(connection, request, now, locked=True)
                 if old and old["user_id"]:
                     return None  # Account switching requires explicit logout.
-                peer = request.client.host if request.client else "unknown"
+                peer = peer_of(request)
                 retry = quota(
                     connection,
                     [(keyed(key, "google-ip", peer), 10)],
@@ -598,7 +608,7 @@ def create_app(
             cleanup(connection, now)
             row = session(connection, request, now)
             if row is None:
-                peer = request.client.host if request.client else "unknown"
+                peer = peer_of(request)
                 retry = quota(
                     connection,
                     [(keyed(key, "anonymous-ip", peer), 100)],
@@ -766,7 +776,7 @@ def create_app(
         payload: Credentials, request: Request, response: Response
     ) -> Response | dict[str, str]:
         now = now_fn()
-        peer = request.client.host if request.client else "unknown"
+        peer = peer_of(request)
         keys = [
             (keyed(key, "login-email", payload.email), 10),
             (keyed(key, "login-ip", peer), 30),
@@ -873,7 +883,7 @@ def create_app(
         hashed = digest(payload.token.get_secret_value())
         with db.begin() as connection:
             protect(connection, request, now_fn())
-            peer = request.client.host if request.client else "unknown"
+            peer = peer_of(request)
             retry = quota(
                 connection,
                 [(keyed(key, "reset-ip", peer), 30)],
