@@ -103,6 +103,29 @@ export function vendorNotice(frontend: string): string {
   ].join('\n')
 }
 
+// Apache-2.0 4조: MediaPipe JS·WASM(워커 청크, /mediapipe/wasm)과 모델(/models)은 수정 없이 배포된다.
+// npm 패키지에는 LICENSE가 없어 공식 저장소 원문(src/vendor/mediapipe/LICENSE)을 배포물에 함께 넣는다.
+// 공식 저장소에는 NOTICE 파일이 없다(2026-12-03 확인).
+const MEDIAPIPE = 'src/vendor/mediapipe/LICENSE'
+export function mediapipeNotice(frontend: string): string {
+  const modules = realpathSync(join(frontend, 'node_modules'))
+  const metadata = JSON.parse(readEvidence(modules, '@mediapipe/tasks-vision/package.json'))
+  assert(metadata.name === '@mediapipe/tasks-vision', 'Invalid MediaPipe package')
+  validateIdentity(metadata.name, metadata.version)
+  assert(metadata.license === 'Apache-2.0', 'MediaPipe identifier changed; review required')
+  const license = readEvidence(realpathSync(frontend), MEDIAPIPE)
+  assert(license.includes('Apache License'), 'Missing MediaPipe license text')
+  return [
+    `@mediapipe/tasks-vision ${metadata.version} — Copyright Google LLC — Apache-2.0`,
+    'https://github.com/google-ai-edge/mediapipe',
+    '',
+    '이 앱은 위 프로그램의 JavaScript·WebAssembly 파일(추론 워커 청크, /mediapipe/wasm/)을 수정 없이 함께 배포합니다.',
+    '/models/의 포즈·손·얼굴 모델 파일은 Google MediaPipe 공식 배포본(storage.googleapis.com/mediapipe-models)이며 수정하지 않았습니다.',
+    '',
+    license,
+  ].join('\n')
+}
+
 export function buildNoticePlugin(frontend: string): Plugin {
   return {
     name: 'bodyguard-build-notices',
@@ -116,6 +139,11 @@ export function buildNoticePlugin(frontend: string): Plugin {
         type: 'asset',
         fileName: 'licenses/tailwindcss.txt',
         source: cssNotice(frontend),
+      })
+      this.emitFile({
+        type: 'asset',
+        fileName: 'licenses/mediapipe.txt',
+        source: mediapipeNotice(frontend),
       })
       // 고지의 항목 누락도 비교할 수 있게 실제 chunk의 설치 package 식별자만 남긴다.
       // 절대 module 경로·사용자·환경 변수는 출력하지 않는다.
@@ -243,6 +271,10 @@ export function checkBuildNotices(frontend: string, dist: string) {
   const css = assets.map((path) => readEvidence(dist, join('assets', path)))
   const expectedCSS = cssNotice(frontend)
   assert(readEvidence(dist, 'licenses/tailwindcss.txt') === expectedCSS, 'CSS notice mismatch')
+  assert(
+    readEvidence(dist, 'licenses/mediapipe.txt') === mediapipeNotice(frontend),
+    'MediaPipe notice mismatch',
+  )
   if (existsSync(join(dist, 'licenses/mannequin-js.txt')))
     assert(
       readEvidence(dist, 'licenses/mannequin-js.txt') === vendorNotice(frontend),
@@ -256,7 +288,8 @@ export function checkBuildNotices(frontend: string, dist: string) {
       noticeSHA256: hash(expectedCSS),
       bannerPresent: css.some((text) => /tailwindcss v[0-9]/.test(text)),
     },
-    scope: 'Vite bundled-JS root license files and configured Tailwind CSS pipeline only',
+    scope:
+      'Vite bundled-JS root license files, Tailwind CSS pipeline and MediaPipe worker/wasm/model notice',
     fullArtifactInventoryVerified: false,
     ancillaryNoticesVerified: false,
     distributionApproved: false,
