@@ -153,3 +153,41 @@ it('자세 기록은 메뉴에서 빠졌지만 주소로는 계속 열린다', a
   await waitFor(() => expect(document.title).toBe('내 자세 기록 · BODYGUARD'))
   expect(screen.queryByRole('link', { name: '자세 기록' })).toBeNull()
 })
+
+// 사용자 보고(2026-12-03): /coach-notes 화면은 정상인데 탭 제목이 "페이지를 찾을 수 없습니다"였다.
+// 로그인한 사용자가 여는 화면 주소마다 탭 제목이 화면 이름과 맞는지 확인한다.
+it.each([
+  ['/', '서비스 소개 · BODYGUARD'],
+  ['/start', '내 시작 · BODYGUARD'],
+  ['/explore', '스트레칭 시작 경로 · BODYGUARD'],
+  ['/changes', '변화 보기 · BODYGUARD'],
+  ['/changes/', '변화 보기 · BODYGUARD'],
+  ['/coach-notes', 'AI 코치 · BODYGUARD'],
+  ['/COACH-NOTES/', 'AI 코치 · BODYGUARD'],
+  ['/records', '내 수행 기록 · BODYGUARD'],
+  ['/posture-records', '내 자세 기록 · BODYGUARD'],
+  ['/account', '내 계정 · BODYGUARD'],
+  ['/account/notifications', '알림 설정 · BODYGUARD'],
+  ['/account/delete', '회원 탈퇴 · BODYGUARD'],
+  ['/help', '도움말 · BODYGUARD'],
+  ['/data', '카메라와 데이터 안내 · BODYGUARD'],
+  ['/changes-not-a-page', '페이지를 찾을 수 없습니다 · BODYGUARD'],
+])('로그인한 화면 %s의 탭 제목은 %s다', async (path, title) => {
+  window.history.replaceState(null, '', path)
+  const user = { id: '00000000-0000-4000-8000-000000000001', email: 'fixture@example.com' }
+  vi.stubGlobal(
+    'fetch',
+    vi
+      .fn()
+      .mockImplementation((url: string) =>
+        Promise.resolve(
+          url === '/api/v1/me'
+            ? new Response(JSON.stringify(user))
+            : new Response('{}', { status: 503 }),
+        ),
+      ),
+  )
+  render(<App />)
+  await waitFor(() => expect(screen.getByRole('link', { name: '내 계정' })).toBeTruthy())
+  await waitFor(() => expect(document.title).toBe(title))
+})

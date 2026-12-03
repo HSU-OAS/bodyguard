@@ -14,6 +14,7 @@ import { PasswordPage } from './pages/PasswordPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { RecordsPage } from './pages/RecordsPage'
 import { WithdrawalPage } from './pages/WithdrawalPage'
+import { pageTitle } from './pageTitles'
 
 // FR-V-02/03: prototype camera/debug UI is compiled out of production.
 const Demo = import.meta.env.DEV
@@ -252,29 +253,7 @@ function Shell() {
           (active === document.body || active === document.documentElement || active === heading)))
     )
       heading?.focus({ preventScroll: true })
-    document.title = `${
-      pagePath === '/'
-        ? '서비스 소개'
-        : pagePath === '/login'
-          ? '로그인'
-          : pagePath === '/signup'
-            ? '이메일 가입'
-            : pagePath === '/password/forgot' || pagePath === '/password/reset'
-              ? '계정 복구'
-              : pagePath === '/explore'
-                ? '스트레칭 시작 경로'
-                : pagePath === '/start'
-                  ? '내 시작'
-                  : /^\/coach\/[^/]+$/.test(pagePath)
-                    ? '스트레칭 코칭'
-                    : pagePath === '/account'
-                      ? '내 계정'
-                      : pagePath === '/help'
-                        ? '도움말'
-                        : pagePath === '/data'
-                          ? '카메라와 데이터 안내'
-                          : '페이지를 찾을 수 없습니다'
-    } · BODYGUARD`
+    document.title = pageTitle(pagePath)
   }, [location.pathname, pagePath, focusState])
   return (
     <div
