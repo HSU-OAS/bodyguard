@@ -10,6 +10,7 @@ import {
   buildNoticePlugin,
   checkBuildNotices,
   cssNotice,
+  mediapipeNotice,
   vendorNotice,
 } from './check-build-notices.ts'
 
@@ -34,6 +35,11 @@ function fixture() {
   const packagePath = install('fixture', '1.0.0')
   const tailwindPath = install('tailwindcss', '4.3.3')
   symlinkSync(tailwindPath, join(modules, 'tailwindcss'))
+  const mediapipePath = install('@mediapipe/tasks-vision', '1.0.1', 'Apache-2.0', '')
+  mkdirSync(join(modules, '@mediapipe'), { recursive: true })
+  symlinkSync(mediapipePath, join(modules, '@mediapipe/tasks-vision'))
+  mkdirSync(join(frontend, 'src/vendor/mediapipe'), { recursive: true })
+  writeFileSync(join(frontend, 'src/vendor/mediapipe/LICENSE'), 'Apache License fixture text')
   mkdirSync(join(dist, 'licenses'), { recursive: true })
   mkdirSync(join(dist, 'assets'), { recursive: true })
   writeFileSync(join(dist, 'assets', 'site.css'), 'body{color:blue}')
@@ -50,6 +56,7 @@ function fixture() {
   }
   save()
   writeFileSync(join(dist, 'licenses/tailwindcss.txt'), cssNotice(frontend))
+  writeFileSync(join(dist, 'licenses/mediapipe.txt'), mediapipeNotice(frontend))
   return { root, frontend, dist, entry, save, packagePath, tailwindPath, install }
 }
 
@@ -179,7 +186,8 @@ test('CSS plugin is build-only and requires actual CSS output', () => {
   )
   assert.equal(emitted[0].fileName, 'licenses/tailwindcss.txt')
   assert.equal(emitted[0].source, cssNotice(frontend))
-  assert.deepEqual(JSON.parse(emitted[1].source), [{ name: 'fixture', version: '1.0.0' }])
+  assert.equal(emitted[1].fileName, 'licenses/mediapipe.txt')
+  assert.deepEqual(JSON.parse(emitted[2].source), [{ name: 'fixture', version: '1.0.0' }])
   assert.throws(() => plugin.generateBundle.call({ emitFile() {} }, {}, {}))
   plugin.writeBundle({ dir: dist })
   assert.throws(() => plugin.writeBundle({}))
@@ -232,4 +240,23 @@ test('CLI missing-file error does not expose metadata or paths', () => {
     'Build notices verification failed; no distribution approval granted',
   )
   assert(!result.stderr.includes(root))
+})
+
+test('MediaPipe notice ships the official Apache-2.0 text and rejects tampering', () => {
+  const { frontend, dist, packagePath } = fixture()
+  const pkg = join(packagePath, 'index.js')
+  writeFileSync(pkg, '// Fixture bundled module')
+  const notice = mediapipeNotice(frontend)
+  assert.match(notice, /@mediapipe\/tasks-vision 1\.0\.1/)
+  assert.match(notice, /Apache-2\.0/)
+  assert.match(notice, /Apache License fixture text/)
+  const emitted = []
+  buildNoticePlugin(frontend).generateBundle.call(
+    { emitFile: (entry) => emitted.push(entry) },
+    {},
+    { 'site.css': {}, 'site.js': { type: 'chunk', moduleIds: [pkg] } },
+  )
+  assert.equal(emitted.find((entry) => entry.fileName === 'licenses/mediapipe.txt')?.source, notice)
+  writeFileSync(join(dist, 'licenses/mediapipe.txt'), 'tampered')
+  assert.throws(() => checkBuildNotices(frontend, dist))
 })
