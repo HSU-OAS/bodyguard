@@ -150,7 +150,7 @@ GitHub는 팀 공동 계정으로 사용했습니다. 작업은 `codex/*` 브랜
     ├── frontend/        React 웹, Vitest·Playwright 테스트
     ├── backend/         FastAPI API, Alembic 마이그레이션, pytest
     ├── docs/            개발 문서 (요구사항·설계·API·설치·사용자 안내)
-    │   └── final/       최종 평가서·기술보고서·라이선스·보안 체크리스트
+    │   └── final/       최종 평가서·기술보고서·라이선스·보안·AI 윤리 점검
     ├── compose.yaml     로컬 PostgreSQL 18
     ├── design-prototypes/  화면 시안
     └── pages-preview/   이전 아바타 검수 페이지 빌드 (과거 기록)
@@ -187,7 +187,7 @@ cd bodyguard/backend && BODYGUARD_TEST_DATABASE_URL=... uv run pytest   # 621개
 
 | 문서 | 내용 |
 | --- | --- |
-| [최종 문서](bodyguard/docs/final/) | 기술보고서, 사용자평가서, 성능평가서, LLM 설명 평가서, 라이선스·보안 체크리스트 |
+| [최종 문서](bodyguard/docs/final/) | 기술보고서, 사용자평가서, 성능평가서, LLM 설명 평가서, 라이선스·보안 체크리스트, AI 윤리 점검표 |
 | [bodyguard/README.md](bodyguard/README.md) | 개발 폴더 안내 |
 | [로컬 환경 구축](bodyguard/docs/reproduce.md) | 새 개발자가 같은 환경을 만드는 절차 |
 | [API 명세](bodyguard/docs/api.md) · [openapi.json](bodyguard/docs/openapi.json) | 엔드포인트 표와 OpenAPI 원본 |
@@ -195,6 +195,7 @@ cd bodyguard/backend && BODYGUARD_TEST_DATABASE_URL=... uv run pytest   # 621개
 | [배포](bodyguard/docs/deploy-vercel.md) | Vercel + Neon 배포 절차 |
 | [요구사항](bodyguard/docs/prd.md) · [설계](bodyguard/docs/design.md) · [ADR](bodyguard/docs/adr/) | 무엇을, 어떻게, 왜 |
 | [AGENTS.md](bodyguard/AGENTS.md) | 작업 규칙 |
+| [AI 윤리 점검표](bodyguard/docs/final/ai-ethics-checklist.md) | 대한민국 AI 윤리원칙·자율점검표 기준 점검 |
 | [주차별 제출 기록](docs/) | 착수·중간 시점의 차터·OSS 조사·PRD 등 (과거 기록) |
 
 ## 15. 라이선스
@@ -202,3 +203,12 @@ cd bodyguard/backend && BODYGUARD_TEST_DATABASE_URL=... uv run pytest   # 621개
 - BODYGUARD 코드는 [MIT 라이선스](LICENSE)를 따릅니다.
 - 목각 인형은 [mannequin.js](https://github.com/boytchev/mannequin.js) 5.2.3(Pavel Boytchev, GPL-3.0)입니다. 빌드된 앱은 GPL-3.0 구성요소를 포함하므로 앱 전체는 GPL-3.0 조건으로 배포되며, 이 공개 저장소가 대응 소스입니다. 배포된 사이트에는 `/licenses/` 아래에 고지 파일을 함께 싣습니다.
 - 제3자 구성요소 목록: [bodyguard/THIRD_PARTY_NOTICES.md](bodyguard/THIRD_PARTY_NOTICES.md)
+
+## 16. AI 도구 활용
+
+- **사용 도구:** OpenAI Codex(GPT-6 계열), Anthropic Claude Code(Claude Opus 5.5)
+- **사용 범위:** 기능 구현과 자동 시험 작성, 리팩터링, 개발·최종 문서 작성, PR 검토, 결함 원인 분석. 작업은 Story마다 브랜치와 PR로 나눴고, 무엇을 시켰고 무엇이 바뀌었는지는 PR 본문에 남겼습니다. 에이전트 규칙은 [AGENTS.md](bodyguard/AGENTS.md)에 있습니다.
+- **팀이 직접 한 일:** 문제 정의, 범위·우선순위·출시 결정, 실제 웹캠 성능·판정 실측, 사용자 테스트(10명), 운영 계정 설정과 비밀값 입력, AI가 만든 코드·문서의 검토와 실행 확인
+- **책임:** AI는 도구이며 저자가 아닙니다. 결과물에 대한 책임은 팀에 있습니다. 비밀값은 AI 도구에 입력하지 않았습니다.
+- **의견·문제 신고:** 이 저장소의 [Issues](https://github.com/HSU-OAS/bodyguard/issues)로 받습니다.
+- 자세한 내용: [기술보고서 13절](bodyguard/docs/final/technical-report.md#13-ai-도구-활용-방식) · [AI 윤리 점검표](bodyguard/docs/final/ai-ethics-checklist.md)
