@@ -106,7 +106,7 @@ AGPL은 네트워크로 서비스만 해도 소스 제공 의무가 생긴다. �
 | S4 | 세션 | ✅ | 서버 저장 세션, 쿠키에는 무작위 토큰만, DB에는 SHA-256 해시만. 로그인 8시간·30분 무활동 만료, 로그인 시 세션 교체, 비밀번호 변경 시 `credentials_version`으로 기존 세션 무효화 | `main.py` `new_session`, `session`, `rotate` |
 | S5 | 쿠키 속성 | ✅ | 운영 응답에서 확인: `__Host-bodyguard_session=…; HttpOnly; Max-Age=600; Path=/; SameSite=lax; Secure` | 2026-11-29 `curl -D - https://bodyguard-black.vercel.app/api/v1/auth/csrf` |
 | S6 | CSRF | ✅ | 모든 상태 변경 경로가 POST이고, POST마다 미들웨어가 `Origin` 헤더 일치 + `X-CSRF-Token`(세션 토큰의 HMAC, 64자, 상수 시간 비교)을 검사 | `main.py` `boundaries`, `protect`; 경로 목록 `grep -n "@app\." app/*.py` |
-| S7 | 요청 횟수 제한 | ⚠️ | 로그인: 이메일당 10회·IP당 30회/15분. 메일(가입·재전송·재설정): 이메일당 5회·IP당 20회/1시간. PostgreSQL 행 잠금으로 원자적 집계. **다만 IP는 `request.client.host`를 쓴다(2026-12-03에도 같음). Vercel 함수 환경에서 이 값이 실제 사용자 IP인지 확인하지 않았다.** 프록시 IP라면 모든 사용자가 같은 IP 한도를 나눠 쓰게 되어, 한 사람의 실패가 다른 사람의 로그인을 막을 수 있다 | `main.py` `mail_keys`, `login`; `security.py` `quota` |
+| S7 | 요청 횟수 제한 | ✅ | 로그인: 이메일당 10회·IP당 30회/15분. 메일(가입·재전송·재설정): 이메일당 5회·IP당 20회/1시간. PostgreSQL 행 잠금으로 원자적 집계. IP는 운영(Vercel)에서 `X-Forwarded-For`의 첫 값을 쓴다. Vercel은 이 헤더를 실제 사용자 공인 IP로 덮어쓰고 외부에서 보낸 값은 넘기지 않는다(Vercel 문서 "Request headers"). Vercel 밖(로컬·자체 서버)에서는 헤더를 믿지 않고 연결 상대 주소만 쓴다(2026-12-03) | `security.py` `client_address`, `quota`; `main.py` `peer_of`; `tests/test_client_address.py` |
 | S8 | 입력 검증·오류 노출 | ✅ | Pydantic `extra="forbid"`, `strict=True`. 검증 오류에 입력값(비밀번호·코드)을 되돌려주지 않고 "입력 형식을 확인해 주세요."만 반환 | `main.py` `validation_error` |
 | S9 | 본인 데이터만 접근 | ✅ | 기록·프로필·설정 조회와 삭제가 세션의 `user_id`로만 범위를 정한다. 기록 일괄 삭제는 서명된 미리보기(10분)와 확인 문자열이 필요 | `backend/app/records.py`, `profiles.py`, `withdrawal.py` |
 | S10 | 회원 탈퇴 | ✅ | 메일 확인 코드 후 계정과 기록 삭제(cascade) | `backend/app/withdrawal.py` |
@@ -161,7 +161,7 @@ Found no known vulnerabilities and no adverse project statuses in 57 packages
 | 영역 | ✅ | ⚠️ | ❌ |
 |---|---|---|---|
 | 라이선스 | GPL 사본·수정 내역·빌드 고지·고지 검사, MediaPipe Apache-2.0 전문 동봉(12-03), AGPL 없음, 홈의 오픈소스 안내 링크, 로컬 LLM 구성요소는 배포하지 않음 | 설치물 원문 일부 미확인 | — |
-| 인증·세션 | argon2, 서버 세션, `__Host-` 쿠키, CSRF, 입력 검증, 본인 범위 | IP 횟수 제한이 Vercel에서 실제 IP를 보는지 미확인 | — |
+| 인증·세션 | argon2, 서버 세션, `__Host-` 쿠키, CSRF, 입력 검증, 본인 범위, Vercel 실제 사용자 IP 기준 횟수 제한(12-03) | — | — |
 | 전송·운영 | HTTPS+HSTS, API no-store, 비밀값 환경 변수, 마이그레이션 게이트, 준비 점검, HTML CSP(메타 태그)와 기본 보안 헤더 3종, LLM 연결 토큰 게이트 | 보안 체크포인트 영향 미확인, Neon 백업·복구 시험 안 함 | — |
 | 개인정보 | 영상·좌표 외부 전송 없음(네트워크 기록), 기록 8개 필드와 좌표 없는 자세 요약만 저장, LLM에는 집계 사실만, 로그에 좌표 없음 | — | — |
 | 의존성 | 운영·개발 npm, 백엔드 모두 알려진 취약점 0건(2026-12-03 갱신 후 재검사) | — | — |
@@ -170,5 +170,5 @@ Found no known vulnerabilities and no adverse project statuses in 57 packages
 
 1. ~~react-router 8.5.1 이상, joserfc 1.7.6, vite 8.3.3 이상으로 갱신. 운영 번들에 없는 `@react-three/drei`·`@react-three/fiber` 의존성 정리~~ — 2026-12-03 반영(3.3절).
 2. ~~MediaPipe Apache-2.0 전문과 모델 출처를 `dist/licenses/`에 추가하고, 고지 검사 범위를 넓힘~~ — 2026-12-03 반영.
-3. Vercel에서 `request.client.host` 값 확인(운영 로그에 원시 IP를 남기지 않는 방식으로). 프록시 IP라면 Vercel이 넣는 신뢰 가능한 헤더를 쓰도록 바꿈.
+3. ~~Vercel에서 `request.client.host` 값 확인. 프록시 IP라면 Vercel이 넣는 신뢰 가능한 헤더를 쓰도록 바꿈~~ — 2026-12-03 반영(S7, Vercel이 덮어쓰는 `X-Forwarded-For` 사용).
 4. Neon 백업·복구 시험.
